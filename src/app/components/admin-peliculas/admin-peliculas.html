@@ -1,0 +1,19 @@
+<div class="admin-panel">
+  <h2>Importar Películas a Cine Ocio</h2>
+  
+  <div class="buscador-admin">
+    <input type="text" [(ngModel)]="busqueda" placeholder="Ej: Batman, Interstellar...">
+    <button (click)="buscarEnApiExterna()">Buscar en TMDB</button>
+  </div>
+
+  @if (peliculaEncontrada) {
+    <div class="resultado-preview">
+      <img [src]="'https://image.tmdb.org/t/p/w500' + peliculaEncontrada.poster_path" alt="Poster">
+      <div class="info-preview">
+        <h3>{{ peliculaEncontrada.title }}</h3>
+        <p>{{ peliculaEncontrada.overview }}</p>
+        <button class="btn-importar" (click)="guardarEnCineOcio()">Agregar a nuestra Base de Datos</button>
+      </div>
+    </div>
+  }
+</div>

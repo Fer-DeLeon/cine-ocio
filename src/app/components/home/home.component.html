@@ -1,0 +1,24 @@
+<section class="carrusel-section">
+  <!-- Flecha Izquierda -->
+  <button class="flecha flecha-izq" (click)="desplazar(-1)">&#10094;</button>
+  
+  <!-- Agregamos #carrusel para referenciar este elemento en TypeScript -->
+  <div class="carrusel-contenedor" #carrusel>
+    @for (pelicula of topPeliculas; track pelicula.id) {
+      <div class="carrusel-slide">
+        <img [src]="pelicula.banner || pelicula.imagen" [alt]="pelicula.titulo" class="slide-imagen">
+        <div class="slide-overlay">
+          <h2>{{ pelicula.titulo }}</h2>
+          <button class="btn-comprar">Comprar Entrada</button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Flecha Derecha -->
+  <button class="flecha flecha-der" (click)="desplazar(1)">&#10095;</button>
+    <div class="accion-cartelera">
+        <button class="btn-ver-cartelera" routerLink="/cartelera">Ver Cartelera Completa</button>
+    </div>
+</section>
+

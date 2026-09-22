@@ -1,12 +1,22 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  standalone: true,
+  imports: [RouterOutlet], 
   templateUrl: './app.html',
+  styleUrl: './app.css'
 })
+
 export class App {
-  protected readonly title = signal('primer-parcial');
+  
+  // Mock del estreno. A futuro esto se llena con un servicio que consulta a Supabase
+  estrenoProximo = {
+    titulo: 'Pelicula Estreno',
+    // Usamos una imagen de prueba genérica que no bloquee hotlinking para que la veas ya mismo
+    imagen: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=800&auto=format&fit=crop'
+  };
+
+  precioCombo: number = 8500;
 }

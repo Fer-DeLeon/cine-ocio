@@ -1,0 +1,36 @@
+<div class="cartelera-container">
+  <!-- Controles Superiores: Filtro y Buscador -->
+  <div class="controles-superiores">
+    <!-- Enlazamos con ngModel y disparamos el filtro al cambiar[cite: 1] -->
+    <select class="filtro-genero" [(ngModel)]="generoSeleccionado" (change)="filtrarPeliculas()">
+      @for (genero of generos; track genero) {
+        <option [value]="genero">{{ genero }}</option>
+      }
+    </select>
+    
+    <!-- Enlazamos con ngModel y disparamos el filtro al teclear[cite: 1] -->
+    <input type="text" class="buscador" placeholder="Buscar por nombre..." 
+           [(ngModel)]="textoBusqueda" (input)="filtrarPeliculas()">
+  </div>
+
+  <!-- Grilla de Películas -->
+  <div class="grilla-peliculas">
+    <!-- Ahora iteramos sobre peliculasFiltradas en lugar de peliculas -->
+    @for (pelicula of peliculasFiltradas; track pelicula.id) {
+      <div class="tarjeta-pelicula">
+        <img [src]="pelicula.imagen" [alt]="pelicula.titulo" class="tarjeta-img">
+        <div class="tarjeta-info">
+          <h3>{{ pelicula.titulo }}</h3>
+          <span class="etiqueta-genero">{{ pelicula.genero }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Paginación -->
+  <div class="paginacion">
+    <button class="btn-pagina">&laquo; Anterior</button>
+    <span class="pagina-actual">Página 1 de 3</span>
+    <button class="btn-pagina">Siguiente &raquo;</button>
+  </div>
+</div>

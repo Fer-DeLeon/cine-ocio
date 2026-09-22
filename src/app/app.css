@@ -1,0 +1,166 @@
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background-color: var(--brown-dark);
+  border-bottom: 2px solid var(--ochre-light);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 15px; /* Un poco más de espacio entre el texto y el logo */
+}
+
+.brand h1 {
+  color: var(--bg-black); /* Letras negras como pediste */
+  font-size: 2.5rem; /* Hacemos la letra mucho más grande */
+  margin: 0;
+  font-weight: 900;
+}
+
+.btn-login {
+  background-color: var(--ochre-light);
+  color: var(--bg-black);
+  border: none;
+  padding: 15px 30px; /* Botón más grande */
+  font-size: 1.2rem; /* Texto del botón más grande */
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: transform 0.2s ease;
+}
+
+.btn-login:hover {
+  transform: scale(1.05); /* Pequeño efecto al pasar el mouse */
+}
+
+.main-container {
+  display: grid;
+  /* El centro ocupa 1600px (o menos si la pantalla es chica) y los laterales toman el resto (1fr) */
+  grid-template-columns: 1fr minmax(auto, 1600px) 1fr;
+  flex: 1;
+  gap: 20px;
+  /* Sacamos el padding superior (0) y mantenemos 20px a los costados y abajo */
+  padding: 0 20px 20px 20px; 
+}
+
+.sidebar {
+  background-color: #1a1a1a; 
+  border: 1px solid var(--brown-dark);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  overflow: hidden; /* Fundamental para que la imagen respete los bordes redondeados */
+}
+
+.vertical-text {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 5px;
+  color: var(--ochre-light);
+  font-weight: bold;
+}
+
+.content-area {
+  background-color: transparent; /* Quitamos el fondo oscuro para que quede más limpio */
+  border-radius: 8px;
+  padding: 0; /* Esto elimina el espacio entre la línea amarilla superior y la película */
+}
+
+.banner-proximamente {
+  width: 100%;
+  height: 100%;
+  position: relative; /* Nos permite posicionar el texto adentro de forma absoluta */
+}
+
+.img-proximamente {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Hace que la imagen llene el espacio sin deformarse */
+}
+
+.texto-proximamente {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-color: var(--ochre-light);
+  color: var(--bg-black);
+  text-align: center;
+  padding: 15px 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+/* Nuevas clases para el banner de Promoción (Columna Izquierda) */
+.banner-promocion {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.img-promocion {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.overlay-promocion {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* Fondo negro semitransparente para que resalte el texto */
+  background-color: rgba(13, 13, 13, 0.6); 
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.overlay-promocion h3 {
+  color: var(--ochre-light);
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+.overlay-promocion p {
+  color: var(--text-light);
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-bottom: 30px;
+}
+
+.precio-etiqueta {
+  background-color: var(--ochre-light);
+  color: var(--bg-black);
+  padding: 10px 20px;
+  font-size: 1.5rem;
+  font-weight: 900;
+  border-radius: 8px;
+  border: 2px solid var(--text-light);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+  transform: rotate(-5deg); /* Le damos un toque dinámico e informal a la etiqueta */
+}
+
+.logo-img {
+  height: 50px; /* Ajustá este valor si lo querés más grande o más chico */
+  width: auto;
+  object-fit: contain;
+}

@@ -1,1 +1,14 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --bg-black: #0D0D0D;
+  --brown-dark: #4f2d28;
+  --ochre-light: #d8af0c; /* Ocre / Marrón clarito */
+  --text-light: #F5F5F5;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-black);
+  color: var(--text-light);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}

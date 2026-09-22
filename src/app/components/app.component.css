@@ -1,0 +1,62 @@
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background-color: var(--brown-dark);
+  border-bottom: 2px solid var(--ochre-light);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ochre-light);
+}
+
+.btn-login {
+  background-color: var(--ochre-light);
+  color: var(--bg-black);
+  border: none;
+  padding: 10px 20px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.main-container {
+  display: grid;
+  grid-template-columns: 200px 1fr 200px;
+  flex: 1;
+  gap: 20px;
+  padding: 20px;
+}
+
+.sidebar {
+  background-color: #1a1a1a; 
+  border: 1px solid var(--brown-dark);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+}
+
+.vertical-text {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 5px;
+  color: var(--ochre-light);
+  font-weight: bold;
+}
+
+.content-area {
+  background-color: #111;
+  border-radius: 8px;
+  padding: 20px;
+}
