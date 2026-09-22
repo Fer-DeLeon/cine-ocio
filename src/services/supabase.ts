@@ -39,4 +39,18 @@ export class SupabaseService {
     }
     return true;
   }
+
+  async getPeliculaById(id: string) {
+    const { data, error } = await this.supabase
+      .from('peliculas')
+      .select('*')
+      .eq('id', id)
+      .single(); // .single() asegura que devuelva un solo objeto y no un arreglo
+
+    if (error) {
+      console.error('Error al obtener la película:', error);
+      return null;
+    }
+    return data;
+  }
 }

@@ -27,7 +27,16 @@ export class AdminPeliculasComponent {
     // 2. Corrección de tipo: Le asignamos (respuesta: any) explícitamente al parámetro
     this.http.get<any>(url).subscribe((respuesta: any) => {
       if (respuesta.results && respuesta.results.length > 0) {
+        // Guardamos el primer resultado básico
         this.peliculaEncontrada = respuesta.results[0];
+        
+        // Hacemos una segunda petición para traer los detalles extra (como la duración)
+        const detallesUrl = `https://api.themoviedb.org/3/movie/${this.peliculaEncontrada.id}?api_key=${this.apiKey}&language=es-ES`;
+        
+        this.http.get<any>(detallesUrl).subscribe((detalles: any) => {
+          // Le inyectamos la duración real a nuestro objeto encontrado
+          this.peliculaEncontrada.duracionReal = detalles.runtime;
+        });
       } else {
         this.peliculaEncontrada = null;
         alert('No se encontraron películas con ese nombre.');
@@ -67,7 +76,7 @@ const tmdbGeneros: { [key: number]: string } = {
       banner: this.peliculaEncontrada.backdrop_path 
         ? `https://image.tmdb.org/t/p/w1280${this.peliculaEncontrada.backdrop_path}` 
         : `https://image.tmdb.org/t/p/w500${this.peliculaEncontrada.poster_path}`,
-      duracion: 120, // Podés dejarlo fijo por ahora, o buscarlo si haces otra petición a TMDB
+      duracion: this.peliculaEncontrada.duracionReal, // Podés dejarlo fijo por ahora, o buscarlo si haces otra petición a TMDB
       
       // Traducimos los números a palabras y los unimos con una coma
       genero: this.peliculaEncontrada.genre_ids && this.peliculaEncontrada.genre_ids.length > 0

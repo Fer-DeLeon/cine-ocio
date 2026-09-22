@@ -1,0 +1,52 @@
+.tarjeta-pelicula {
+  background-color: #1a1a1a;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--brown-dark);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+.tarjeta-pelicula:hover {
+  transform: translateY(-5px);
+  border-color: var(--ochre-light);
+}
+
+.tarjeta-img {
+  width: 100%;
+  aspect-ratio: 2/3; /* Proporción clásica de póster de cine */
+  object-fit: cover;
+}
+
+.tarjeta-info {
+  padding: 15px;
+  text-align: center;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.tarjeta-info h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text-light);
+}
+
+.etiqueta-genero, .etiqueta-duracion {
+  background-color: var(--brown-dark); /* Color de fondo marrón */
+  color: #fff; /* Letras ocres para que resalten sobre el fondo oscuro */
+  border: 1px solid var(--bg-black); /* Un borde sutil para que no se pierda en el fondo negro de la tarjeta */
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+:host {
+  display: block;
+}

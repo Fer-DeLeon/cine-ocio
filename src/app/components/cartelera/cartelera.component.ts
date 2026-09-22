@@ -1,17 +1,21 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core'; 
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms'; // Importante para usar ngModel[cite: 1]
-import { SupabaseService } from '../../../services/supabase'; // Ajustá la ruta según tu proyecto
+import { FormsModule } from '@angular/forms';
+import { SupabaseService } from '../../../services/supabase'; 
+import { MovieCardComponent } from '../movie-card/movie-card.component';
 
 @Component({
   selector: 'app-cartelera',
   standalone: true,
-  imports: [CommonModule, FormsModule], // Inyectamos FormsModule aquí
+  imports: [CommonModule, FormsModule, MovieCardComponent], 
   templateUrl: './cartelera.component.html',
   styleUrl: './cartelera.component.css'
 })
+
 export class CarteleraComponent implements OnInit {
   supabase = inject(SupabaseService);
+
+  cdr = inject(ChangeDetectorRef);
 
   // Arreglo original con todas las películas y arreglo paralelo para mostrar los resultados
   peliculas: any[] = [];
@@ -30,8 +34,10 @@ export class CarteleraComponent implements OnInit {
     if (data) {
       this.peliculas = data;
       this.peliculasFiltradas = data; // Inicialmente mostramos todas
+      this.cdr.detectChanges();
     }
   }
+ 
 
   filtrarPeliculas() {
       this.peliculasFiltradas = this.peliculas.filter(pelicula => {

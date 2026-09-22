@@ -1,0 +1,9 @@
+<div class="tarjeta-pelicula" [routerLink]="['/peliculas', pelicula.id]">
+  <img [src]="pelicula.imagen" [alt]="pelicula.titulo" class="tarjeta-img">
+  <div class="tarjeta-info">
+    <h3>{{ pelicula.titulo }}</h3>
+    <span class="etiqueta-genero">{{ pelicula.genero }}</span>
+    <!-- Agregamos la duración como pide la consigna -->
+    <span class="etiqueta-duracion">{{ pelicula.duracion }} min</span>
+  </div>
+</div>

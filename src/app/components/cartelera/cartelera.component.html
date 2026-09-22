@@ -15,16 +15,10 @@
 
   <!-- Grilla de Películas -->
   <div class="grilla-peliculas">
-    <!-- Ahora iteramos sobre peliculasFiltradas en lugar de peliculas -->
-    @for (pelicula of peliculasFiltradas; track pelicula.id) {
-      <div class="tarjeta-pelicula">
-        <img [src]="pelicula.imagen" [alt]="pelicula.titulo" class="tarjeta-img">
-        <div class="tarjeta-info">
-          <h3>{{ pelicula.titulo }}</h3>
-          <span class="etiqueta-genero">{{ pelicula.genero }}</span>
-        </div>
-      </div>
-    }
+      @for (pelicula of peliculasFiltradas; track pelicula.id) {
+        <!-- Usamos el componente hijo y le pasamos los datos con Input -->
+        <app-movie-card [pelicula]="pelicula"></app-movie-card>
+      }
   </div>
 
   <!-- Paginación -->

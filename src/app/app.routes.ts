@@ -17,6 +17,10 @@ export const routes: Routes = [
     loadComponent: () => import('./components/admin-peliculas/admin-peliculas').then(m => m.AdminPeliculasComponent)
   },
   {
+    path: 'peliculas/:id',
+    loadComponent: () => import('./components/pelicula-detalle/pelicula-detalle.component').then(m => m.PeliculaDetalleComponent)
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full'

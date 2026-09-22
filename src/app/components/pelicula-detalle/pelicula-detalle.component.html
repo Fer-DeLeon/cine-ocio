@@ -1,0 +1,88 @@
+@if (cargando) {
+  <div class="cargando">Cargando película...</div>
+} @else if (pelicula) {
+  <div class="detalle-container">
+    <!-- Acá va todo tu código de la vista de la película -->
+    <aside class="sidebar-pelicula">
+       <img [src]="pelicula.imagen" [alt]="pelicula.titulo" class="poster-detalle">
+    </aside>
+
+  <!-- Contenido Central -->
+  <main class="contenido-principal">
+    <h1>{{ pelicula.titulo }}</h1>
+    <!-- Bloque Superior: Información -->
+    <section class="bloque-informacion">
+      <h2>SINÓPSIS DE LA PELICULA</h2>   
+      <p>{{ pelicula.sinopsis }}</p>
+      
+      <!-- Línea divisoria agregada -->
+      <hr class="separador">
+
+      <h2>DURACIÓN DE LA PELICULA</h2>
+      <p>{{ pelicula.duracion }} minutos </p>
+      
+      <hr class="separador">
+
+      <h2>GÉNERO DE LA PELICULA</h2>
+      <p>{{ pelicula.genero }} </p>
+    </section>
+
+    <!-- Bloque Inferior: Selección -->
+    <section class="bloque-seleccion">
+      <h2>ELECCIÓN DE SALA, HORARIO Y TIPO DE LA PELICULA.</h2>
+      
+      <!-- Selección de Idioma -->
+      <div class="fila-idiomas">
+        @for (idioma of pelicula.idiomas; track idioma) {
+          <button 
+            class="btn-opcion" 
+            [class.seleccionado]="idiomaSeleccionado === idioma"
+            (click)="seleccionarIdioma(idioma)">
+            {{ idioma }}
+          </button>
+        }
+      </div>
+
+      <!-- Selección de Formato y Horario -->
+      <div class="grilla-funciones">
+        @for (formato of pelicula.formatos; track formato.tipo) {
+          <div class="fila-formato">
+            <span class="tipo-formato">{{ formato.tipo }}</span>
+            <div class="horarios-lista">
+              @for (horario of formato.horarios; track horario) {
+                <button 
+                  class="btn-opcion"
+                  [class.seleccionado]="esFuncionSeleccionada(formato.tipo, horario)"
+                  (click)="seleccionarFuncion(formato.tipo, horario)">
+                  {{ horario }} HS
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Botón Continuar bloqueado hasta cumplir condiciones -->
+      <div class="accion-continuar">
+        <button 
+          class="btn-continuar" 
+          [disabled]="!idiomaSeleccionado || !funcionSeleccionada"
+          (click)="continuarCompra()">
+          Continuar
+        </button>
+      </div>
+    </section>
+
+  </main>
+</div>
+} @else {
+  <div class="error-mensaje">
+    <h2>Ups, no encontramos esta película.</h2>
+    <a routerLink="/cartelera" class="btn-volver">Volver a la cartelera</a>
+  </div>
+}
+
+<!-- Banner Inferior -->
+<div class="banner-inferior">
+  <p>PUBLICIDAD DEL PROXIMAMENTE</p>
+</div>

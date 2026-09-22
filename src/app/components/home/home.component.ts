@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, ViewChild, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { SupabaseService } from '../../../services/supabase'; // Ajustá la ruta si es necesario
@@ -12,6 +12,8 @@ import { SupabaseService } from '../../../services/supabase'; // Ajustá la ruta
 })
 export class HomeComponent implements OnInit {
   // Capturamos el elemento HTML que tiene la variable de plantilla #carrusel
+
+  cdr = inject(ChangeDetectorRef);
   @ViewChild('carrusel') carrusel!: ElementRef;
 
   // Inicializamos el arreglo vacío. Se llenará con la base de datos.
@@ -27,6 +29,7 @@ export class HomeComponent implements OnInit {
       // Como el requerimiento pide las 3 más vendidas, por ahora cortamos las primeras 3.
       // A futuro podés agregar lógica en el backend para ordenarlas por ventas reales.
       this.topPeliculas = peliculas.slice(0, 3);
+      this.cdr.detectChanges();
     }
   }
 
