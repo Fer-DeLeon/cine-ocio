@@ -4,12 +4,10 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: 'home',
-    // Aplicamos Lazy Loading para el componente principal
     loadComponent: () => import('./components/home/home.component').then(m => m.HomeComponent)
   },
   {
     path: 'cartelera',
-    // Componente con la grilla de películas, buscador y filtro
     loadComponent: () => import('./components/cartelera/cartelera.component').then(m => m.CarteleraComponent)
   },
   {
@@ -19,6 +17,14 @@ export const routes: Routes = [
   {
     path: 'peliculas/:id',
     loadComponent: () => import('./components/pelicula-detalle/pelicula-detalle.component').then(m => m.PeliculaDetalleComponent)
+  },
+    {
+    path: 'login',
+    loadComponent: () => import('./components/login/login').then(m => m.LoginComponent)
+  },
+  {
+    path: 'registro',
+    loadComponent: () => import('./components/registro/registro').then(m => m.RegistroComponent)
   },
   {
     path: '',

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { environment } from '../environments/environment';
+import { environment } from '../environments/environment'; // Asegurate de que esta ruta sea la correcta
 
 @Injectable({
   providedIn: 'root'
@@ -9,13 +9,15 @@ export class SupabaseService {
   private supabase: SupabaseClient;
 
   constructor() {
-    // Inicializamos el cliente con las credenciales de tu proyecto
+    // Inicializamos el cliente con las variables de ambiente
     this.supabase = createClient(environment.SUPABASE_URL, environment.SUPABASE_KEY);
   }
 
-  // Método para obtener todas las películas (lo usaremos en Cartelera y Home)
+  // ==========================================
+  // METODOS DE PELÍCULAS (Cartelera)
+  // ==========================================
+
   async getPeliculas() {
-    // Hacemos una consulta a la tabla 'peliculas' (que crearemos luego en Supabase)
     const { data, error } = await this.supabase
       .from('peliculas')
       .select('*');
@@ -24,7 +26,6 @@ export class SupabaseService {
       console.error('Error obteniendo películas:', error);
       return [];
     }
-    
     return data;
   }
 
@@ -34,7 +35,7 @@ export class SupabaseService {
       .insert([pelicula]);
 
     if (error) {
-      console.error('Error al insertar en Supabase:', error);
+      console.error('Error al insertar película en Supabase:', error);
       return false;
     }
     return true;
@@ -45,12 +46,64 @@ export class SupabaseService {
       .from('peliculas')
       .select('*')
       .eq('id', id)
-      .single(); // .single() asegura que devuelva un solo objeto y no un arreglo
+      .single();
 
     if (error) {
       console.error('Error al obtener la película:', error);
       return null;
     }
     return data;
+  }
+
+  // ==========================================
+  // METODOS DE USUARIOS Y AUTENTICACIÓN
+  // ==========================================
+
+  async iniciarSesion(email: string, password: string) {
+    const { data, error } = await this.supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+    
+    if (error) throw error;
+    return data;
+  }
+
+  async registrarUsuario(email: string, password: string, datosPersonales: any) {
+    const { data: authData, error: authError } = await this.supabase.auth.signUp({
+      email,
+      password
+    });
+
+    if (authError) throw authError;
+
+    if (authData.user) {
+      const { error: dbError } = await this.supabase.from('Usuarios').insert([
+        {
+          id: authData.user.id,
+          nombre: datosPersonales.nombre,
+          apellido: datosPersonales.apellido,
+          fecha_nacimiento: datosPersonales.fechaNacimiento,
+          tipo_sangre: datosPersonales.tipoSangre,
+          color_ojos: datosPersonales.colorOjos,
+          dias_vacaciones: datosPersonales.diasVacaciones
+        }
+      ]);
+
+      if (dbError) throw dbError;
+    }
+    
+    return authData;
+  }
+
+  async cerrarSesion() {
+    const { error } = await this.supabase.auth.signOut();
+    if (error) throw error;
+  }
+
+  async obtenerSesion() {
+    const { data, error } = await this.supabase.auth.getSession();
+    if (error) throw error;
+    return data.session;
   }
 }

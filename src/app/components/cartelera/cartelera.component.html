@@ -15,16 +15,26 @@
 
   <!-- Grilla de Películas -->
   <div class="grilla-peliculas">
-      @for (pelicula of peliculasFiltradas; track pelicula.id) {
+      @for (pelicula of peliculasPaginadas; track pelicula.id) {
         <!-- Usamos el componente hijo y le pasamos los datos con Input -->
         <app-movie-card [pelicula]="pelicula"></app-movie-card>
       }
   </div>
 
-  <!-- Paginación -->
-  <div class="paginacion">
-    <button class="btn-pagina">&laquo; Anterior</button>
-    <span class="pagina-actual">Página 1 de 3</span>
-    <button class="btn-pagina">Siguiente &raquo;</button>
-  </div>
-</div>
+  @if (totalPaginas > 1) {
+    <div class="paginacion">
+      <button class="btn-pagina" 
+              (click)="cambiarPagina(-1)" 
+              [disabled]="paginaActual === 1">
+        &laquo; Anterior
+      </button>
+      
+      <span class="pagina-actual">Página {{ paginaActual }} de {{ totalPaginas }}</span>
+      
+      <button class="btn-pagina" 
+              (click)="cambiarPagina(1)" 
+              [disabled]="paginaActual === totalPaginas">
+        Siguiente &raquo;
+      </button>
+    </div>
+  }
