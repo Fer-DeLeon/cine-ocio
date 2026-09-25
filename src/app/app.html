@@ -8,7 +8,26 @@
     <img src="/Logo.png" alt="Logo Cine Ocio" class="logo-img">
   </div>
   <div class="actions">
-    <button class="btn-login">Iniciar Sesión</button>
+    <!-- Si la sesión está activa, mostramos el botón con el nombre y el menú -->
+    @if (sesionActiva) {
+      <div class="contenedor-usuario">
+        <button class="btn-login" (click)="toggleMenu()">
+          HOLA {{ nombreUsuario | uppercase }} ▼
+        </button>
+        
+        <!-- Menú desplegable -->
+        @if (menuAbierto) {
+          <div class="menu-desplegable">
+            <button routerLink="/perfil" (click)="toggleMenu()">Mi Perfil</button>
+            <button (click)="cerrarSesion()">Cerrar Sesión</button>
+          </div>
+        }
+      </div>
+    } 
+    <!-- Si no hay sesión, mostramos el Iniciar Sesión original -->
+    @else {
+      <button class="btn-login" routerLink="/login">Iniciar Sesión</button>
+    }
   </div>
 </header>
 

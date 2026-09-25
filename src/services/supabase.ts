@@ -106,4 +106,24 @@ export class SupabaseService {
     if (error) throw error;
     return data.session;
   }
+
+  onAuthChanges(callback: (event: string, session: any) => void) {
+    this.supabase.auth.onAuthStateChange(callback);
+  }
+
+  // Trae los datos de la tabla Usuarios usando el ID de Auth
+  async getPerfilUsuario(userId: string) {
+    const { data, error } = await this.supabase
+      .from('Usuarios')
+      .select('nombre, apellido') // Traemos el nombre
+      .eq('id', userId)
+      .single();
+
+    if (error) {
+      console.error('Error obteniendo perfil:', error);
+      return null;
+    }
+    return data;
+  }
 }
+
