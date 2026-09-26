@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterOutlet, RouterModule } from '@angular/router';
 import { SupabaseService } from '../services/supabase'; 
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 
 @Component({
   selector: 'app-root',
@@ -14,7 +14,8 @@ import { CommonModule } from '@angular/common';
 export class App implements OnInit {
   http = inject(HttpClient);
   supabase = inject(SupabaseService); // Inyectamos Supabase
-  
+  location = inject(Location);
+
   // Variables para la vista
   precioCombo = 5000; 
   estrenoProximo = { titulo: 'Cargando...', imagen: '' };
@@ -24,6 +25,10 @@ export class App implements OnInit {
   sesionActiva = false;
   nombreUsuario = '';
   menuAbierto = false; // Controla si se despliega el menú
+
+  volverAtras() {
+    this.location.back();
+  }
 
   ngOnInit() {
     this.cargarProximoEstreno();
@@ -78,5 +83,8 @@ export class App implements OnInit {
         };
       }
     });
+  }
+  get miRol() {
+    return this.supabase.rolDelUsuario;
   }
 }

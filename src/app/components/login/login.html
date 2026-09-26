@@ -1,5 +1,8 @@
 <div class="login-container">
-  <h2 class="titulo-login">INICIAR SESIÓN EN CINE OCIO</h2>
+  <div class="encabezado-formulario">
+    <app-boton-volver></app-boton-volver>
+    <h2 class="titulo-login">INICIAR SESIÓN EN CINE OCIO</h2>
+  </div>
 
   <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="formulario-login">
     

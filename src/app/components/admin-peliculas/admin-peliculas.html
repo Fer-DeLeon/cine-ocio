@@ -1,19 +1,68 @@
+  <app-boton-volver></app-boton-volver>
 <div class="admin-panel">
-  <h2>Importar Películas a Cine Ocio</h2>
-  
-  <div class="buscador-admin">
-    <input type="text" [(ngModel)]="busqueda" placeholder="Ej: Batman, Interstellar...">
-    <button (click)="buscarEnApiExterna()">Buscar en TMDB</button>
-  </div>
+  <h2>Modificar Películas en Cartelera</h2>
+  <p>Seleccioná la película:</p>
+  <select [(ngModel)]="peliculaAEditar" class="input-oscuro" style="width: 100%; margin-bottom: 20px;">
+    <option [ngValue]="null">Elegir película...</option>
+    @for (pelicula of peliculasEnCartelera; track pelicula.id) {
+      <option [ngValue]="pelicula">{{ pelicula.titulo }}</option>
+    }
+  </select>
 
-  @if (peliculaEncontrada) {
-    <div class="resultado-preview">
-      <img [src]="'https://image.tmdb.org/t/p/w500' + peliculaEncontrada.poster_path" alt="Poster">
-      <div class="info-preview">
-        <h3>{{ peliculaEncontrada.title }}</h3>
-        <p>{{ peliculaEncontrada.overview }}</p>
-        <button class="btn-importar" (click)="guardarEnCineOcio()">Agregar a nuestra Base de Datos</button>
+  @if (peliculaAEditar) {
+    <div class="panel-edicion">
+      <h3>Configurar: {{ peliculaAEditar.titulo }}</h3>
+      
+      <!-- SELECCIÓN DE LENGUAJE -->
+      <div class="seccion-opciones">
+        <label>Lenguaje:</label>
+        <div class="botones-grupo">
+          <button class="btn-opcion" [class.activo]="idiomaSeleccionado === 'Castellano'" (click)="idiomaSeleccionado = 'Castellano'">Castellano (Doblada)</button>
+          <button class="btn-opcion" [class.activo]="idiomaSeleccionado === 'Subtitulada'" (click)="idiomaSeleccionado = 'Subtitulada'">Subtitulada</button>
+        </div>
       </div>
+
+      <!-- SELECCIÓN DE FORMATO -->
+      <div class="seccion-opciones">
+        <label>Tipo:</label>
+        <div class="botones-grupo">
+          <button class="btn-opcion" [class.activo]="formatoSeleccionado === '2D'" (click)="formatoSeleccionado = '2D'">2D</button>
+          <button class="btn-opcion" [class.activo]="formatoSeleccionado === '3D'" (click)="formatoSeleccionado = '3D'">3D</button>
+          <button class="btn-opcion" [class.activo]="formatoSeleccionado === '4D'" (click)="formatoSeleccionado = '4D'">4D</button>
+        </div>
+      </div>
+
+      <!-- CARGA DE HORARIOS -->
+      <div class="seccion-horarios">
+        <label>Agregar Horario:</label>
+        <div class="input-grupo">
+          <input type="time" [(ngModel)]="nuevoHorario" class="input-oscuro">
+          <button class="btn-agregar" (click)="agregarHorario()">Añadir</button>
+        </div>
+
+        <!-- REPLICA VISUAL DE TU IMAGEN -->
+        <div class="preview-funciones">
+          <h4 class="titulo-funcion">{{ formatoSeleccionado }} · {{ idiomaSeleccionado | uppercase }}</h4>
+          
+          <div class="lista-horarios">
+            @for (horario of horarios; track horario) {
+              <!-- Click para eliminar el horario -->
+              <div class="btn-horario" (click)="eliminarHorario(horario)" title="Click para borrar">
+                <!-- Icono de Ticket en SVG (color verde agua) -->
+                <svg class="icono-ticket" viewBox="0 0 24 24" width="16" height="16">
+                  <path fill="currentColor" d="M2 10V4c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2v6c-1.1 0-2 .9-2 2s.9 2 2 2v6c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2v-6c1.1 0 2-.9 2-2s-.9-2-2-2z"/>
+                </svg>
+                {{ horario }}hs
+              </div>
+            }
+            @if (horarios.length === 0) {
+              <span style="color: #666; font-size: 14px; font-style: italic;">Aún no hay horarios cargados...</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-guardar-final" (click)="guardarCambios()">Guardar Cambios de la Película</button>
     </div>
   }
 </div>

@@ -9,7 +9,10 @@
 
   <!-- Contenido Central -->
   <main class="contenido-principal">
-    <h1>{{ pelicula.titulo }}</h1>
+    <div class="encabezado-formulario">
+      <h1>{{ pelicula.titulo }}</h1>
+      <app-boton-volver></app-boton-volver>
+    </div>
     <!-- Bloque Superior: Información -->
     <section class="bloque-informacion">
       <h2>SINÓPSIS DE LA PELICULA</h2>   
@@ -31,42 +34,71 @@
     <section class="bloque-seleccion">
       <h2>ELECCIÓN DE SALA, HORARIO Y TIPO DE LA PELICULA.</h2>
       
-      <!-- Selección de Idioma -->
-      <div class="fila-idiomas">
-        @for (idioma of pelicula.idiomas; track idioma) {
-          <button 
-            class="btn-opcion" 
-            [class.seleccionado]="idiomaSeleccionado === idioma"
-            (click)="seleccionarIdioma(idioma)">
-            {{ idioma }}
-          </button>
-        }
-      </div>
-
-      <!-- Selección de Formato y Horario -->
-      <div class="grilla-funciones">
-        @for (formato of pelicula.formatos; track formato.tipo) {
-          <div class="fila-formato">
-            <span class="tipo-formato">{{ formato.tipo }}</span>
-            <div class="horarios-lista">
-              @for (horario of formato.horarios; track horario) {
+      @if (pelicula.funciones && pelicula.funciones.length > 0) {
+        <div class="contenedor-pasos">
+          
+          <!-- FILA 1: LENGUAJES -->
+          <div class="fila-paso">
+            <h3>Lenguajes</h3>
+            <div class="botones-paso">
+              @for (idioma of idiomasDisponibles; track idioma) {
                 <button 
-                  class="btn-opcion"
-                  [class.seleccionado]="esFuncionSeleccionada(formato.tipo, horario)"
-                  (click)="seleccionarFuncion(formato.tipo, horario)">
-                  {{ horario }} HS
+                  class="btn-selector"
+                  [class.activo]="idiomaSeleccionado === idioma"
+                  (click)="seleccionarIdioma(idioma)">
+                  {{ idioma === 'Castellano' ? 'Doblada' : idioma }}
                 </button>
               }
             </div>
           </div>
-        }
-      </div>
+
+          <!-- FILA 2: TIPO (Aparece y se habilita al elegir idioma) -->
+          <div class="fila-paso" [class.deshabilitado]="!idiomaSeleccionado">
+            <h3>Tipo</h3>
+            <div class="botones-paso">
+              @for (formato of formatosDisponibles; track formato) {
+                <button 
+                  class="btn-selector"
+                  [class.activo]="formatoSeleccionado === formato"
+                  (click)="seleccionarFormato(formato)">
+                  {{ formato }}
+                </button>
+              }
+              @if (formatosDisponibles.length === 0) {
+                <span class="texto-ayuda">Seleccioná un lenguaje primero.</span>
+              }
+            </div>
+          </div>
+
+          <!-- FILA 3: HORARIOS (Aparece y se habilita al elegir tipo) -->
+          <div class="fila-paso" [class.deshabilitado]="!formatoSeleccionado">
+            <h3>Horarios</h3>
+            <div class="botones-paso">
+              @for (horario of horariosDisponibles; track horario) {
+                <button 
+                  class="btn-selector"
+                  [class.activo]="horarioSeleccionado === horario"
+                  (click)="seleccionarHorario(horario)">
+                  {{ horario }} HS
+                </button>
+              }
+              @if (horariosDisponibles.length === 0 && idiomaSeleccionado) {
+                <span class="texto-ayuda">Seleccioná el tipo de sala primero.</span>
+              }
+            </div>
+          </div>
+        </div>
+      } @else {
+        <p style="color: #888; margin-top: 20px; font-style: italic;">
+          Horarios próximamente disponibles.
+        </p>
+      }
 
       <!-- Botón Continuar bloqueado hasta cumplir condiciones -->
       <div class="accion-continuar">
         <button 
           class="btn-continuar" 
-          [disabled]="!idiomaSeleccionado || !funcionSeleccionada"
+          [disabled]="!idiomaSeleccionado || !formatoSeleccionado || !horarioSeleccionado"
           (click)="continuarCompra()">
           Continuar
         </button>
@@ -90,7 +122,6 @@
     <h3 class="titulo-resena">Calificación:</h3>
     <div class="estrellas">
       @for (estrella of estrellas; track estrella) {
-        <!-- Si el número de la estrella es menor o igual a la calificación, le ponemos la clase 'pintada' -->
         <span class="estrella" [class.pintada]="estrella <= pelicula.calificacionPromedio">
           ★
         </span>
@@ -102,7 +133,6 @@
   <div class="comentarios-toggle" (click)="toggleComentarios()">
     <h3 class="titulo-resena">Comentarios</h3>
     
-    <!-- Ícono SVG nativo de flecha hacia abajo -->
     <svg 
       class="icono-flecha" 
       [class.rotado]="mostrarComentarios" 

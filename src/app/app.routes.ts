@@ -11,7 +11,11 @@ export const routes: Routes = [
     loadComponent: () => import('./components/cartelera/cartelera.component').then(m => m.CarteleraComponent)
   },
   {
-    path: 'admin/peliculas',
+    path: 'admin', // Esta será la ruta principal de tu panel
+    loadComponent: () => import('./components/panel-admin/panel-admin').then(m => m.PanelAdminComponent)
+  },
+  {
+    path: 'admin/modificar-peliculas', // Renombramos la ruta para que tenga sentido
     loadComponent: () => import('./components/admin-peliculas/admin-peliculas').then(m => m.AdminPeliculasComponent)
   },
   {

@@ -1,6 +1,7 @@
 <div class="cartelera-container">
   <!-- Controles Superiores: Filtro y Buscador -->
   <div class="controles-superiores">
+
     <!-- Enlazamos con ngModel y disparamos el filtro al cambiar[cite: 1] -->
     <select class="filtro-genero" [(ngModel)]="generoSeleccionado" (change)="filtrarPeliculas()">
       @for (genero of generos; track genero) {
@@ -11,6 +12,8 @@
     <!-- Enlazamos con ngModel y disparamos el filtro al teclear[cite: 1] -->
     <input type="text" class="buscador" placeholder="Buscar por nombre..." 
            [(ngModel)]="textoBusqueda" (input)="filtrarPeliculas()">
+
+    <app-boton-volver></app-boton-volver>
   </div>
 
   <!-- Grilla de Películas -->

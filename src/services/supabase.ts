@@ -7,6 +7,7 @@ import { environment } from '../environments/environment'; // Asegurate de que e
 })
 export class SupabaseService {
   private supabase: SupabaseClient;
+  public usuarioActual: any = null;
 
   constructor() {
     // Inicializamos el cliente con las variables de ambiente
@@ -112,10 +113,10 @@ export class SupabaseService {
   }
 
   // Trae los datos de la tabla Usuarios usando el ID de Auth
-  async getPerfilUsuario(userId: string) {
+async getPerfilUsuario(userId: string) {
     const { data, error } = await this.supabase
       .from('Usuarios')
-      .select('nombre, apellido') // Traemos el nombre
+      .select('*') // EL ASTERISCO ES CLAVE: Le dice a Supabase "traé TODAS las columnas, incluido el rol"
       .eq('id', userId)
       .single();
 
@@ -123,7 +124,25 @@ export class SupabaseService {
       console.error('Error obteniendo perfil:', error);
       return null;
     }
+    
+    // ESTA LÍNEA ES FUNDAMENTAL: Guarda el perfil en la memoria para que el menú lo pueda leer
+    this.usuarioActual = data;
+    
     return data;
   }
+  get rolDelUsuario() {
+    return this.usuarioActual?.rol || 'cliente';
+  }
+  // Actualiza la columna JSON de la película
+  async actualizarFunciones(peliculaId: string, funciones: any[]) {
+    const { error } = await this.supabase
+      .from('peliculas')
+      .update({ funciones: funciones })
+      .eq('id', peliculaId);
+      
+    if (error) throw error;
+    return true;
+  }
 }
+
 

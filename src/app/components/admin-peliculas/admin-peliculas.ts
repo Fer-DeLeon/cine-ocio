@@ -1,94 +1,72 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-// 1. Corrección de ruta: Subimos 3 niveles (../../../) para salir de app/ y entrar al services/ de src/
-import { SupabaseService } from '../../../services/supabase'; 
+import { SupabaseService } from '../../../services/supabase';
+import { BotonVolverComponent } from '../boton-volver/boton-volver';
 
 @Component({
   selector: 'app-admin-peliculas',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, BotonVolverComponent],
   templateUrl: './admin-peliculas.html',
   styleUrl: './admin-peliculas.css'
 })
-export class AdminPeliculasComponent {
-  http = inject(HttpClient);
+export class AdminPeliculasComponent implements OnInit {
   supabase = inject(SupabaseService);
 
-  busqueda = '';
-  peliculaEncontrada: any = null; 
-  
-  apiKey = 'fc9f4929df522ea4cc0981cc54a29b1e'; 
+  peliculasEnCartelera: any[] = [];
+  peliculaAEditar: any = null;
 
-  buscarEnApiExterna() {
-    const url = `https://api.themoviedb.org/3/search/movie?api_key=${this.apiKey}&query=${this.busqueda}&language=es-ES`;
-    
-    // 2. Corrección de tipo: Le asignamos (respuesta: any) explícitamente al parámetro
-    this.http.get<any>(url).subscribe((respuesta: any) => {
-      if (respuesta.results && respuesta.results.length > 0) {
-        // Guardamos el primer resultado básico
-        this.peliculaEncontrada = respuesta.results[0];
-        
-        // Hacemos una segunda petición para traer los detalles extra (como la duración)
-        const detallesUrl = `https://api.themoviedb.org/3/movie/${this.peliculaEncontrada.id}?api_key=${this.apiKey}&language=es-ES`;
-        
-        this.http.get<any>(detallesUrl).subscribe((detalles: any) => {
-          // Le inyectamos la duración real a nuestro objeto encontrado
-          this.peliculaEncontrada.duracionReal = detalles.runtime;
-        });
-      } else {
-        this.peliculaEncontrada = null;
-        alert('No se encontraron películas con ese nombre.');
-      }
-    });
+  // Variables para la selección visual
+  idiomaSeleccionado: string = 'Castellano';
+  formatoSeleccionado: string = '2D';
+  
+  // Variables para armar la lista de horarios
+  nuevoHorario: string = '';
+  horarios: string[] = [];
+
+  async ngOnInit() {
+    this.peliculasEnCartelera = await this.supabase.getPeliculas();
   }
 
-  async guardarEnCineOcio() {
-    if (!this.peliculaEncontrada) return;
+  agregarHorario() {
+    if (this.nuevoHorario && !this.horarios.includes(this.nuevoHorario)) {
+      this.horarios.push(this.nuevoHorario);
+      this.horarios.sort(); // Ordena los horarios de menor a mayor automáticamente
+      this.nuevoHorario = ''; // Limpia el input para cargar el siguiente
+    }
+  }
 
-const tmdbGeneros: { [key: number]: string } = {
-      28: "Acción",
-      12: "Aventura",
-      16: "Animación",
-      35: "Comedia",
-      80: "Crimen",
-      99: "Documental",
-      18: "Drama",
-      10751: "Familia",
-      14: "Fantasía",
-      36: "Historia",
-      27: "Terror",
-      10402: "Música",
-      9648: "Misterio",
-      10749: "Romance",
-      878: "Ciencia Ficción",
-      10770: "Película de TV",
-      53: "Suspense",
-      10752: "Bélica",
-      37: "Western"
+  eliminarHorario(horarioBorrar: string) {
+    // Permite al admin hacer clic en un horario para borrarlo si se equivocó
+    this.horarios = this.horarios.filter(h => h !== horarioBorrar);
+  }
+
+async guardarCambios() {
+    if (this.horarios.length === 0) {
+      alert('Debes agregar al menos un horario para la función.');
+      return;
+    }
+    
+    // 1. Armamos el bloque de información
+    const nuevaFuncion = {
+      idioma: this.idiomaSeleccionado,
+      formato: this.formatoSeleccionado,
+      horarios: this.horarios
     };
 
-    const nuevaPelicula = {
-      titulo: this.peliculaEncontrada.title,
-      sinopsis: this.peliculaEncontrada.overview,
-      imagen: `https://image.tmdb.org/t/p/w500${this.peliculaEncontrada.poster_path}`,
-      banner: this.peliculaEncontrada.backdrop_path 
-        ? `https://image.tmdb.org/t/p/w1280${this.peliculaEncontrada.backdrop_path}` 
-        : `https://image.tmdb.org/t/p/w500${this.peliculaEncontrada.poster_path}`,
-      duracion: this.peliculaEncontrada.duracionReal, // Podés dejarlo fijo por ahora, o buscarlo si haces otra petición a TMDB
-      
-      // Traducimos los números a palabras y los unimos con una coma
-      genero: this.peliculaEncontrada.genre_ids && this.peliculaEncontrada.genre_ids.length > 0
-        ? this.peliculaEncontrada.genre_ids.map((id: number) => tmdbGeneros[id]).join(', ')
-        : 'Sin especificar'
-    };
+    // 2. Traemos las funciones que ya tenga la película (o un arreglo vacío si es la primera)
+    const funcionesActuales = this.peliculaAEditar.funciones || [];
+    funcionesActuales.push(nuevaFuncion);
 
-    const exito = await this.supabase.insertarPelicula(nuevaPelicula);
-    if (exito) {
-      alert('¡Película agregada exitosamente a la cartelera de Cine Ocio!');
-      this.peliculaEncontrada = null; 
-      this.busqueda = '';
+    // 3. Enviamos todo a Supabase
+    try {
+      await this.supabase.actualizarFunciones(this.peliculaAEditar.id, funcionesActuales);
+      alert(`¡Funciones de ${this.peliculaAEditar.titulo} actualizadas con éxito!`);
+      this.horarios = []; // Limpiamos para seguir agregando
+    } catch (error) {
+      console.error('Error al guardar:', error);
+      alert('Hubo un problema al guardar las funciones.');
     }
   }
 }

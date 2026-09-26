@@ -1,0 +1,122 @@
+.admin-dashboard-container {
+  max-width: 1400px;
+  margin-top: 20px;
+  margin: 40px auto;
+  font-family: Arial, sans-serif;
+}
+
+.titulo-panel {
+  color: white;
+  text-align: center;
+  margin-bottom: 50px;
+  font-size: 24px;
+}
+
+.menu-list {
+  background-color: #1e1e1e;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+
+.menu-item {
+  padding: 24px 20px;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 16px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-bottom: 1px solid #333333;
+  transition: background-color 0.2s ease;
+}
+
+.menu-item:hover {
+  background-color: #2a2a2a;
+}
+
+/* Quita el borde de abajo al último elemento para que quede prolijo */
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+/* --- ESTILOS DE LOS DESPLEGABLES --- */
+.submenu {
+  background-color: #141414;
+  padding: 20px;
+  border-bottom: 1px solid #333333;
+  color: #cccccc;
+}
+
+.submenu p {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+}
+
+.input-grupo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.input-oscuro {
+  background-color: #2a2a2a;
+  border: 1px solid #444;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.input-oscuro:focus {
+  outline: none;
+  border-color: #f3c220;
+}
+
+.input-chico {
+  width: 60px;
+}
+
+.input-texto {
+  flex-grow: 1;
+}
+
+.porcentaje {
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.btn-guardar {
+  background-color: #f3c220; /* Amarillo Cine Ocio */
+  color: #1e1e1e;
+  border: none;
+  padding: 9px 15px;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.submenu-botones {
+  display: flex;
+  gap: 15px;
+}
+
+.btn-formato, .btn-filtro {
+  background-color: #333333;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  flex-grow: 1;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.btn-formato:hover, .btn-filtro:hover {
+  background-color: #444;
+}
+
+/* Colores específicos para PDF y Excel */
+.pdf { border-left: 4px solid #e74c3c; }
+.excel { border-left: 4px solid #2ecc71; }

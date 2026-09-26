@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SupabaseService } from '../../../services/supabase'; 
 import { MovieCardComponent } from '../movie-card/movie-card.component';
+import { BotonVolverComponent } from '../boton-volver/boton-volver';
 
 @Component({
   selector: 'app-cartelera',
   standalone: true,
-  imports: [CommonModule, FormsModule, MovieCardComponent], 
+  imports: [CommonModule, FormsModule, MovieCardComponent, BotonVolverComponent], 
   templateUrl: './cartelera.component.html',
   styleUrl: './cartelera.component.css'
 })

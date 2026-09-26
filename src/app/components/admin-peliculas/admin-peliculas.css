@@ -1,0 +1,153 @@
+.admin-panel {
+  max-width: 700px;
+  margin: 40px auto;
+  background-color: #1e1e1e;
+  padding: 30px;
+  border-radius: 12px;
+  color: white;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+
+.input-oscuro {
+  background-color: #2a2a2a;
+  border: 1px solid #444;
+  color: white;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.panel-edicion {
+  background-color: #141414;
+  padding: 25px;
+  border-radius: 8px;
+  border: 1px solid #333;
+}
+
+/* --- BOTONES DE LENGUAJE Y FORMATO --- */
+.seccion-opciones {
+  margin-bottom: 25px;
+}
+
+.seccion-opciones label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: bold;
+  color: #ccc;
+}
+
+.botones-grupo {
+  display: flex;
+  gap: 15px;
+}
+
+.btn-opcion {
+  background-color: #2a2a2a;
+  color: white;
+  border: 2px solid transparent;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.btn-opcion:hover {
+  background-color: #333;
+}
+
+/* Estado activo: Borde amarillo y texto amarillo */
+.btn-opcion.activo {
+  border-color: #f3c220;
+  background-color: rgba(243, 194, 32, 0.1);
+  color: #f3c220;
+}
+
+/* --- ZONA DE HORARIOS --- */
+.seccion-horarios {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #333;
+}
+
+.input-grupo {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.btn-agregar {
+  background-color: #444;
+  color: white;
+  border: none;
+  padding: 0 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn-agregar:hover { 
+  background-color: #555; 
+}
+
+/* --- REPLICA DE LA IMAGEN NEGRA --- */
+.preview-funciones {
+  background-color: #0c0c0c; /* Fondo extra oscuro como en la imagen */
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.titulo-funcion {
+  margin: 0 0 15px 0;
+  font-size: 15px;
+  color: white;
+  font-weight: bold;
+}
+
+.lista-horarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-horario {
+  background-color: #333333;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+/* Al pasar el mouse por un horario, se pone rojo para indicar que se puede borrar */
+.btn-horario:hover {
+  background-color: #e74c3c; 
+}
+
+.icono-ticket {
+  color: #8da49c; /* Color verde agua suave similar al de la imagen */
+}
+
+/* --- BOTÓN FINAL --- */
+.btn-guardar-final {
+  background-color: #f3c220;
+  color: #1e1e1e;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 25px;
+}
+
+.btn-guardar-final:hover {
+  background-color: #e0b11a;
+}

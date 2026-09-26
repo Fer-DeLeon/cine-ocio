@@ -1,5 +1,10 @@
 <div class="login-container">
-  <h2 class="titulo-login">CREAR CUENTA EN CINE OCIO</h2>
+  
+  <!-- Nuevo contenedor flex -->
+  <div class="encabezado-formulario">
+    <app-boton-volver></app-boton-volver>
+    <h2 class="titulo-login">CREAR CUENTA EN CINE OCIO</h2>
+  </div>
 
   <form [formGroup]="registroForm" (ngSubmit)="onSubmit()" class="formulario-login">
     

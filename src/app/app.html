@@ -2,11 +2,13 @@
 <div class="app-layout">
   <!-- Barra Superior -->
 <header class="navbar">
+
   <div class="brand">
     <h1>CINE OCIO</h1>
     <!-- Reemplazamos el emoji por la imagen del logo -->
     <img src="/Logo.png" alt="Logo Cine Ocio" class="logo-img">
-  </div>
+  </div> 
+  
   <div class="actions">
     <!-- Si la sesión está activa, mostramos el botón con el nombre y el menú -->
     @if (sesionActiva) {
@@ -19,6 +21,11 @@
         @if (menuAbierto) {
           <div class="menu-desplegable">
             <button routerLink="/perfil" (click)="toggleMenu()">Mi Perfil</button>
+
+            @if (miRol === 'admin') {
+              <button routerLink="/admin" (click)="toggleMenu()">Panel Admin</button>
+            }
+
             <button (click)="cerrarSesion()">Cerrar Sesión</button>
           </div>
         }
