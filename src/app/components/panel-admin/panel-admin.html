@@ -1,6 +1,8 @@
 <div class="admin-dashboard-container">
-  <h2 class="titulo-panel">PANEL DE ADMINISTRACIÓN</h2>
-
+  <div class="header-panel">
+    <app-boton-volver></app-boton-volver>
+    <h2 class="titulo-panel">PANEL DE ADMINISTRACIÓN</h2>
+  </div>
   <div class="menu-list">
     <!-- 1. Agregar Película -->
 <div class="menu-item" (click)="toggleAcordeon('agregarPelicula')">
@@ -33,6 +35,20 @@
       MODIFICAR PELÍCULA
     </div>
 
+  <div class="menu-item" (click)="toggleAcordeon('comboDestacado')">
+      PRECIO DE COMBO DESTACADO
+    </div>
+    @if (menuAbierto === 'comboDestacado') {
+      <div class="submenu">
+        <p>Precio del combo destacado:</p>
+        <div class="input-grupo">
+          <!-- Vinculado a su propia variable y función -->
+          <input type="number" [(ngModel)]="precioComboDestacado" class="input-oscuro"> <span>$</span>
+          <button class="btn-guardar" (click)="guardarPrecioCombo()">Actualizar</button>
+        </div>
+      </div>
+    }
+
     <!-- 3. Cupón Primera Compra -->
     <div class="menu-item" (click)="toggleAcordeon('primeraCompra')">
       CUPÓN DE PRIMERA COMPRA
@@ -58,6 +74,34 @@
           <input type="text" placeholder="Ej: CINE20" class="input-oscuro input-texto">
           <input type="number" placeholder="%" class="input-oscuro input-chico">
           <button class="btn-guardar">Crear</button>
+        </div>
+      </div>
+    }
+
+  <div class="menu-item" (click)="toggleAcordeon('puntos')">
+      CANJEAR PUNTOS
+    </div>
+    @if (menuAbierto === 'puntos') {
+      <div class="submenu">
+        <!-- Puntos por entrada[cite: 7] -->
+        <p>Puntos por entrada: </p>
+        <div class="input-grupo">
+          <input type="number" [(ngModel)]="puntosEntrada" class="input-oscuro"> 
+          <button class="btn-guardar" (click)="guardarPuntos('entradas', puntosEntrada)">Actualizar</button>
+        </div>
+        
+        <!-- Puntos por pochoclos[cite: 7] -->
+        <p>Puntos por pochoclos: </p>
+        <div class="input-grupo">
+          <input type="number" [(ngModel)]="puntosPochoclos" class="input-oscuro"> 
+          <button class="btn-guardar" (click)="guardarPuntos('pochoclos', puntosPochoclos)">Actualizar</button>
+        </div>
+        
+        <!-- Puntos por bebidas[cite: 7] -->
+        <p>Puntos por bebidas: </p>
+        <div class="input-grupo">
+          <input type="number" [(ngModel)]="puntosBebidas" class="input-oscuro"> 
+          <button class="btn-guardar" (click)="guardarPuntos('bebidas', puntosBebidas)">Actualizar</button>
         </div>
       </div>
     }

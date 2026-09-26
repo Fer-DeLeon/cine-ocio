@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../environments/environment'; // Asegurate de que esta ruta sea la correcta
+
 
 @Injectable({
   providedIn: 'root'
@@ -8,6 +9,7 @@ import { environment } from '../environments/environment'; // Asegurate de que e
 export class SupabaseService {
   private supabase: SupabaseClient;
   public usuarioActual: any = null;
+  precioComboDestacado = signal<number>(5000);
 
   constructor() {
     // Inicializamos el cliente con las variables de ambiente
@@ -143,6 +145,12 @@ async getPerfilUsuario(userId: string) {
     if (error) throw error;
     return true;
   }
+  
+  actualizarPrecioCombo(nuevoPrecio: number) {
+    this.precioComboDestacado.set(nuevoPrecio);
+    // 💡 FUTURO: Acá agregarás el código para hacer el UPDATE en la tabla de Supabase
+  }
+    
 }
 
 

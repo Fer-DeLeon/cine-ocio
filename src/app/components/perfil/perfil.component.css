@@ -1,0 +1,105 @@
+.perfil-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+/* --- CABECERA --- */
+.perfil-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap; /* Para que baje si la pantalla es muy chica */
+  gap: 20px;
+}
+
+.header-izq {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.header-der {
+  display: flex;
+  gap: 20px;
+}
+
+.caja-indicador {
+  background-color: #1a1a1a;
+  border: 2px solid var(--bg-black, #000);
+  border-radius: 12px;
+  padding: 15px 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 160px;
+}
+
+.caja-indicador .label {
+  color: #888;
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.caja-indicador .valor {
+  color: var(--text-light, #fff);
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+/* --- MENÚ DE OPCIONES (ACORDEÓN) --- */
+.perfil-menu {
+  display: flex;
+  flex-direction: column;
+  background-color: #1a1a1a; /* Fondo oscuro del bloque entero */
+  border-radius: 8px; /* Bordes redondeados solo por fuera */
+  border: 1px solid #333333;
+  overflow: hidden; /* Clave: obliga a los botones a no salirse de los bordes curvos */
+}
+
+.btn-seccion {
+  background-color: transparent;
+  color: var(--text-light, #fff);
+  border: none;
+  border-bottom: 1px solid #2a2a2a; /* Línea sutil separadora */
+  padding: 20px 25px;
+  font-size: 1rem;
+  font-weight: bold;
+  text-transform: uppercase; /* Pasa el texto a mayúsculas como en el admin */
+  text-align: left;
+  border-radius: 0; /* Quitamos los bordes individuales */
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-seccion:last-of-type {
+  border-bottom: none;
+}
+
+.btn-seccion:hover {
+  background-color: #222; /* Brillo muy leve al pasar el mouse */
+}
+
+.btn-seccion.activo {
+  color: var(--ochre-light, #cda434);
+  background-color: rgba(205, 164, 52, 0.05); /* Un fondo apenas amarillento al abrirlo */
+}
+
+.contenido-seccion {
+  background-color: #111;
+  border-left: 3px solid var(--ochre-light, #cda434);
+  padding: 30px;
+  /* Integración con la grilla unificada */
+  border-bottom: 1px solid #2a2a2a; 
+}
+
+.texto-placeholder {
+  color: #666;
+  font-style: italic;
+  margin: 0;
+}

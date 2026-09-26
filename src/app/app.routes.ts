@@ -30,6 +30,10 @@ export const routes: Routes = [
     path: 'registro',
     loadComponent: () => import('./components/registro/registro').then(m => m.RegistroComponent)
   },
+    {
+    path: 'perfil',
+    loadComponent: () => import('./components/perfil/perfil.component').then(m => m.PerfilComponent)
+  },
   {
     path: '',
     redirectTo: 'home',

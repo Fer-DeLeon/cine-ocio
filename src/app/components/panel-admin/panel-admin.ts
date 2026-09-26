@@ -4,11 +4,12 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { SupabaseService } from '../../../services/supabase';
+import { BotonVolverComponent } from '../boton-volver/boton-volver';
 
 @Component({
   selector: 'app-panel-admin',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, BotonVolverComponent],
   templateUrl: './panel-admin.html',
   styleUrl: './panel-admin.css'
 })
@@ -20,6 +21,11 @@ export class PanelAdminComponent {
   // --- VARIABLES DEL ACORDEÓN Y REPORTES ---
   menuAbierto: string = '';
   descuentoPrimeraCompra: number = 20;
+
+  precioComboDestacado: number = 5000; 
+  puntosEntrada: number = 500;
+  puntosPochoclos: number = 150;
+  puntosBebidas: number = 100;
 
   // --- VARIABLES DE BÚSQUEDA DE PELÍCULAS ---
   busqueda = '';
@@ -38,6 +44,17 @@ export class PanelAdminComponent {
   guardarDescuento() {
     alert(`¡Descuento actualizado al ${this.descuentoPrimeraCompra}%!`);
     // Lógica futura para guardar en Supabase
+  }
+
+  guardarPrecioCombo() {
+    // Le enviamos el nuevo precio al servicio
+    this.supabase.actualizarPrecioCombo(this.precioComboDestacado);
+    
+    alert(`¡Precio del combo destacado actualizado a $${this.precioComboDestacado}!`);
+  }
+
+  guardarPuntos(tipo: string, cantidad: number) {
+    alert(`¡Puntos para ${tipo} actualizados a ${cantidad}!`);
   }
 
   descargarReporte(formato: string) {

@@ -17,7 +17,7 @@ export class App implements OnInit {
   location = inject(Location);
 
   // Variables para la vista
-  precioCombo = 5000; 
+  precioCombo = this.supabase.precioComboDestacado; 
   estrenoProximo = { titulo: 'Cargando...', imagen: '' };
   apiKey = 'fc9f4929df522ea4cc0981cc54a29b1e';
 

@@ -1,0 +1,69 @@
+<div class="perfil-wrapper">
+  
+  <!-- CABECERA: Botón Volver, Foto (Clase 7) y Cajas de Saldo[cite: 9, 10] -->
+  <header class="perfil-header">
+    <div class="header-izq">
+      <app-boton-volver></app-boton-volver>
+    </div>
+    
+    <div class="header-der">
+      <div class="caja-indicador">
+        <span class="label">Puntos totales:</span>
+        <span class="valor">{{ puntosTotales }}</span>
+      </div>
+      <div class="caja-indicador">
+        <span class="label">Crédito total:</span>
+        <span class="valor">${{ creditoTotal }}</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- CUERPO: Menú de opciones estilo acordeón basado en tu boceto -->
+  <main class="perfil-menu">
+    
+    <!-- 1. Canjear Puntos -->
+    <button class="btn-seccion" [class.activo]="seccionAbierta === 'canjear'" (click)="toggleSeccion('canjear')">
+      Canjear puntos
+    </button>
+    @if (seccionAbierta === 'canjear') {
+      <div class="contenido-seccion">
+        <!-- Acá irá el catálogo de recompensas (entradas y candy) configuradas por el admin[cite: 11] -->
+        <p class="texto-placeholder">Catálogo de recompensas disponible próximamente...</p>
+      </div>
+    }
+
+    <!-- 2. Historial de Canje -->
+    <button class="btn-seccion" [class.activo]="seccionAbierta === 'historial-canjes'" (click)="toggleSeccion('historial-canjes')">
+      Historial de canje
+    </button>
+    @if (seccionAbierta === 'historial-canjes') {
+      <div class="contenido-seccion">
+        <!-- Acá irá la lista de canjes realizados por el usuario[cite: 11] -->
+        <p class="texto-placeholder">Aún no has realizado canjes.</p>
+      </div>
+    }
+
+    <!-- 3. Historial de Películas -->
+    <button class="btn-seccion" [class.activo]="seccionAbierta === 'historial-peliculas'" (click)="toggleSeccion('historial-peliculas')">
+      Historial de películas
+    </button>
+    @if (seccionAbierta === 'historial-peliculas') {
+      <div class="contenido-seccion">
+        <!-- Acá irá el historial visual con pósters, fechas y calificación propia[cite: 11] -->
+        <p class="texto-placeholder">Tus películas vistas aparecerán aquí.</p>
+      </div>
+    }
+
+    <!-- 4. Cancelar Compra -->
+    <button class="btn-seccion" [class.activo]="seccionAbierta === 'cancelar'" (click)="toggleSeccion('cancelar')">
+      Cancelar compra
+    </button>
+    @if (seccionAbierta === 'cancelar') {
+      <div class="contenido-seccion">
+        <!-- Acá irá la lógica para cancelar entradas hasta 2 horas antes y devolver crédito[cite: 11] -->
+        <p class="texto-placeholder">Seleccioná una entrada activa para cancelarla y recibir crédito.</p>
+      </div>
+    }
+
+  </main>
+</div>

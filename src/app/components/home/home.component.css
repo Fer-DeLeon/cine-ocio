@@ -1,10 +1,6 @@
 .carrusel-section {
   width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative; /* Fundamental para posicionar las flechas */
+  position: relative; /* Sigue siendo fundamental para las flechas */
 }
 
 .carrusel-contenedor {
@@ -102,11 +98,8 @@
 }
 
 .accion-cartelera {
-  position: absolute;
-  bottom: 20px; /* Lo despegamos 20px del borde de la foto */
-  left: 50%;
-  transform: translateX(-50%); /* Estos dos comandos lo centran perfectamente */
-  z-index: 20; /* Nos aseguramos de que quede por encima de la imagen para poder hacerle clic */
+  margin-top: 10px;
+  z-index: 20; 
 }
 
 .btn-ver-cartelera {
@@ -126,4 +119,12 @@
 .btn-ver-cartelera:hover {
   background-color: var(--ochre-light);
   color: var(--bg-black);
+}
+
+.home-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center; 
+  gap: 30px; /* Distancia entre la película y el botón de abajo */
+  width: 100%;
 }
