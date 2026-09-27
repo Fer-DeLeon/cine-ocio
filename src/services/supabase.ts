@@ -150,6 +150,18 @@ async getPerfilUsuario(userId: string) {
     this.precioComboDestacado.set(nuevoPrecio);
     // 💡 FUTURO: Acá agregarás el código para hacer el UPDATE en la tabla de Supabase
   }
+
+  async getProductosCandy() {
+    const { data, error } = await this.supabase
+      .from('productos_candy')
+      .select('*');
+
+    if (error) {
+      console.error('Error obteniendo productos del candy:', error);
+      return [];
+    }
+    return data;
+  }
     
 }
 

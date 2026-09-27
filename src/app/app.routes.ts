@@ -35,6 +35,19 @@ export const routes: Routes = [
     loadComponent: () => import('./components/perfil/perfil.component').then(m => m.PerfilComponent)
   },
   {
+    path: 'sala-cine',
+    loadComponent: () => import('./components/sala-cine/sala-cine.component').then(m => m.SalaCineComponent)
+  },
+  {
+    path: 'candy-bar',
+    loadComponent: () => import('./components/candy-bar/candy-bar.component').then(m => m.CandyBarComponent)
+  },
+  {
+    path: 'resumen',
+    // Asegurate de que la ruta del import coincida con la carpeta donde creaste el componente
+    loadComponent: () => import('./components/resumen-compra/resumen-compra').then(m => m.ResumenCompraComponent)
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full'

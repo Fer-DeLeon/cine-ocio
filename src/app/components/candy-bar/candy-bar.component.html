@@ -1,0 +1,72 @@
+<!-- Usamos la clase base de la cartelera para mantener el layout general -->
+<div class="cartelera-container">
+  
+  <!-- Controles Superiores: Menú de Categorías -->
+  <div class="controles-superiores candy-menu">
+    @for (cat of categorias; track cat) {
+      <button 
+        class="tab-categoria" 
+        [class.activa]="categoriaActiva === cat"
+        (click)="filtrarPorCategoria(cat)">
+        {{ cat }}
+      </button>
+    }
+  </div>
+
+  <!-- Grilla de Productos (Reutiliza la grilla 4x4 de cartelera) -->
+  <div class="grilla-peliculas">
+    @for (prod of productosPaginados; track prod.id) {
+      <div class="tarjeta-producto">
+        
+        <!-- Le ponemos un contenedor blanco a la imagen por si los PNG tienen letras oscuras -->
+        <div class="img-contenedor">
+          <img [src]="prod.imagen" [alt]="prod.nombre" class="img-producto">
+        </div>
+        
+        <div class="info-producto">
+          <h3>{{ prod.nombre }}</h3>
+          @if (prod.tamano) { <p class="tamano">{{ prod.tamano }}</p> }
+          <p class="precio">${{ prod.precio }}</p>
+        </div>
+
+        <div class="accion-compra">
+          @if (prod.cantidad === 0) {
+            <button class="btn-comprar" (click)="agregarAlCarrito(prod)">
+              COMPRAR
+            </button>
+          } @else {
+            <div class="contador-container">
+              <button class="btn-contador" (click)="modificarCantidad(prod, -1)">-</button>
+              <span class="cantidad-numero">{{ prod.cantidad }}</span>
+              <button class="btn-contador" (click)="modificarCantidad(prod, 1)">+</button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Paginación idéntica a la cartelera -->
+  <div class="paginacion">
+    <button class="btn-pagina" 
+            (click)="cambiarPagina(-1)" 
+            [disabled]="paginaActual === 1">
+      &laquo; Anterior
+    </button>
+    
+    <span class="pagina-actual">Página {{ paginaActual }}</span>
+    
+    <button class="btn-pagina" 
+            (click)="cambiarPagina(1)" 
+            [disabled]="productosPaginados.length < itemsPorPagina">
+      Siguiente &raquo;
+    </button>
+  </div>
+  <!-- Botón Continuar -->
+  <div class="contenedor-continuar">
+    <button class="btn-continuar" (click)="irAlResumen()">
+      Continuar al Resumen
+    </button>
+  </div>
+
+</div>

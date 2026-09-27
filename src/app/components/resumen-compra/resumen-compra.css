@@ -1,0 +1,120 @@
+.resumen-container {
+  background-color: var(--bg-black, #1a1a1a);
+  color: var(--text-light, #fff);
+  padding: 40px;
+  border-radius: 8px;
+  max-width: 800px;
+  margin: 0 auto;
+  font-family: sans-serif;
+}
+
+.titulo-resumen {
+  margin-bottom: 30px;
+  font-size: 1.8rem;
+}
+
+/* Info Película */
+.info-pelicula {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.info-pelicula p {
+  margin: 5px 0;
+  font-size: 1.1rem;
+}
+
+.linea-separadora {
+  border: none;
+  border-bottom: 2px solid var(--brown-dark, #3a2e26);
+  margin: 20px 0;
+}
+
+/* Listas con líneas punteadas */
+.bloque-detalle {
+  margin-bottom: 30px;
+}
+
+.bloque-detalle h3 {
+  color: var(--ochre-light, #cda434);
+  margin-bottom: 15px;
+}
+
+.linea-item {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+}
+
+.punteado {
+  flex-grow: 1; /* Esto hace que los puntos ocupen todo el espacio disponible */
+  border-bottom: 2px dotted #666;
+  margin: 0 15px;
+  position: relative;
+  top: -6px; /* Ajusta la altura de los puntitos */
+}
+
+.descuento {
+  color: #ff6b6b; /* Un rojo suave para destacar el descuento */
+}
+
+.subtotal {
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+/* Área de botones y total */
+.footer-resumen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+/* Recuadro que enfatiza el precio */
+.caja-total {
+  border: 4px solid var(--ochre-light, #cda434);
+  padding: 15px 30px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  min-width: 250px;
+}
+
+.texto-total {
+  font-size: 1.2rem;
+  margin-bottom: 5px;
+}
+
+.monto-total {
+  font-size: 2rem;
+  font-weight: bold;
+  color: var(--ochre-light, #cda434);
+}
+
+/* Botones finales */
+.botones-accion {
+  display: flex;
+  gap: 15px;
+}
+
+.btn-cancelar {
+  background-color: transparent;
+  color: #fff;
+  border: 2px solid #fff;
+  padding: 12px 24px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-finalizar {
+  background-color: var(--ochre-light, #cda434);
+  color: #000;
+  border: 2px solid var(--ochre-light, #cda434);
+  padding: 12px 24px;
+  font-weight: bold;
+  cursor: pointer;
+}

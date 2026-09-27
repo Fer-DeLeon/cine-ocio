@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { SupabaseService } from '../../../services/supabase';
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-pelicula-detalle',
@@ -15,6 +16,7 @@ export class PeliculaDetalleComponent implements OnInit {
   cdr = inject(ChangeDetectorRef);
   route = inject(ActivatedRoute);
   supabase = inject(SupabaseService);
+  router = inject(Router);
   
   pelicula: any; 
   cargando = true; 
@@ -94,7 +96,15 @@ procesarFunciones() {
   continuarCompra() {
     if (this.idiomaSeleccionado && this.formatoSeleccionado && this.horarioSeleccionado) {
       console.log('Avanzando con:', this.idiomaSeleccionado, this.formatoSeleccionado, this.horarioSeleccionado);
-      // Acá agregaremos la navegación hacia la pantalla del mapa de butacas
+      
+      // 3. Ejecutamos la navegación y le pasamos los datos
+      this.router.navigate(['/sala-cine'], {
+        queryParams: {
+          idioma: this.idiomaSeleccionado,
+          formato: this.formatoSeleccionado,
+          horario: this.horarioSeleccionado
+        }
+      });
     }
   }
 }

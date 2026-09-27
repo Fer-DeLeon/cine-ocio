@@ -1,0 +1,58 @@
+<div class="contenedor-sala">
+  
+  <div class="pantalla-cine">PANTALLA</div>
+
+  <div class="mapa-butacas">
+    @for (fila of mapaDelCine; track fila.letra) {
+      <div class="fila-cine">
+        <div class="letra-fila">{{ fila.letra }}</div>
+        
+        <!-- Bloque Izquierdo -->
+        <div class="bloque-butacas izquierdo">
+          @for (butaca of fila.izquierda; track butaca.id) {
+            <div class="butaca" [ngClass]="[butaca.estado, butaca.tipo]" (click)="toggleButaca(butaca)"></div>
+          }
+        </div>
+
+        <!-- Bloque Central -->
+        <div class="bloque-butacas central" [class.accesible-centro]="fila.letra === 'J' || fila.letra === 'K'">
+          @for (butaca of fila.centro; track butaca.id) {
+            <div class="butaca" [ngClass]="[butaca.estado, butaca.tipo]" (click)="toggleButaca(butaca)">
+              <!-- Icono opcional para butacas accesibles -->
+              @if (butaca.tipo === 'accesible') { <span class="icono-discapacidad">♿</span> }
+            </div>
+          }
+        </div>
+
+        <!-- Bloque Derecho -->
+        <div class="bloque-butacas derecho">
+          @for (butaca of fila.derecha; track butaca.id) {
+            <div class="butaca" [ngClass]="[butaca.estado, butaca.tipo]" (click)="toggleButaca(butaca)"></div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Leyenda de colores -->
+  <div class="leyenda-cine">
+    <div class="item-leyenda"><div class="butaca disponible mini"></div> Disponible</div>
+    <div class="item-leyenda"><div class="butaca ocupada mini"></div> No Disponible</div>
+    <div class="item-leyenda"><div class="butaca seleccionada mini"></div> Seleccionada</div>
+    <div class="item-leyenda"><div class="butaca accesible mini">♿</div> Accesible</div>
+    <div class="item-leyenda"><div class="butaca vip mini"></div> VIP</div>
+  </div>
+
+  <!-- Aviso VIP dinámico -->
+  @if (tieneButacaVip) {
+    <div class="alerta-vip">
+      Has seleccionado butacas VIP. Estas tienen un costo superior.
+    </div>
+  }
+
+  <div class="accion-continuar">
+    <button class="btn-continuar" [disabled]="butacasSeleccionadas().length === 0" (click)="continuarCompra()">
+      Continuar
+    </button>
+  </div>
+</div>
