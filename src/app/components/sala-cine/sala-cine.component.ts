@@ -1,6 +1,7 @@
-import { Component, OnInit, signal, inject } from '@angular/core'; // <-- Sumamos inject aquí
+import { Component, OnInit, signal, inject } from '@angular/core'; 
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router'; 
+import { SupabaseService } from '../../../services/supabase'; // NUEVO: Importamos el servicio
 
 interface Butaca {
   id: string;
@@ -25,13 +26,12 @@ interface FilaMapa {
   styleUrl: './sala-cine.component.css'
 })
 export class SalaCineComponent implements OnInit {
-  // Dejamos un solo bloque de variables y el router
   butacasSeleccionadas = signal<Butaca[]>([]);
   mapaDelCine: FilaMapa[] = [];
   tieneButacaVip = false;
+  
   router = inject(Router);
-
-  // <-- BORRAMOS EL BLOQUE REPETIDO QUE ESTABA ACÁ
+  supabase = inject(SupabaseService); // NUEVO: Inyectamos la caja fuerte global
 
   ngOnInit() {
     this.generarMapa();
@@ -45,7 +45,6 @@ export class SalaCineComponent implements OnInit {
       let cantIzq = 4, cantCentro = 20, cantDer = 4;
       let tipoButaca: 'normal' | 'vip' | 'accesible' = 'normal';
 
-      // Configuración filas J y K para personas con discapacidad[cite: 8, 9]
       if (letra === 'J' || letra === 'K') {
         cantIzq = 2;
         cantCentro = 10;
@@ -53,7 +52,6 @@ export class SalaCineComponent implements OnInit {
         tipoButaca = 'accesible';
       }
       
-      // Configuración últimas 3 filas (R, S, T) como VIP[cite: 8, 9]
       if (letra === 'R' || letra === 'S' || letra === 'T') {
         tipoButaca = 'vip';
       }
@@ -66,7 +64,6 @@ export class SalaCineComponent implements OnInit {
             fila: letra,
             numero: numeroButacaGlobal++,
             tipo: tipoButaca,
-            // Simulamos algunas butacas ocupadas al azar para visualización
             estado: Math.random() > 0.85 ? 'ocupada' : 'disponible' 
           } as Butaca);
         }
@@ -80,7 +77,6 @@ export class SalaCineComponent implements OnInit {
         derecha: generarBloque(cantDer)
       };
 
-      // Reseteamos el contador global por fila para que cada fila empiece en 1
       numeroButacaGlobal = 1; 
       return fila;
     });
@@ -97,15 +93,27 @@ export class SalaCineComponent implements OnInit {
       this.butacasSeleccionadas.update(actuales => actuales.filter(b => b.id !== butaca.id));
     }
 
-    // Verificamos si hay alguna VIP seleccionada para avisarle al usuario antes de pagar[cite: 8, 9]
     this.tieneButacaVip = this.butacasSeleccionadas().some(b => b.tipo === 'vip');
   }
 
   continuarCompra() {
-    if (this.butacasSeleccionadas().length > 0) {
-      console.log('Avanzando con butacas:', this.butacasSeleccionadas());
+    const seleccionadas = this.butacasSeleccionadas();
+    
+    if (seleccionadas.length > 0) {
+      console.log('Avanzando con butacas:', seleccionadas);
+
+      // NUEVO: Calculamos cuántas son normales/accesibles y cuántas VIP
+      const cantidadComunes = seleccionadas.filter(b => b.tipo === 'normal' || b.tipo === 'accesible').length;
+      const cantidadVip = seleccionadas.filter(b => b.tipo === 'vip').length;
+
+      // NUEVO: Guardamos esto en el carrito global
+      this.supabase.carrito.update(estadoActual => ({
+        ...estadoActual,
+        entradasComunes: cantidadComunes,
+        entradasVip: cantidadVip
+      }));
       
-      // 3. Ejecutamos la navegación hacia la ruta que ya creaste
+      // Ejecutamos la navegación hacia el candy-bar
       this.router.navigate(['/candy-bar']);
     }
   }

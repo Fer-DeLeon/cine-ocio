@@ -10,6 +10,18 @@ export class SupabaseService {
   private supabase: SupabaseClient;
   public usuarioActual: any = null;
   precioComboDestacado = signal<number>(5000);
+  carrito = signal({
+    pelicula: null as any,
+    formato: '',
+    idioma: '',
+    horario: '',
+    sala: 'Sala 1', // Por defecto o dinámico
+    entradasComunes: 0,
+    precioComun: 5000, // Precio de ejemplo
+    entradasVip: 0,
+    precioVip: 7000,   // Precio de ejemplo
+    candy: [] as any[]
+  });
 
   constructor() {
     // Inicializamos el cliente con las variables de ambiente
@@ -161,6 +173,20 @@ async getPerfilUsuario(userId: string) {
       return [];
     }
     return data;
+  }
+
+  async generarTicketBd(datosTicket: any) {
+    const { data, error } = await this.supabase
+      .from('tickets')
+      .insert([datosTicket])
+      .select('id') // Pedimos que nos devuelva el ID generado
+      .single();
+
+    if (error) {
+      console.error('Error al generar ticket:', error);
+      return null;
+    }
+    return data.id;
   }
     
 }

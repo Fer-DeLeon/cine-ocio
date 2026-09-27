@@ -92,8 +92,19 @@ export class CandyBarComponent implements OnInit {
       producto.cantidad = 0;
     }
   }
+  
   irAlResumen() {
-    // Acá más adelante pasaremos los datos del carrito
+    // 1. Filtramos solo los productos que el usuario sumó (cantidad mayor a 0)
+    const candySeleccionado = this.productos.filter(p => p.cantidad > 0);
+
+    // 2. Guardamos esos productos en nuestra "caja fuerte" (el signal del servicio)
+    // El método .update() nos permite modificar solo la parte de 'candy' sin borrar la película o las entradas
+    this.supabase.carrito.update(estadoActual => ({
+      ...estadoActual,
+      candy: candySeleccionado
+    }));
+
+    // 3. Navegamos al resumen
     this.router.navigate(['/resumen']); 
   }
 

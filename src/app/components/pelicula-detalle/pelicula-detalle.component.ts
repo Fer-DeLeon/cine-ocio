@@ -97,7 +97,16 @@ procesarFunciones() {
     if (this.idiomaSeleccionado && this.formatoSeleccionado && this.horarioSeleccionado) {
       console.log('Avanzando con:', this.idiomaSeleccionado, this.formatoSeleccionado, this.horarioSeleccionado);
       
-      // 3. Ejecutamos la navegación y le pasamos los datos
+      // NUEVO: Guardamos la decisión en la "caja fuerte" (el signal de Supabase)
+      this.supabase.carrito.update(estadoActual => ({
+        ...estadoActual,
+        pelicula: this.pelicula, // Guardamos todo el objeto de la peli (título, imagen, etc)
+        idioma: this.idiomaSeleccionado,
+        formato: this.formatoSeleccionado,
+        horario: this.horarioSeleccionado
+      }));
+
+      // Mantenemos tu navegación intacta para no romper la pantalla que sigue
       this.router.navigate(['/sala-cine'], {
         queryParams: {
           idioma: this.idiomaSeleccionado,
