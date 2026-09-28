@@ -1,0 +1,127 @@
+.pantalla-completa {
+  min-height: 100vh;
+  background-color: #111;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.caja-central {
+  background-color: #1e1e1e;
+  border-radius: 8px;
+  padding: 30px;
+  width: 100%;
+  max-width: 700px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  margin-top: 20px;
+  color: white;
+  font-family: sans-serif;
+}
+
+.titulo-caja {
+  margin-top: 0;
+  margin-bottom: 25px;
+  font-size: 1.5rem;
+}
+
+/* Tabs Superiores */
+.tabs-container {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px;
+  background-color: transparent;
+  color: white;
+  border: 2px solid #333;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.3s;
+}
+
+.tab-btn.activo {
+  border-color: #cda434;
+  color: #cda434;
+}
+
+/* Filas del Formulario */
+.formulario-candy {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fila-formulario {
+  display: flex;
+  align-items: center;
+  border: 2px solid #333;
+  border-radius: 4px;
+  padding: 10px 15px;
+  background-color: #1a1a1a;
+}
+
+.seleccion-previa {
+  border-color: #555;
+  margin-bottom: 20px;
+}
+
+.fila-formulario label {
+  width: 120px;
+  font-weight: bold;
+  color: #ccc;
+}
+
+.input-candy {
+  flex: 1;
+  background-color: transparent;
+  border: none;
+  color: white;
+  font-size: 1rem;
+  outline: none;
+}
+
+.input-candy option {
+  background-color: #1e1e1e;
+}
+
+.input-file {
+  color: #888;
+}
+
+/* Botones Finales */
+.btn-accion {
+  background-color: #cda434;
+  color: #000;
+  border: none;
+  padding: 15px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.btn-accion:disabled {
+  background-color: #555;
+  cursor: not-allowed;
+}
+
+.btn-peligro {
+  background-color: #d32f2f;
+  color: white;
+}
+
+.w-100 {
+  width: 100%;
+}
+
+.separador {
+  border: none;
+  border-top: 1px solid #333;
+  margin-bottom: 20px;
+}

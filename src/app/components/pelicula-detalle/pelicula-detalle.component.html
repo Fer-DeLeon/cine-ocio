@@ -37,8 +37,23 @@
       @if (pelicula.funciones && pelicula.funciones.length > 0) {
         <div class="contenedor-pasos">
           
-          <!-- FILA 1: LENGUAJES -->
+          <!-- FILA 1: DÍA -->
           <div class="fila-paso">
+            <h3>Día</h3>
+            <div class="botones-paso">
+              @for (dia of diasDisponibles; track dia.valor) {
+                <button 
+                  class="btn-selector"
+                  [class.activo]="diaTextoSeleccionado === dia.formatoTexto"
+                  (click)="seleccionarDia(dia.valor, dia.formatoTexto)">
+                  {{ dia.formatoTexto }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- FILA 2: LENGUAJES (Se habilita al elegir día) -->
+          <div class="fila-paso" [class.deshabilitado]="!diaSeleccionado">
             <h3>Lenguajes</h3>
             <div class="botones-paso">
               @for (idioma of idiomasDisponibles; track idioma) {
@@ -52,8 +67,9 @@
             </div>
           </div>
 
-          <!-- FILA 2: TIPO (Aparece y se habilita al elegir idioma) -->
+          <!-- FILA 3: TIPO (Aparece y se habilita al elegir idioma) -->
           <div class="fila-paso" [class.deshabilitado]="!idiomaSeleccionado">
+            <!-- (Dejalo igual que lo tenías) -->
             <h3>Tipo</h3>
             <div class="botones-paso">
               @for (formato of formatosDisponibles; track formato) {
@@ -70,9 +86,10 @@
             </div>
           </div>
 
-          <!-- FILA 3: HORARIOS (Aparece y se habilita al elegir tipo) -->
+          <!-- FILA 4: HORARIOS (Aparece y se habilita al elegir tipo) -->
           <div class="fila-paso" [class.deshabilitado]="!formatoSeleccionado">
-            <h3>Horarios</h3>
+            <!-- (Dejalo igual que lo tenías) -->
+             <h3>Horarios</h3>
             <div class="botones-paso">
               @for (horario of horariosDisponibles; track horario) {
                 <button 

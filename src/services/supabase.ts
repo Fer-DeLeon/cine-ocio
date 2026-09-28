@@ -10,8 +10,10 @@ export class SupabaseService {
   private supabase: SupabaseClient;
   public usuarioActual: any = null;
   precioComboDestacado = signal<number>(5000);
+  descuentoGlobal = signal<number>(20);
   carrito = signal({
     pelicula: null as any,
+    dia: '', 
     formato: '',
     idioma: '',
     horario: '',
@@ -187,6 +189,128 @@ async getPerfilUsuario(userId: string) {
       return null;
     }
     return data.id;
+  }
+
+  // Verifica si el usuario ya tiene tickets comprados
+  async verificarPrimeraCompra(usuarioId: string): Promise<boolean> {
+    if (!usuarioId) return false;
+    
+    const { data, error } = await this.supabase
+      .from('tickets')
+      .select('id')
+      .eq('usuario_id', usuarioId)
+      .limit(1); // Solo necesitamos saber si existe al menos 1
+
+    if (error) {
+      console.error('Error verificando primera compra:', error);
+      return false;
+    }
+    
+    // Si el arreglo está vacío (length === 0), significa que es su primera compra
+    return data.length === 0;
+  }
+  // ==========================================
+  // METODOS ABM PARA CANDY Y STORAGE (Clases 6 y 7)
+  // ==========================================
+
+  // Sube la foto al bucket y devuelve la URL pública
+  async subirImagenCandy(file: File): Promise<string | null> {
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${Math.random()}.${fileExt}`; // Nombre aleatorio para no sobreescribir
+    const filePath = `productos/${fileName}`;
+
+    const { error } = await this.supabase.storage
+      .from('candy-images')
+      .upload(filePath, file);
+
+    if (error) {
+      console.error('Error subiendo imagen:', error);
+      return null;
+    }
+
+    // Obtenemos la URL final para guardarla en la tabla
+    const { data } = this.supabase.storage.from('candy-images').getPublicUrl(filePath);
+    return data.publicUrl;
+  }
+
+  // Agrega un producto nuevo
+  async agregarProductoCandy(producto: any) {
+    const { error } = await this.supabase.from('productos_candy').insert([producto]);
+    if (error) throw error;
+    return true;
+  }
+
+  // Actualiza un producto existente
+  async actualizarProductoCandy(id: number, producto: any) {
+    const { error } = await this.supabase.from('productos_candy').update(producto).eq('id', id);
+    if (error) throw error;
+    return true;
+  }
+
+  // Elimina un producto
+  async eliminarProductoCandy(id: number) {
+    const { error } = await this.supabase.from('productos_candy').delete().eq('id', id);
+    if (error) throw error;
+    return true;
+  }
+
+  async cargarConfiguraciones() {
+    const { data, error } = await this.supabase
+      .from('configuraciones')
+      .select('descuento_primera_compra')
+      .eq('id', 1)
+      .single();
+
+    if (!error && data) {
+      this.descuentoGlobal.set(data.descuento_primera_compra);
+    }
+  }
+
+  async actualizarDescuentoGlobal(nuevoDescuento: number) {
+    const { error } = await this.supabase
+      .from('configuraciones')
+      .update({ descuento_primera_compra: nuevoDescuento })
+      .eq('id', 1);
+
+    if (error) throw error;
+    
+    // Si se guardó en la base de datos, actualizamos la Signal
+    this.descuentoGlobal.set(nuevoDescuento);
+  }
+
+  async sumarPuntosUsuario(userId: string, puntosGanados: number) {
+    // 1. Traemos el perfil para saber cuántos puntos ya tenía
+    const perfil = await this.getPerfilUsuario(userId);
+    const puntosActuales = perfil?.puntos || 0;
+    
+    // 2. Calculamos el nuevo total
+    const nuevoTotal = puntosActuales + puntosGanados;
+
+    // 3. Actualizamos la base de datos
+    const { error } = await this.supabase
+      .from('Usuarios')
+      .update({ puntos: nuevoTotal })
+      .eq('id', userId);
+
+    if (error) {
+      console.error('Error al sumar puntos:', error);
+      return false;
+    }
+    return true;
+  }
+
+  async getHistorialTickets(userId: string) {
+    const { data, error } = await this.supabase
+      .from('tickets')
+      .select('*')
+      .eq('usuario_id', userId)
+      .order('fecha_compra', { ascending: false }); // <-- Cambiado a fecha_compra
+
+    if (error) {
+      console.error('Error obteniendo historial:', error);
+      return [];
+    }
+    return data;
   }
     
 }

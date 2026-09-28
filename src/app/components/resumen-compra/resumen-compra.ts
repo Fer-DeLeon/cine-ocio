@@ -1,37 +1,62 @@
-import { Component, inject, computed, signal } from '@angular/core';
+import { Component, inject, computed, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { SupabaseService } from '../../../services/supabase';
-import { QRCodeComponent } from 'angularx-qrcode'; // NUEVO
-import html2pdf from 'html2pdf.js'; // NUEVO
+import { QRCodeComponent } from 'angularx-qrcode';
+import html2pdf from 'html2pdf.js';
 
 @Component({
   selector: 'app-resumen-compra',
   standalone: true,
-  imports: [CommonModule, RouterModule, QRCodeComponent], // Agregamos QRCodeComponent
+  imports: [CommonModule, RouterModule, QRCodeComponent],
   templateUrl: './resumen-compra.html',
   styleUrl: './resumen-compra.css'
 })
-export class ResumenCompraComponent {
+export class ResumenCompraComponent implements OnInit {
   supabase = inject(SupabaseService);
   router = inject(Router);
 
   carrito = this.supabase.carrito;
+  
+  // Variables para la lógica del usuario
+  usuarioLogueadoId = signal<string | null>(null);
+  esPrimeraCompra = signal<boolean>(false);
 
+  // Cálculos reactivos
   subtotalComunes = computed(() => this.carrito().entradasComunes * this.carrito().precioComun);
   subtotalVip = computed(() => this.carrito().entradasVip * this.carrito().precioVip);
-  descuento = computed(() => 0); 
+  
+  // Calculamos el 20% de descuento sobre el valor de las entradas si es su primera compra
+  descuento = computed(() => {
+    if (this.esPrimeraCompra()) {
+      const porcentaje = this.supabase.descuentoGlobal() / 100; // Si es 20, lo hace 0.20. Si es 50, lo hace 0.50
+      return (this.subtotalComunes() + this.subtotalVip()) * porcentaje;
+    }
+    return 0;
+  });
+
   totalEntradas = computed(() => this.subtotalComunes() + this.subtotalVip() - this.descuento());
   totalCandy = computed(() => this.carrito().candy.reduce((total, p) => total + (p.precio * p.cantidad), 0));
   totalGeneral = computed(() => this.totalEntradas() + this.totalCandy());
 
-  // NUEVAS VARIABLES PARA EL TICKET
   ticketGeneradoId = signal<string | null>(null);
   procesandoCompra = signal<boolean>(false);
 
+  async ngOnInit() {
+    await this.supabase.cargarConfiguraciones(); // AGREGAR ESTA LÍNEA
+    // Apenas carga el resumen, verificamos si hay sesión activa
+    const sesion = await this.supabase.obtenerSesion();
+    if (sesion?.user?.id) {
+      this.usuarioLogueadoId.set(sesion.user.id);
+      // Validamos si tiene compras anteriores
+      const primera = await this.supabase.verificarPrimeraCompra(sesion.user.id);
+      this.esPrimeraCompra.set(primera);
+    }
+  }
+
   cancelarCompra() {
     this.supabase.carrito.set({
-      pelicula: null, formato: '', idioma: '', horario: '', sala: 'Sala 1',
+      pelicula: null, dia: '', formato: '', idioma: '', horario: '', sala: 'Sala 1',
       entradasComunes: 0, precioComun: 5000, entradasVip: 0, precioVip: 7000, candy: []
     });
     this.router.navigate(['/cartelera']);
@@ -40,20 +65,28 @@ export class ResumenCompraComponent {
   async finalizarCompra() {
     this.procesandoCompra.set(true);
 
-    // 1. Preparamos los datos básicos para la BD
-    const datosBD = {
+  const datosBD = {
       pelicula: this.carrito().pelicula?.titulo || 'Desconocida',
       total: this.totalGeneral(),
-      usado: false
+      usado: false,
+      usuario_id: this.usuarioLogueadoId(),
+      // --- AGREGAMOS LOS DATOS DE LA FUNCIÓN ---
+      fecha_funcion: this.carrito().dia,  // O la propiedad donde guardes el día elegido
+      horario: this.carrito().horario     // La hora seleccionada (ej: "18:30")
     };
 
-    // 2. Guardamos en Supabase y obtenemos el UUID
     const idGenerado = await this.supabase.generarTicketBd(datosBD);
 
     if (idGenerado) {
-      this.ticketGeneradoId.set(idGenerado); // Esto hace que el HTML del ticket aparezca
+      this.ticketGeneradoId.set(idGenerado);
 
-      // 3. Le damos 1 segundo a Angular para que dibuje el QR en pantalla antes de sacar la "foto" del PDF
+      // --- NUEVO LÓGICA DE PUNTOS ---
+      // Si el usuario inició sesión, le sumamos el total gastado como puntos
+      if (this.usuarioLogueadoId()) {
+        await this.supabase.sumarPuntosUsuario(this.usuarioLogueadoId()!, this.totalGeneral());
+      }
+      // ------------------------------
+
       setTimeout(() => {
         this.descargarPDF();
       }, 1000);
@@ -63,17 +96,14 @@ export class ResumenCompraComponent {
     }
   }
 
-descargarPDF() {
-    // 1. Agregamos 'as HTMLElement' para asegurarle a TypeScript que el elemento no es null
+  descargarPDF() {
     const elementoParaConvertir = document.querySelector('.ticket-imprimible') as HTMLElement;
     
-    // Si por alguna razón no lo encuentra, cortamos la ejecución para evitar fallos
     if (!elementoParaConvertir) {
       console.error('No se encontró el ticket en el HTML');
       return;
     }
 
-    // 2. Le ponemos ': any' a las opciones para que no moleste con el tipado estricto de 'jpeg'
     const opcionesPdf: any = {
       margin: 10,
       filename: `Entrada_${this.carrito().pelicula.titulo}.pdf`,
@@ -83,7 +113,6 @@ descargarPDF() {
     };
 
     html2pdf().set(opcionesPdf).from(elementoParaConvertir).save().then(() => {
-      // Una vez descargado, limpiamos el carrito y volvemos al inicio
       alert('¡Compra finalizada! Tu entrada se descargó en PDF.');
       this.cancelarCompra(); 
     });

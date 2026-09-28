@@ -43,6 +43,10 @@ export const routes: Routes = [
     loadComponent: () => import('./components/candy-bar/candy-bar.component').then(m => m.CandyBarComponent)
   },
   {
+    path: 'admin/modificar-candy',
+    loadComponent: () => import('./components/modificar-candy/modificar-candy').then(m => m.ModificarCandyComponent)
+  },
+  {
     path: 'resumen',
     // Asegurate de que la ruta del import coincida con la carpeta donde creaste el componente
     loadComponent: () => import('./components/resumen-compra/resumen-compra').then(m => m.ResumenCompraComponent)

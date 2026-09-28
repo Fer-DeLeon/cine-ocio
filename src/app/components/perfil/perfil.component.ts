@@ -1,6 +1,6 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core'; 
 import { CommonModule } from '@angular/common';
-import { SupabaseService } from '../../../services/supabase'; // Ajustá tu ruta
+import { SupabaseService } from '../../../services/supabase'; 
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
 
 @Component({
@@ -12,31 +12,81 @@ import { BotonVolverComponent } from '../boton-volver/boton-volver';
 })
 export class PerfilComponent implements OnInit {
   supabase = inject(SupabaseService);
+  cdr = inject(ChangeDetectorRef); 
 
-  // Variables requeridas por la consigna del TP
   puntosTotales: number = 0;
   creditoTotal: number = 0;
-  fotoPerfilUrl: string = 'assets/default-avatar.png'; // Ideal para aplicar el Storage de la Clase 7[cite: 9]
-
-  // Control del acordeón
+  fotoPerfilUrl: string = 'assets/default-avatar.png'; 
   seccionAbierta: string = '';
 
+  // Variables para el historial y paginación
+  historialCompleto: any[] = [];
+  peliculasPaginadas: any[] = [];
+  paginaActual = 1;
+  itemsPorPagina = 2; // Mostramos 2 por página como en tu boceto
+  totalPaginas = 1;
+
   ngOnInit() {
-    // Acá a futuro llamarás a Supabase para cargar los datos reales del usuario logueado
     this.cargarDatosUsuario();
   }
 
-  cargarDatosUsuario() {
-    // Simulamos la carga de datos por ahora
-    this.puntosTotales = 1250;
-    this.creditoTotal = 4500;
+  async cargarDatosUsuario() {
+    const sesion = await this.supabase.obtenerSesion();
+    
+    if (sesion?.user?.id) {
+      const perfil = await this.supabase.getPerfilUsuario(sesion.user.id);
+      
+      if (perfil) {
+        this.puntosTotales = perfil.puntos || 0;
+        this.creditoTotal = 4500; 
+        
+        // Cargamos el historial de películas
+        await this.cargarHistorialPeliculas(sesion.user.id);
+        
+        this.cdr.detectChanges(); 
+      }
+    }
+  }
+
+  async cargarHistorialPeliculas(userId: string) {
+    // Traemos los tickets del usuario y todas las películas de la cartelera
+    const tickets = await this.supabase.getHistorialTickets(userId);
+    const cartelera = await this.supabase.getPeliculas();
+
+    // Armamos un nuevo arreglo cruzando los datos para tener el póster
+    this.historialCompleto = tickets.map(ticket => {
+      const peliEncontrada = cartelera.find((p: any) => p.titulo === ticket.pelicula);
+      return {
+        ...ticket,
+        poster: peliEncontrada ? peliEncontrada.imagen : 'assets/no-poster.png', // Imagen por defecto si no la encuentra
+        calificacionEstrellas: '★★★★☆' // Calificación hardcodeada como pediste
+      };
+    });
+
+    this.calcularPaginacion();
+  }
+
+  calcularPaginacion() {
+    this.totalPaginas = Math.ceil(this.historialCompleto.length / this.itemsPorPagina) || 1;
+    const inicio = (this.paginaActual - 1) * this.itemsPorPagina;
+    const fin = inicio + this.itemsPorPagina;
+    
+    this.peliculasPaginadas = this.historialCompleto.slice(inicio, fin);
+  }
+
+  cambiarPagina(direccion: number) {
+    const nuevaPagina = this.paginaActual + direccion;
+    if (nuevaPagina >= 1 && nuevaPagina <= this.totalPaginas) {
+      this.paginaActual = nuevaPagina;
+      this.calcularPaginacion();
+    }
   }
 
   toggleSeccion(seccion: string) {
     if (this.seccionAbierta === seccion) {
-      this.seccionAbierta = ''; // Cierra si ya estaba abierta
+      this.seccionAbierta = ''; 
     } else {
-      this.seccionAbierta = seccion; // Abre la nueva sección
+      this.seccionAbierta = seccion; 
     }
   }
 }

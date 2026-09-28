@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms'; // <-- Ya no hace falta ReactiveFormsModule acá
 import { HttpClient } from '@angular/common/http';
 import { SupabaseService } from '../../../services/supabase';
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
@@ -17,6 +17,7 @@ export class PanelAdminComponent {
   // --- SERVICIOS INYECTADOS ---
   http = inject(HttpClient);
   supabase = inject(SupabaseService);
+  // (Quitamos el FormBuilder porque los formularios reactivos ahora viven en modificar-candy)
 
   // --- VARIABLES DEL ACORDEÓN Y REPORTES ---
   menuAbierto: string = '';
@@ -32,18 +33,48 @@ export class PanelAdminComponent {
   peliculaEncontrada: any = null; 
   apiKey = 'fc9f4929df522ea4cc0981cc54a29b1e'; 
 
+  // --- VARIABLES PARA CANJE DE PUNTOS ---
+  pestanaPuntos: 'entradas' | 'candy' = 'entradas';
+  listaProductosCandyPuntos: any[] = [];
+  itemPuntosSeleccionado: any = null;
+  nuevoValorPuntos: number = 0;
+
+  // Las entradas las manejamos de forma local (o podés traerlas de la BD a futuro)
+  listaEntradasPuntos = [
+    { id: 'comun', nombre: 'Entrada Común', puntos: 500 },
+    { id: 'vip', nombre: 'Entrada VIP', puntos: 700 }
+  ];
+
   // --- FUNCIONES DEL PANEL ADMIN GENERAL ---
-  toggleAcordeon(menu: string) {
+  async toggleAcordeon(menu: string) {
     if (this.menuAbierto === menu) {
-      this.menuAbierto = ''; // Lo cierra si ya estaba abierto
+      this.menuAbierto = '';
     } else {
-      this.menuAbierto = menu; // Abre el nuevo
+      this.menuAbierto = menu;
+      // Si abre la sección de puntos, traemos el candy actualizado de Supabase
+      if (menu === 'puntos') {
+        this.listaProductosCandyPuntos = await this.supabase.getProductosCandy();
+      }
     }
   }
 
-  guardarDescuento() {
-    alert(`¡Descuento actualizado al ${this.descuentoPrimeraCompra}%!`);
-    // Lógica futura para guardar en Supabase
+  async ngOnInit() {
+    await this.supabase.cargarConfiguraciones();
+    this.descuentoPrimeraCompra = this.supabase.descuentoGlobal(); // Actualiza el input visual
+    this.cargarListaCandy();
+  }
+
+  async cargarListaCandy() {
+    this.listaProductosCandyPuntos = await this.supabase.getProductosCandy();
+  }
+  
+  async guardarDescuento() {
+    try {
+      await this.supabase.actualizarDescuentoGlobal(this.descuentoPrimeraCompra);
+      alert(`¡Descuento actualizado exitosamente al ${this.descuentoPrimeraCompra}% en la base de datos!`);
+    } catch (error) {
+      alert('Hubo un error al actualizar el descuento.');
+    }
   }
 
   guardarPrecioCombo() {
@@ -113,4 +144,47 @@ export class PanelAdminComponent {
       this.busqueda = '';
     }
   }
+cambiarPestanaPuntos(pestana: 'entradas' | 'candy') {
+    this.pestanaPuntos = pestana;
+    this.itemPuntosSeleccionado = null; // Reseteamos la selección al cambiar de pestaña
+    this.nuevoValorPuntos = 0;
+  }
+
+  seleccionarItemPuntos(event: any) {
+    const id = event.target.value;
+    if (!id) {
+      this.itemPuntosSeleccionado = null;
+      return;
+    }
+
+    // Buscamos el ítem según la pestaña en la que estemos
+    if (this.pestanaPuntos === 'entradas') {
+      this.itemPuntosSeleccionado = this.listaEntradasPuntos.find(e => e.id === id);
+    } else {
+      this.itemPuntosSeleccionado = this.listaProductosCandyPuntos.find(p => p.id == id);
+    }
+
+    // Cargamos su valor actual en el input
+    this.nuevoValorPuntos = this.itemPuntosSeleccionado.puntos || 0;
+  }
+
+  async guardarNuevosPuntos() {
+    if (!this.itemPuntosSeleccionado) return;
+
+    if (this.pestanaPuntos === 'entradas') {
+      // Si es entrada, actualizamos el arreglo local
+      this.itemPuntosSeleccionado.puntos = this.nuevoValorPuntos;
+      alert(`¡Puntos de ${this.itemPuntosSeleccionado.nombre} actualizados a ${this.nuevoValorPuntos}!`);
+    } else {
+      // Si es candy, hacemos el UPDATE en Supabase usando la función que ya tenías
+      try {
+        await this.supabase.actualizarProductoCandy(this.itemPuntosSeleccionado.id, { puntos: this.nuevoValorPuntos });
+        this.itemPuntosSeleccionado.puntos = this.nuevoValorPuntos; // Reflejamos el cambio localmente
+        alert(`¡Puntos de ${this.itemPuntosSeleccionado.nombre} actualizados a ${this.nuevoValorPuntos}!`);
+      } catch (error) {
+        alert('Error al actualizar los puntos en la base de datos.');
+      }
+    }
+  }
+
 }

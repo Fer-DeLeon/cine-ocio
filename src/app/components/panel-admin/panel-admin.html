@@ -69,7 +69,7 @@
     </div>
     @if (menuAbierto === 'cupones') {
       <div class="submenu">
-        <p>Crear nuevo cupón:</p>
+        <p>Crear nuevo cupón para adultos:</p>
         <div class="input-grupo">
           <input type="text" placeholder="Ej: CINE20" class="input-oscuro input-texto">
           <input type="number" placeholder="%" class="input-oscuro input-chico">
@@ -78,31 +78,52 @@
       </div>
     }
 
-  <div class="menu-item" (click)="toggleAcordeon('puntos')">
+    <div class="menu-item" routerLink="/admin/modificar-candy">
+      CONTROL DE CANDY
+    </div>
+
+    <div class="menu-item" (click)="toggleAcordeon('puntos')">
       CANJEAR PUNTOS
     </div>
     @if (menuAbierto === 'puntos') {
       <div class="submenu">
-        <!-- Puntos por entrada[cite: 7] -->
-        <p>Puntos por entrada: </p>
-        <div class="input-grupo">
-          <input type="number" [(ngModel)]="puntosEntrada" class="input-oscuro"> 
-          <button class="btn-guardar" (click)="guardarPuntos('entradas', puntosEntrada)">Actualizar</button>
-        </div>
         
-        <!-- Puntos por pochoclos[cite: 7] -->
-        <p>Puntos por pochoclos: </p>
-        <div class="input-grupo">
-          <input type="number" [(ngModel)]="puntosPochoclos" class="input-oscuro"> 
-          <button class="btn-guardar" (click)="guardarPuntos('pochoclos', puntosPochoclos)">Actualizar</button>
+        <!-- Pestañas internas estilo botones -->
+        <div class="submenu-botones" style="margin-bottom: 20px;">
+          <button class="btn-filtro" [style.opacity]="pestanaPuntos === 'entradas' ? '1' : '0.5'" (click)="cambiarPestanaPuntos('entradas')">Entradas</button>
+          <button class="btn-filtro" [style.opacity]="pestanaPuntos === 'candy' ? '1' : '0.5'" (click)="cambiarPestanaPuntos('candy')">Candy Bar</button>
         </div>
-        
-        <!-- Puntos por bebidas[cite: 7] -->
-        <p>Puntos por bebidas: </p>
-        <div class="input-grupo">
-          <input type="number" [(ngModel)]="puntosBebidas" class="input-oscuro"> 
-          <button class="btn-guardar" (click)="guardarPuntos('bebidas', puntosBebidas)">Actualizar</button>
+
+        <!-- Menú Desplegable -->
+        <div class="grupo-form">
+          <label style="color: #ccc; margin-bottom: 5px; display: block;">Seleccioná el producto:</label>
+          <select class="input-oscuro" (change)="seleccionarItemPuntos($event)">
+            <option value="">Elegir producto...</option>
+            
+            @if (pestanaPuntos === 'entradas') {
+              @for (entrada of listaEntradasPuntos; track entrada.id) {
+                <option [value]="entrada.id">{{ entrada.nombre }}</option>
+              }
+            } @else {
+              @for (prod of listaProductosCandyPuntos; track prod.id) {
+                <option [value]="prod.id">{{ prod.nombre }}</option>
+              }
+            }
+          </select>
         </div>
+
+        <!-- Fila de actualización (Aparece solo si hay algo seleccionado) -->
+        @if (itemPuntosSeleccionado) {
+          <div style="margin-top: 20px; padding: 15px; background-color: #1a1a1a; border-radius: 4px; border: 1px solid #333;">
+            <p style="margin-top: 0; color: #cda434; font-weight: bold;">{{ itemPuntosSeleccionado.nombre }}</p>
+            <div class="input-grupo" style="margin-bottom: 0;">
+              <label style="margin-right: 10px; color: white;">Valor en Puntos:</label>
+              <input type="number" [(ngModel)]="nuevoValorPuntos" class="input-oscuro" style="width: 100px;">
+              <button class="btn-guardar" (click)="guardarNuevosPuntos()">Actualizar</button>
+            </div>
+          </div>
+        }
+
       </div>
     }
 

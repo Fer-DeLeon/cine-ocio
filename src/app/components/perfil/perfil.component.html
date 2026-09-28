@@ -1,6 +1,6 @@
 <div class="perfil-wrapper">
   
-  <!-- CABECERA: Botón Volver, Foto (Clase 7) y Cajas de Saldo[cite: 9, 10] -->
+  <!-- CABECERA: Botón Volver, Foto (Clase 7) y Cajas de Saldo -->
   <header class="perfil-header">
     <div class="header-izq">
       <app-boton-volver></app-boton-volver>
@@ -18,7 +18,7 @@
     </div>
   </header>
 
-  <!-- CUERPO: Menú de opciones estilo acordeón basado en tu boceto -->
+  <!-- CUERPO: Menú de opciones estilo acordeón -->
   <main class="perfil-menu">
     
     <!-- 1. Canjear Puntos -->
@@ -27,7 +27,6 @@
     </button>
     @if (seccionAbierta === 'canjear') {
       <div class="contenido-seccion">
-        <!-- Acá irá el catálogo de recompensas (entradas y candy) configuradas por el admin[cite: 11] -->
         <p class="texto-placeholder">Catálogo de recompensas disponible próximamente...</p>
       </div>
     }
@@ -38,7 +37,6 @@
     </button>
     @if (seccionAbierta === 'historial-canjes') {
       <div class="contenido-seccion">
-        <!-- Acá irá la lista de canjes realizados por el usuario[cite: 11] -->
         <p class="texto-placeholder">Aún no has realizado canjes.</p>
       </div>
     }
@@ -49,10 +47,36 @@
     </button>
     @if (seccionAbierta === 'historial-peliculas') {
       <div class="contenido-seccion">
-        <!-- Acá irá el historial visual con pósters, fechas y calificación propia[cite: 11] -->
-        <p class="texto-placeholder">Tus películas vistas aparecerán aquí.</p>
-      </div>
-    }
+        <div class="contenedor-historial">
+          
+          @for (ticket of peliculasPaginadas; track ticket.id) {
+            <div class="tarjeta-historial">
+              <div class="caja-poster">
+                <img [src]="ticket.poster" [alt]="ticket.pelicula">
+              </div>
+              <div class="info-historial">
+                <h3 class="titulo-peli">{{ ticket.pelicula | uppercase }}</h3>
+                <p>Función: {{ ticket.fecha_funcion }} - {{ ticket.horario }} hs</p>
+                <p class="calificacion-texto">
+                  Calificación: <span class="estrellas-amarillas">{{ ticket.calificacionEstrellas }}</span>
+                </p>
+              </div>
+            </div>
+          } @empty {
+            <p class="texto-placeholder">Aún no tienes películas en tu historial.</p>
+          }
+
+          <!-- Paginación estilo boceto -->
+          @if (historialCompleto.length > 0) {
+            <div class="caja-paginacion">
+              <button (click)="cambiarPagina(-1)" [disabled]="paginaActual === 1">◄</button>
+              <span>Paginación ({{ paginaActual }} / {{ totalPaginas }})</span>
+              <button (click)="cambiarPagina(1)" [disabled]="paginaActual === totalPaginas">►</button>
+            </div>
+          }
+        </div>
+      </div> <!-- Se agregó el cierre del div contenido-seccion -->
+    } <!-- Se agregó el cierre del @if de historial-peliculas -->
 
     <!-- 4. Cancelar Compra -->
     <button class="btn-seccion" [class.activo]="seccionAbierta === 'cancelar'" (click)="toggleSeccion('cancelar')">
@@ -60,7 +84,6 @@
     </button>
     @if (seccionAbierta === 'cancelar') {
       <div class="contenido-seccion">
-        <!-- Acá irá la lógica para cancelar entradas hasta 2 horas antes y devolver crédito[cite: 11] -->
         <p class="texto-placeholder">Seleccioná una entrada activa para cancelarla y recibir crédito.</p>
       </div>
     }

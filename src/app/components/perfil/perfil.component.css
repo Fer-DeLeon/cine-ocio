@@ -103,3 +103,98 @@
   font-style: italic;
   margin: 0;
 }
+
+/* --- HISTORIAL DE PELÍCULAS --- */
+.contenedor-historial {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 10px;
+}
+
+/* Tarjeta principal con borde grueso */
+.tarjeta-historial {
+  display: flex;
+  gap: 20px;
+  border: 4px solid var(--text-light, #fff); /* Borde grueso externo */
+  padding: 15px;
+  background-color: transparent;
+  align-items: center;
+}
+
+/* Contenedor del póster con su propio borde */
+.caja-poster {
+  border: 3px solid var(--text-light, #fff); /* Borde interno del poster */
+  width: 90px;
+  height: 130px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.caja-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.info-historial {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-light, #fff);
+}
+
+.titulo-peli {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.info-historial p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.estrellas-amarillas {
+  color: var(--ochre-light, #cda434);
+  letter-spacing: 2px;
+  font-size: 1.1rem;
+}
+
+/* Paginación con borde grueso */
+.caja-paginacion {
+  margin-top: 10px;
+  border: 4px solid var(--text-light, #fff);
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  width: fit-content;
+  align-self: center; /* Lo centra en el contenedor */
+}
+
+.caja-paginacion span {
+  font-weight: bold;
+  color: var(--text-light, #fff);
+}
+
+.caja-paginacion button {
+  background: none;
+  border: none;
+  color: var(--ochre-light, #cda434);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.caja-paginacion button:disabled {
+  color: #555;
+  cursor: not-allowed;
+}
+
+.caja-paginacion button:not(:disabled):hover {
+  transform: scale(1.2);
+}

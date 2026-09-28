@@ -32,7 +32,12 @@ export class PeliculaDetalleComponent implements OnInit {
   formatoSeleccionado: string = '';
   horarioSeleccionado: string = '';
 
+  diasDisponibles: { valor: Date, formatoTexto: string }[] = [];
+  diaSeleccionado: Date | null = null;
+  diaTextoSeleccionado: string = '';
+
   async ngOnInit() {
+    this.generarDiasSemanaCine();
     const idParam = this.route.snapshot.paramMap.get('id');
 
     if (idParam) {
@@ -92,28 +97,65 @@ procesarFunciones() {
   seleccionarHorario(horario: string) {
     this.horarioSeleccionado = horario;
   }
+  generarDiasSemanaCine() {
+    const hoy = new Date();
+    // Forzamos la zona horaria de Argentina (Florencio Varela) para evitar desfases
+    const formatter = new Intl.DateTimeFormat('es-AR', {
+      timeZone: 'America/Argentina/Buenos_Aires',
+      weekday: 'long', 
+      day: 'numeric', 
+      month: 'short'
+    });
+
+    let diaIterador = new Date(hoy);
+    let opciones = [];
+
+    // Buscamos hasta encontrar el próximo miércoles (día 3 en getDay(), donde Domingo es 0)
+    while (true) {
+      opciones.push({
+        valor: new Date(diaIterador),
+        formatoTexto: formatter.format(diaIterador).toUpperCase()
+      });
+
+      if (diaIterador.getDay() === 3) {
+        break; // Llegamos al miércoles, cortamos la lista
+      }
+      
+      // Sumamos un día para la próxima vuelta
+      diaIterador.setDate(diaIterador.getDate() + 1);
+    }
+
+    this.diasDisponibles = opciones;
+  }
+
+  // MODIFICAMOS EL FLUJO DE SELECCIÓN
+  seleccionarDia(dia: Date, texto: string) {
+    this.diaSeleccionado = dia;
+    this.diaTextoSeleccionado = texto;
+    
+    // Reseteamos las selecciones de abajo por si cambió de idea
+    this.idiomaSeleccionado = '';
+    this.formatoSeleccionado = '';
+    this.horarioSeleccionado = '';
+  }
+
+  // ... (Tus funciones seleccionarIdioma, seleccionarFormato, seleccionarHorario quedan IGUALES)
 
   continuarCompra() {
-    if (this.idiomaSeleccionado && this.formatoSeleccionado && this.horarioSeleccionado) {
-      console.log('Avanzando con:', this.idiomaSeleccionado, this.formatoSeleccionado, this.horarioSeleccionado);
+    // Validamos que también haya elegido el día
+    if (this.diaTextoSeleccionado && this.idiomaSeleccionado && this.formatoSeleccionado && this.horarioSeleccionado) {
       
-      // NUEVO: Guardamos la decisión en la "caja fuerte" (el signal de Supabase)
+      // Guardamos la decisión en la "caja fuerte"
       this.supabase.carrito.update(estadoActual => ({
         ...estadoActual,
-        pelicula: this.pelicula, // Guardamos todo el objeto de la peli (título, imagen, etc)
+        pelicula: this.pelicula,
+        dia: this.diaTextoSeleccionado, // <-- GUARDAMOS EL DÍA
         idioma: this.idiomaSeleccionado,
         formato: this.formatoSeleccionado,
         horario: this.horarioSeleccionado
       }));
 
-      // Mantenemos tu navegación intacta para no romper la pantalla que sigue
-      this.router.navigate(['/sala-cine'], {
-        queryParams: {
-          idioma: this.idiomaSeleccionado,
-          formato: this.formatoSeleccionado,
-          horario: this.horarioSeleccionado
-        }
-      });
+      this.router.navigate(['/sala-cine']); // Ya no hace falta mandar queryParams si usás el signal
     }
   }
 }
