@@ -63,17 +63,23 @@
       </div>
     }
 
-    <!-- 4. Cupones para descuentos -->
-    <div class="menu-item" (click)="toggleAcordeon('cupones')">
-      CUPONES PARA DESCUENTOS
+    <!-- 4. Descuento Automático por Edad -->
+    <div class="menu-item" (click)="toggleAcordeon('descuentoEdad')">
+      DESCUENTO POR EDAD (MAYORES)
     </div>
-    @if (menuAbierto === 'cupones') {
+    @if (menuAbierto === 'descuentoEdad') {
       <div class="submenu">
-        <p>Crear nuevo cupón para adultos:</p>
-        <div class="input-grupo">
-          <input type="text" placeholder="Ej: CINE20" class="input-oscuro input-texto">
-          <input type="number" placeholder="%" class="input-oscuro input-chico">
-          <button class="btn-guardar">Crear</button>
+        <p style="margin-top: 0;">Configurar descuento automático por edad:</p>
+        <div class="input-grupo" style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+          <div>
+            <label style="color: #ccc; font-size: 12px; margin-bottom: 5px; display: block;">Descuento (%):</label>
+            <input type="number" [(ngModel)]="nuevoDescuentoEdad" class="input-oscuro" style="width: 80px;">
+          </div>
+          <div>
+            <label style="color: #ccc; font-size: 12px; margin-bottom: 5px; display: block;">Edad mínima:</label>
+            <input type="number" [(ngModel)]="nuevaEdadMinima" class="input-oscuro" style="width: 80px;">
+          </div>
+          <button class="btn-guardar" (click)="guardarConfiguracionEdad()">Guardar Regla</button>
         </div>
       </div>
     }

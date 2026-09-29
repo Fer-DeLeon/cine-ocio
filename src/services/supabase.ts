@@ -11,6 +11,8 @@ export class SupabaseService {
   public usuarioActual: any = null;
   precioComboDestacado = signal<number>(5000);
   descuentoGlobal = signal<number>(20);
+  descuentoEdad = signal<number>(0);
+  edadMinima = signal<number>(50);
   carrito = signal({
     pelicula: null as any,
     dia: '', 
@@ -257,13 +259,32 @@ async getPerfilUsuario(userId: string) {
   async cargarConfiguraciones() {
     const { data, error } = await this.supabase
       .from('configuraciones')
-      .select('descuento_primera_compra')
+      // Sumamos las columnas nuevas al select
+      .select('descuento_primera_compra, descuento_edad, edad_minima') 
       .eq('id', 1)
       .single();
 
     if (!error && data) {
-      this.descuentoGlobal.set(data.descuento_primera_compra);
+      this.descuentoGlobal.set(data.descuento_primera_compra || 0);
+      this.descuentoEdad.set(data.descuento_edad || 0);
+      this.edadMinima.set(data.edad_minima || 50);
     }
+  }
+
+  async actualizarDescuentoEdad(porcentaje: number, edad: number) {
+    const { error } = await this.supabase
+      .from('configuraciones')
+      .update({ descuento_edad: porcentaje, edad_minima: edad })
+      .eq('id', 1);
+
+    if (error) {
+      // ESTO NOS DIRÁ EXACTAMENTE QUÉ ESTÁ FALLANDO
+      console.error('Error detallado de Supabase:', error); 
+      throw error;
+    }
+    
+    this.descuentoEdad.set(porcentaje);
+    this.edadMinima.set(edad);
   }
 
   async actualizarDescuentoGlobal(nuevoDescuento: number) {

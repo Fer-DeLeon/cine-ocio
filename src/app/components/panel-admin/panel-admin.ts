@@ -23,6 +23,9 @@ export class PanelAdminComponent {
   menuAbierto: string = '';
   descuentoPrimeraCompra: number = 20;
 
+  nuevoDescuentoEdad: number = 0;
+  nuevaEdadMinima: number = 50;
+
   precioComboDestacado: number = 5000; 
   puntosEntrada: number = 500;
   puntosPochoclos: number = 150;
@@ -60,7 +63,12 @@ export class PanelAdminComponent {
 
   async ngOnInit() {
     await this.supabase.cargarConfiguraciones();
-    this.descuentoPrimeraCompra = this.supabase.descuentoGlobal(); // Actualiza el input visual
+    this.descuentoPrimeraCompra = this.supabase.descuentoGlobal(); 
+    
+    // CARGAMOS LA CONFIGURACIÓN DE EDAD AL ABRIR EL PANEL
+    this.nuevoDescuentoEdad = this.supabase.descuentoEdad();
+    this.nuevaEdadMinima = this.supabase.edadMinima();
+    
     this.cargarListaCandy();
   }
 
@@ -184,6 +192,20 @@ cambiarPestanaPuntos(pestana: 'entradas' | 'candy') {
       } catch (error) {
         alert('Error al actualizar los puntos en la base de datos.');
       }
+    }
+  }
+
+  async guardarConfiguracionEdad() {
+    try {
+      // 1. Forzamos la conversión a números reales
+      const descuento = Number(this.nuevoDescuentoEdad);
+      const edad = Number(this.nuevaEdadMinima);
+
+      // 2. Los enviamos al servicio
+      await this.supabase.actualizarDescuentoEdad(descuento, edad);
+      alert('¡Descuento automático por edad actualizado correctamente en la base de datos!');
+    } catch (error) {
+      alert('Hubo un error al actualizar. Mirá la consola para más detalles.');
     }
   }
 

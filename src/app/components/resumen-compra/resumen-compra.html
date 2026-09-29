@@ -46,6 +46,14 @@
           <span>- $ {{ descuento() }}</span>
         </div>
       }
+
+      @if (descuentoPorEdad() > 0) {
+        <div class="linea-item descuento">
+          <span>Descuento Mayores (+{{ supabase.edadMinima() }} años)</span>
+          <div class="punteado"></div>
+          <span>- $ {{ descuentoPorEdad() }}</span>
+        </div>
+      }
       
       <div class="linea-item subtotal">
         <span>Total de entradas</span>

@@ -21,6 +21,7 @@ export class ResumenCompraComponent implements OnInit {
   // Variables para la lógica del usuario
   usuarioLogueadoId = signal<string | null>(null);
   esPrimeraCompra = signal<boolean>(false);
+  edadUsuario = signal<number>(0);
 
   // Cálculos reactivos
   subtotalComunes = computed(() => this.carrito().entradasComunes * this.carrito().precioComun);
@@ -35,7 +36,20 @@ export class ResumenCompraComponent implements OnInit {
     return 0;
   });
 
-  totalEntradas = computed(() => this.subtotalComunes() + this.subtotalVip() - this.descuento());
+  // Calculamos el descuento por edad
+  descuentoPorEdad = computed(() => {
+    // Si cumple la edad y el descuento es mayor a 0
+    if (this.edadUsuario() >= this.supabase.edadMinima() && this.supabase.descuentoEdad() > 0) {
+      const porcentaje = this.supabase.descuentoEdad() / 100;
+      return (this.subtotalComunes() + this.subtotalVip()) * porcentaje;
+    }
+    return 0;
+  });
+
+  // ACTUALIZAMOS el total para que reste este nuevo descuento
+  totalEntradas = computed(() => this.subtotalComunes() + this.subtotalVip() - this.descuento() - this.descuentoPorEdad());
+
+  
   totalCandy = computed(() => this.carrito().candy.reduce((total, p) => total + (p.precio * p.cantidad), 0));
   totalGeneral = computed(() => this.totalEntradas() + this.totalCandy());
 
@@ -43,14 +57,30 @@ export class ResumenCompraComponent implements OnInit {
   procesandoCompra = signal<boolean>(false);
 
   async ngOnInit() {
-    await this.supabase.cargarConfiguraciones(); // AGREGAR ESTA LÍNEA
-    // Apenas carga el resumen, verificamos si hay sesión activa
+    await this.supabase.cargarConfiguraciones(); 
+    
     const sesion = await this.supabase.obtenerSesion();
     if (sesion?.user?.id) {
       this.usuarioLogueadoId.set(sesion.user.id);
-      // Validamos si tiene compras anteriores
+      
       const primera = await this.supabase.verificarPrimeraCompra(sesion.user.id);
       this.esPrimeraCompra.set(primera);
+
+      // Traemos el perfil para saber la fecha de nacimiento
+      const perfil = await this.supabase.getPerfilUsuario(sesion.user.id);
+      if (perfil && perfil.fecha_nacimiento) {
+        // Cálculo matemático de la edad exacta
+        const hoy = new Date();
+        const fechaNac = new Date(perfil.fecha_nacimiento);
+        let edad = hoy.getFullYear() - fechaNac.getFullYear();
+        const mes = hoy.getMonth() - fechaNac.getMonth();
+        
+        // Si todavía no cumplió años este año, le restamos 1
+        if (mes < 0 || (mes === 0 && hoy.getDate() < fechaNac.getDate())) {
+          edad--;
+        }
+        this.edadUsuario.set(edad); // Guardamos la edad en la Signal
+      }
     }
   }
 
