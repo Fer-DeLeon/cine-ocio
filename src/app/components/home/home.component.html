@@ -1,4 +1,3 @@
-<!-- Nuevo contenedor general para apilar todo hacia abajo -->
 <div class="home-wrapper">
   
   <!-- Bloque 1: Solo el Carrusel (Fotos y flechas) -->
@@ -20,9 +19,10 @@
     <button class="flecha flecha-der" (click)="desplazar(1)">&#10095;</button>
   </section>
 
-  <!-- Bloque 2: Botón de Cartelera, ahora por fuera de la foto -->
-  <div class="accion-cartelera">
+  <!-- Bloque 2: Botones de Acción (Cartelera y Candy) -->
+  <div class="accion-cartelera" style="display: flex; flex-direction: column; gap: 15px; align-items: center; margin-bottom: 20px;">
       <button class="btn-ver-cartelera" routerLink="/cartelera">Ver Cartelera Completa</button>
+      <button class="btn-ver-cartelera" routerLink="/candy-bar">Comprar Candy</button>
   </div>
 
 </div>

@@ -65,12 +65,20 @@
     </main>
 
     <!-- Columna Derecha: Próximamente -->
-<!-- Columna Derecha: Próximamente -->
     <aside class="sidebar right-sidebar">
       <div class="banner-proximamente">
-        <!-- Angular inyecta dinámicamente la URL y el título de la película -->
         <img [src]="estrenoProximo.imagen" [alt]="estrenoProximo.titulo" class="img-proximamente">
-        <div class="texto-proximamente">PRÓXIMAMENTE</div>
+        
+        @if (estrenoProximo.peliculaCompleta) {
+          <!-- Si hay preventa, mostramos el botón -->
+          <div class="texto-proximamente" style="margin-bottom: 10px;">¡ESTRENO EXCLUSIVO!</div>
+          <button (click)="comprarPreventa()" style="background-color: #cda434; color: black; padding: 12px; font-weight: bold; border: none; cursor: pointer; width: 100%; text-transform: uppercase;">
+            Comprar Preventa
+          </button>
+        } @else {
+          <!-- Si no hay nada en los próximos 7 días -->
+          <div class="texto-proximamente">PRÓXIMAMENTE</div>
+        }
       </div>
     </aside>
   </div>

@@ -142,7 +142,9 @@ export class PanelAdminComponent {
       duracion: this.peliculaEncontrada.duracionReal, 
       genero: this.peliculaEncontrada.genre_ids && this.peliculaEncontrada.genre_ids.length > 0
         ? this.peliculaEncontrada.genre_ids.map((id: number) => tmdbGeneros[id]).join(', ')
-        : 'Sin especificar'
+        : 'Sin especificar',
+      // NUEVO: Guardamos la fecha de estreno desde TMDB
+      fecha_estreno: this.peliculaEncontrada.release_date
     };
 
     const exito = await this.supabase.insertarPelicula(nuevaPelicula);
@@ -152,6 +154,7 @@ export class PanelAdminComponent {
       this.busqueda = '';
     }
   }
+
 cambiarPestanaPuntos(pestana: 'entradas' | 'candy') {
     this.pestanaPuntos = pestana;
     this.itemPuntosSeleccionado = null; // Reseteamos la selección al cambiar de pestaña

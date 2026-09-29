@@ -36,8 +36,7 @@ export class PeliculaDetalleComponent implements OnInit {
   diaSeleccionado: Date | null = null;
   diaTextoSeleccionado: string = '';
 
-  async ngOnInit() {
-    this.generarDiasSemanaCine();
+ async ngOnInit() {
     const idParam = this.route.snapshot.paramMap.get('id');
 
     if (idParam) {
@@ -45,24 +44,62 @@ export class PeliculaDetalleComponent implements OnInit {
       this.pelicula = await this.supabase.getPeliculaById(idNumerico as any);
       
       if (this.pelicula) {
-        // INYECCIÓN TEMPORAL: Le agregamos los datos falsos a la película real
         this.pelicula.calificacionPromedio = 4;
         this.pelicula.comentarios = [
           { id: 1, usuario: 'JuanP', texto: '¡Excelente película! Los efectos son increíbles.' },
           { id: 2, usuario: 'MariaG', texto: 'Me gustó, pero el final es un poco lento.' }
         ];
 
-        // Procesamos las funciones para llenar el primer paso (Lenguajes)
         this.procesarFunciones();
       }
     }
+    
+    // IMPORTANTE: Movemos esta función acá abajo para que se ejecute DESPUÉS de cargar la peli
+    this.generarDiasSemanaCine(); 
     
     this.cargando = false; 
     this.cdr.detectChanges();
   }
 
-  toggleComentarios() {
-    this.mostrarComentarios = !this.mostrarComentarios;
+  // ... (procesarFunciones, seleccionarIdioma, etc. quedan iguales) ...
+
+  generarDiasSemanaCine() {
+    let fechaInicio = new Date();
+    fechaInicio.setHours(0, 0, 0, 0);
+
+    // LÓGICA DE PREVENTA: Si la película tiene fecha de estreno en el futuro, arrancamos desde ahí
+    if (this.pelicula && this.pelicula.fecha_estreno) {
+      const fechaEstreno = new Date(this.pelicula.fecha_estreno + 'T00:00:00');
+      if (fechaEstreno > fechaInicio) {
+        fechaInicio = fechaEstreno;
+      }
+    }
+
+    const formatter = new Intl.DateTimeFormat('es-AR', {
+      timeZone: 'America/Argentina/Buenos_Aires',
+      weekday: 'long', 
+      day: 'numeric', 
+      month: 'short'
+    });
+
+    let diaIterador = new Date(fechaInicio);
+    let opciones = [];
+
+    // Buscamos hasta encontrar el próximo miércoles (fin de la semana de cine)
+    while (true) {
+      opciones.push({
+        valor: new Date(diaIterador),
+        formatoTexto: formatter.format(diaIterador).toUpperCase()
+      });
+
+      if (diaIterador.getDay() === 3) {
+        break; 
+      }
+      
+      diaIterador.setDate(diaIterador.getDate() + 1);
+    }
+
+    this.diasDisponibles = opciones;
   }
 
 procesarFunciones() {
@@ -96,36 +133,6 @@ procesarFunciones() {
 
   seleccionarHorario(horario: string) {
     this.horarioSeleccionado = horario;
-  }
-  generarDiasSemanaCine() {
-    const hoy = new Date();
-    // Forzamos la zona horaria de Argentina (Florencio Varela) para evitar desfases
-    const formatter = new Intl.DateTimeFormat('es-AR', {
-      timeZone: 'America/Argentina/Buenos_Aires',
-      weekday: 'long', 
-      day: 'numeric', 
-      month: 'short'
-    });
-
-    let diaIterador = new Date(hoy);
-    let opciones = [];
-
-    // Buscamos hasta encontrar el próximo miércoles (día 3 en getDay(), donde Domingo es 0)
-    while (true) {
-      opciones.push({
-        valor: new Date(diaIterador),
-        formatoTexto: formatter.format(diaIterador).toUpperCase()
-      });
-
-      if (diaIterador.getDay() === 3) {
-        break; // Llegamos al miércoles, cortamos la lista
-      }
-      
-      // Sumamos un día para la próxima vuelta
-      diaIterador.setDate(diaIterador.getDate() + 1);
-    }
-
-    this.diasDisponibles = opciones;
   }
 
   // MODIFICAMOS EL FLUJO DE SELECCIÓN

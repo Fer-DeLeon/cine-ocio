@@ -24,7 +24,8 @@ export class SupabaseService {
     precioComun: 5000, // Precio de ejemplo
     entradasVip: 0,
     precioVip: 7000,   // Precio de ejemplo
-    candy: [] as any[]
+    candy: [] as any[],
+    esPreventa: false
   });
 
   constructor() {
@@ -332,6 +333,83 @@ async getPerfilUsuario(userId: string) {
       return [];
     }
     return data;
+  }
+
+  async cancelarTicketYDevolverCredito(ticketId: string, userId: string, monto: number) {
+    // 1. Verificamos que el ticket exista y no esté cancelado
+    const { data: ticketDb } = await this.supabase
+      .from('tickets')
+      .select('estado')
+      .eq('id', ticketId)
+      .single();
+
+    if (ticketDb?.estado === 'cancelado') {
+      throw new Error('Esta entrada ya fue cancelada previamente.');
+    }
+
+    // 2. Intentamos cancelar el ticket y OBLIGAMOS a que nos devuelva el resultado (.select)
+    const { data: ticketActualizado, error: errorTicket } = await this.supabase
+      .from('tickets')
+      .update({ estado: 'cancelado' })
+      .eq('id', ticketId)
+      .select(); // <--- ESTO ES CLAVE
+
+    if (errorTicket) throw errorTicket;
+
+    // 3. ESCUDO: Si Supabase bloqueó el UPDATE por seguridad (RLS), la data vuelve vacía.
+    if (!ticketActualizado || ticketActualizado.length === 0) {
+      throw new Error('Bloqueo de seguridad (RLS): No tenés permiso para actualizar tickets en Supabase.');
+    }
+
+    // 4. Si pasamos el escudo, el ticket realmente se canceló. Le sumamos el crédito.
+    const perfil = await this.getPerfilUsuario(userId);
+    const creditoActual = perfil?.credito || 0;
+
+    const { error: errorUsuario } = await this.supabase
+      .from('Usuarios')
+      .update({ credito: creditoActual + monto })
+      .eq('id', userId);
+
+    if (errorUsuario) throw errorUsuario;
+    return true;
+  }
+
+  async getAllTicketsActivos() {
+    const { data, error } = await this.supabase
+      .from('tickets')
+      .select('pelicula')
+      .eq('estado', 'activo');
+
+    if (error) {
+      console.error('Error obteniendo todos los tickets:', error);
+      return [];
+    }
+    return data;
+  }
+
+  // Busca una película de nuestra BD que se estrene en los próximos 7 días
+  async getPeliculaEnPreventaLocal() {
+    const { data: peliculas, error } = await this.supabase
+      .from('peliculas')
+      .select('*')
+      .not('fecha_estreno', 'is', null);
+
+    if (error || !peliculas) return null;
+
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const limite = new Date();
+    limite.setDate(hoy.getDate() + 7);
+    limite.setHours(23, 59, 59, 999);
+
+    const peliculaPreventa = peliculas.find(peli => {
+      if (!peli.fecha_estreno) return false;
+      // Parcheamos la fecha con T00:00:00 para no perderla por uso horario
+      const fechaEstreno = new Date(peli.fecha_estreno + 'T00:00:00'); 
+      return fechaEstreno >= hoy && fechaEstreno <= limite;
+    });
+
+    return peliculaPreventa || null; // Devuelve la película, o null si no hay ninguna
   }
     
 }

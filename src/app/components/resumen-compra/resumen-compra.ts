@@ -26,6 +26,7 @@ export class ResumenCompraComponent implements OnInit {
   // Cálculos reactivos
   subtotalComunes = computed(() => this.carrito().entradasComunes * this.carrito().precioComun);
   subtotalVip = computed(() => this.carrito().entradasVip * this.carrito().precioVip);
+  totalGeneral = computed(() => this.totalEntradas() + this.totalCandy());
   
   // Calculamos el 20% de descuento sobre el valor de las entradas si es su primera compra
   descuento = computed(() => {
@@ -46,15 +47,63 @@ export class ResumenCompraComponent implements OnInit {
     return 0;
   });
 
-  // ACTUALIZAMOS el total para que reste este nuevo descuento
-  totalEntradas = computed(() => this.subtotalComunes() + this.subtotalVip() - this.descuento() - this.descuentoPorEdad());
-
-  
   totalCandy = computed(() => this.carrito().candy.reduce((total, p) => total + (p.precio * p.cantidad), 0));
-  totalGeneral = computed(() => this.totalEntradas() + this.totalCandy());
+  
 
   ticketGeneradoId = signal<string | null>(null);
   procesandoCompra = signal<boolean>(false);
+
+  descuentoPreventa = computed(() => {
+    const peli = this.carrito().pelicula;
+    
+    // Si la película existe y tiene fecha de estreno configurada
+    if (peli && peli.fecha_estreno) {
+      const fechaEstreno = new Date(peli.fecha_estreno + 'T00:00:00');
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+
+      // Si la fecha de estreno es mayor a HOY, le aplicamos el 30% OFF automáticamente
+      if (fechaEstreno > hoy) {
+        return (this.subtotalComunes() + this.subtotalVip()) * 0.30; 
+      }
+    }
+    return 0;
+  });
+
+  // MODIFICAMOS el totalEntradas para que también reste la preventa
+  totalEntradas = computed(() => 
+    this.subtotalComunes() + this.subtotalVip() - this.descuento() - this.descuentoPorEdad() - this.descuentoPreventa()
+  );
+
+  cancelarCompra() {
+    this.supabase.carrito.set({
+      pelicula: null, dia: '', formato: '', idioma: '', horario: '', sala: 'Sala 1',
+      entradasComunes: 0, precioComun: 5000, entradasVip: 0, precioVip: 7000, candy: [], esPreventa: false
+    });
+    this.router.navigate(['/cartelera']);
+  }
+
+  descargarPDF() {
+    const elementoParaConvertir = document.querySelector('.ticket-imprimible') as HTMLElement;
+    
+    if (!elementoParaConvertir) {
+      console.error('No se encontró el ticket en el HTML');
+      return;
+    }
+
+    const opcionesPdf: any = {
+      margin: 10,
+      filename: `Entrada_${this.carrito().pelicula.titulo}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opcionesPdf).from(elementoParaConvertir).save().then(() => {
+      alert('¡Compra finalizada! Tu entrada se descargó en PDF.');
+      this.cancelarCompra(); 
+    });
+  }
 
   async ngOnInit() {
     await this.supabase.cargarConfiguraciones(); 
@@ -84,25 +133,17 @@ export class ResumenCompraComponent implements OnInit {
     }
   }
 
-  cancelarCompra() {
-    this.supabase.carrito.set({
-      pelicula: null, dia: '', formato: '', idioma: '', horario: '', sala: 'Sala 1',
-      entradasComunes: 0, precioComun: 5000, entradasVip: 0, precioVip: 7000, candy: []
-    });
-    this.router.navigate(['/cartelera']);
-  }
-
   async finalizarCompra() {
     this.procesandoCompra.set(true);
 
-  const datosBD = {
+    const datosBD = {
       pelicula: this.carrito().pelicula?.titulo || 'Desconocida',
-      total: this.totalGeneral(),
+      total: this.totalGeneral(), // Guardamos el valor real de los tickets para reembolsar bien si cancelan
       usado: false,
+      estado: 'activo', // Guardamos como activo explícitamente
       usuario_id: this.usuarioLogueadoId(),
-      // --- AGREGAMOS LOS DATOS DE LA FUNCIÓN ---
-      fecha_funcion: this.carrito().dia,  // O la propiedad donde guardes el día elegido
-      horario: this.carrito().horario     // La hora seleccionada (ej: "18:30")
+      fecha_funcion: this.carrito().dia,  
+      horario: this.carrito().horario    
     };
 
     const idGenerado = await this.supabase.generarTicketBd(datosBD);
@@ -110,7 +151,7 @@ export class ResumenCompraComponent implements OnInit {
     if (idGenerado) {
       this.ticketGeneradoId.set(idGenerado);
 
-      // --- NUEVO LÓGICA DE PUNTOS ---
+      // --- LÓGICA DE PUNTOS ---
       // Si el usuario inició sesión, le sumamos el total gastado como puntos
       if (this.usuarioLogueadoId()) {
         await this.supabase.sumarPuntosUsuario(this.usuarioLogueadoId()!, this.totalGeneral());
@@ -124,27 +165,5 @@ export class ResumenCompraComponent implements OnInit {
       alert('Hubo un error al procesar el pago.');
       this.procesandoCompra.set(false);
     }
-  }
-
-  descargarPDF() {
-    const elementoParaConvertir = document.querySelector('.ticket-imprimible') as HTMLElement;
-    
-    if (!elementoParaConvertir) {
-      console.error('No se encontró el ticket en el HTML');
-      return;
-    }
-
-    const opcionesPdf: any = {
-      margin: 10,
-      filename: `Entrada_${this.carrito().pelicula.titulo}.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2 },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
-
-    html2pdf().set(opcionesPdf).from(elementoParaConvertir).save().then(() => {
-      alert('¡Compra finalizada! Tu entrada se descargó en PDF.');
-      this.cancelarCompra(); 
-    });
   }
 }

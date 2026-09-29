@@ -84,9 +84,39 @@
     </button>
     @if (seccionAbierta === 'cancelar') {
       <div class="contenido-seccion">
-        <p class="texto-placeholder">Seleccioná una entrada activa para cancelarla y recibir crédito.</p>
+        <div class="contenedor-historial">
+          
+          @for (ticket of ticketsActivos; track ticket.id) {
+            <div class="tarjeta-historial" style="justify-content: space-between; border-color: #444;">
+              <div class="info-historial">
+                <h3 class="titulo-peli" style="color: #cda434;">{{ ticket.pelicula | uppercase }}</h3>
+                <p>Función: {{ ticket.fecha_funcion }} a las {{ ticket.horario }}hs</p>
+                <p>Pagado: ${{ ticket.total }}</p>
+              </div>
+              
+              <!-- Botón Dinámico -->
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
+                <button 
+                  (click)="cancelarEntrada(ticket)"
+                  [disabled]="!puedeCancelar(ticket.fecha_funcion, ticket.horario)"
+                  [ngStyle]="{
+                    'background-color': puedeCancelar(ticket.fecha_funcion, ticket.horario) ? '#cda434' : '#333',
+                    'color': puedeCancelar(ticket.fecha_funcion, ticket.horario) ? '#000' : '#888',
+                    'padding': '10px 20px', 'border': 'none', 'border-radius': '4px', 'cursor': puedeCancelar(ticket.fecha_funcion, ticket.horario) ? 'pointer' : 'not-allowed', 'font-weight': 'bold'
+                  }">
+                  {{ puedeCancelar(ticket.fecha_funcion, ticket.horario) ? 'Cancelar y Reembolsar' : 'Fuera de horario' }}
+                </button>
+                @if (!puedeCancelar(ticket.fecha_funcion, ticket.horario)) {
+                  <span style="font-size: 11px; color: #ff4444;">(Menos de 2hs)</span>
+                }
+              </div>
+            </div>
+          } @empty {
+            <p class="texto-placeholder">No tenés entradas activas para cancelar.</p>
+          }
+
+        </div>
       </div>
     }
-
   </main>
 </div>

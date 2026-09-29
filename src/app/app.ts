@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { RouterOutlet, RouterModule } from '@angular/router';
+import { RouterOutlet, RouterModule, Router } from '@angular/router';
 import { SupabaseService } from '../services/supabase'; 
 import { CommonModule, Location } from '@angular/common';
 
@@ -11,20 +11,24 @@ import { CommonModule, Location } from '@angular/common';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
+
 export class App implements OnInit {
   http = inject(HttpClient);
   supabase = inject(SupabaseService); // Inyectamos Supabase
   location = inject(Location);
+  router = inject(Router);
 
   // Variables para la vista
   precioCombo = this.supabase.precioComboDestacado; 
-  estrenoProximo = { titulo: 'Cargando...', imagen: '' };
   apiKey = 'fc9f4929df522ea4cc0981cc54a29b1e';
 
   // Variables para el control de sesión
   sesionActiva = false;
   nombreUsuario = '';
   menuAbierto = false; // Controla si se despliega el menú
+  
+  // DEJAMOS SOLAMENTE ESTA DECLARACIÓN:
+  estrenoProximo = { titulo: 'Buscando...', imagen: '', peliculaCompleta: null as any };
 
   volverAtras() {
     this.location.back();
@@ -34,7 +38,7 @@ export class App implements OnInit {
     this.cargarProximoEstreno();
     this.verificarEstadoSesion();
 
-    // Escuchamos en tiempo real si el usuario se loguea desde el login.ts
+    // Escuchamos en tiempo real si el usuario se loguea
     this.supabase.onAuthChanges((event, session) => {
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
         this.verificarEstadoSesion();
@@ -72,18 +76,33 @@ export class App implements OnInit {
     // Al hacer cerrarSesion, se dispara 'SIGNED_OUT' y verificarEstadoSesion oculta el botón solo
   }
 
-  cargarProximoEstreno() {
-    const url = `https://api.themoviedb.org/3/movie/upcoming?api_key=${this.apiKey}&language=es-ES&page=1`;
-    this.http.get<any>(url).subscribe((respuesta: any) => {
-      if (respuesta.results && respuesta.results.length > 0) {
-        const pelicula = respuesta.results[0];
-        this.estrenoProximo = {
-          titulo: pelicula.title,
-          imagen: `https://image.tmdb.org/t/p/w500${pelicula.poster_path}`
-        };
-      }
-    });
+  async cargarProximoEstreno() {
+    const peliPreventa = await this.supabase.getPeliculaEnPreventaLocal();
+    
+    if (peliPreventa) {
+      this.estrenoProximo = {
+        titulo: peliPreventa.titulo,
+        imagen: peliPreventa.imagen,
+        peliculaCompleta: peliPreventa
+      };
+    } else {
+      this.estrenoProximo = { 
+        titulo: 'Próximamente', 
+        imagen: 'assets/no-poster.png', 
+        peliculaCompleta: null 
+      };
+    }
   }
+
+  // NUEVA FUNCIÓN: Al hacer clic en el botón de la barra lateral
+  // NUEVA FUNCIÓN: Al hacer clic en el botón de la barra lateral
+  comprarPreventa() {
+    if (this.estrenoProximo.peliculaCompleta) {
+      // Navegamos directamente al detalle de esta película usando su ID real
+      this.router.navigate(['/peliculas/:id', this.estrenoProximo.peliculaCompleta.id]); 
+    }
+  }
+
   get miRol() {
     return this.supabase.rolDelUsuario;
   }

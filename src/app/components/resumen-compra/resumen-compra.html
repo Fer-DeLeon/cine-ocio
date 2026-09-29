@@ -54,6 +54,14 @@
           <span>- $ {{ descuentoPorEdad() }}</span>
         </div>
       }
+
+      @if (descuentoPreventa() > 0) {
+        <div class="linea-item descuento" style="color: #cda434; font-weight: bold;">
+          <span>Precio Especial Preventa (30% OFF)</span>
+          <div class="punteado"></div>
+          <span>- $ {{ descuentoPreventa() }}</span>
+        </div>
+      }
       
       <div class="linea-item subtotal">
         <span>Total de entradas</span>
@@ -96,7 +104,7 @@
         </button>
       </div>
     </div>
-  </div>
+    </div>
 } 
 <!-- ESTADO 2: MOSTRAR TICKET PARA EL PDF (Solo cuando ya se generó el ID) -->
 @else {
