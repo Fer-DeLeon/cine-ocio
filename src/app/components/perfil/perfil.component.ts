@@ -2,11 +2,12 @@ import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common'; // Agregamos DatePipe para las fechas
 import { SupabaseService } from '../../../services/supabase'; 
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
+import { FormsModule } from '@angular/forms'; //
 
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, BotonVolverComponent],
+  imports: [CommonModule, BotonVolverComponent, FormsModule],
   templateUrl: './perfil.component.html',
   styleUrl: './perfil.component.css',
   providers: [DatePipe] // Lo declaramos acá para usarlo en el HTML
@@ -28,6 +29,11 @@ export class PerfilComponent implements OnInit {
   historialPuntosPaginado: any[] = [];
   paginaActualPuntos = 1;
   totalPaginasPuntos = 1;
+
+  // Variables para las Reseñas
+  ticketResenaSeleccionado: string | null = null;
+  estrellasResena: number = 5;
+  comentarioResena: string = '';  
 
   ticketsActivos: any[] = []; 
   paginaActual = 1;
@@ -80,24 +86,21 @@ export class PerfilComponent implements OnInit {
     }
   }
 
-  // --- LÓGICA DE PELÍCULAS Y CANCELACIÓN ---
+// --- LÓGICA DE PELÍCULAS Y CANCELACIÓN ---
   async cargarHistorialPeliculas(userId: string) {
     const tickets = await this.supabase.getHistorialTickets(userId);
     const cartelera = await this.supabase.getPeliculas();
+    
+    // NUEVO: Traemos las reseñas que ya hizo este usuario
+    const misResenas = await this.supabase.getResenasPorUsuario(userId);
 
-    // Filtramos solo los activos Y que NO hayan pasado de tiempo (ni estén a menos de 1 hora)
     this.ticketsActivos = tickets.filter(t => {
       if (t.estado === 'cancelado') return false;
-      
-      // Reutilizamos nuestra propia lógica de cálculo de fecha para ver si ya pasó
       try {
         const fechaPeli = this.obtenerFechaDesdeString(t.fecha_funcion, t.horario);
         if (!fechaPeli) return false;
-        
         const ahora = new Date();
         const difHoras = (fechaPeli.getTime() - ahora.getTime()) / (1000 * 60 * 60);
-        
-        // Si la peli ya empezó (dif < 0) o falta menos de 1 hora, la ocultamos de la pestaña cancelar
         return difHoras >= 1; 
       } catch (e) {
         return false;
@@ -106,10 +109,25 @@ export class PerfilComponent implements OnInit {
 
     this.historialCompleto = tickets.map(ticket => {
       const peliEncontrada = cartelera.find((p: any) => p.titulo === ticket.pelicula);
+      
+      // NUEVO: Buscamos si el usuario ya reseñó ESTA película específica
+      const suResena = misResenas.find((r: any) => r.pelicula === ticket.pelicula);
+      
+      let estrellasTexto = 'Sin calificar';
+      let yaCalificada = false;
+
+      // Si encontró la reseña, dibujamos las estrellas dinámicamente
+      if (suResena) {
+        yaCalificada = true;
+        // Repite la estrella pintada (★) según su nota, y rellena con vacías (☆) hasta llegar a 5
+        estrellasTexto = '★'.repeat(suResena.estrellas) + '☆'.repeat(5 - suResena.estrellas);
+      }
+
       return {
         ...ticket,
         poster: peliEncontrada ? peliEncontrada.imagen : 'assets/no-poster.png',
-        calificacionEstrellas: '★★★★☆'
+        calificacionEstrellas: estrellasTexto,
+        yaCalificada: yaCalificada // Flag para saber si mostramos o no el botón
       };
     });
 
@@ -187,5 +205,53 @@ export class PerfilComponent implements OnInit {
 
   toggleSeccion(seccion: string) {
     this.seccionAbierta = this.seccionAbierta === seccion ? '' : seccion;
+  }
+
+// Verifica si la película ya pasó (para habilitar la reseña)
+  yaPaso(fechaTexto: string, horarioTexto: string): boolean {
+    const fechaPelicula = this.obtenerFechaDesdeString(fechaTexto, horarioTexto);
+    if (!fechaPelicula) return false;
+    
+    // Le sumamos 2 horas aprox a la película para asumir que ya terminó
+    fechaPelicula.setHours(fechaPelicula.getHours() + 2); 
+    const ahora = new Date();
+    
+    return fechaPelicula.getTime() < ahora.getTime();
+  }
+
+  abrirResena(ticketId: string) {
+    this.ticketResenaSeleccionado = this.ticketResenaSeleccionado === ticketId ? null : ticketId;
+    this.estrellasResena = 5;
+    this.comentarioResena = '';
+  }
+
+  async guardarResena(ticket: any) {
+    if (this.comentarioResena.trim().length < 5) {
+      alert('Por favor, dejá un comentario de al menos 5 letras.');
+      return;
+    }
+
+    const perfil = await this.supabase.getPerfilUsuario(this.usuarioId);
+
+    const nuevaResena = {
+      usuario_id: this.usuarioId,
+      usuario_nombre: (perfil?.nombre + ' ' + perfil?.apellido).trim() || 'Usuario Anónimo',
+      pelicula: ticket.pelicula,
+      estrellas: this.estrellasResena,
+      comentario: this.comentarioResena
+    };
+
+    try {
+      await this.supabase.insertarResena(nuevaResena);
+      alert('¡Gracias por dejar tu reseña! Tu opinión ayuda a otros usuarios.');
+      this.ticketResenaSeleccionado = null; 
+      
+      // NUEVO: Recargamos el historial para que aparezcan sus estrellas inmediatamente
+      await this.cargarHistorialPeliculas(this.usuarioId);
+      this.cdr.detectChanges();
+    } catch (error) {
+      console.error(error);
+      alert('Hubo un error al guardar tu reseña.');
+    }
   }
 }

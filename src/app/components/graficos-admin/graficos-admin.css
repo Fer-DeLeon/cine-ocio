@@ -1,0 +1,59 @@
+.contenedor-graficos {
+  min-height: 100vh;
+  background-color: #111;
+  padding: 40px;
+  color: white;
+  font-family: sans-serif;
+}
+
+.caja-estadistica {
+  background-color: #1e1e1e;
+  border-radius: 8px;
+  padding: 40px;
+  max-width: 800px;
+  margin: 20px auto;
+  border: 1px solid #333;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.canvas-container {
+  width: 100%;
+  max-height: 500px;
+  background-color: #222;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #444;
+}
+
+/* Tabla Estilizada */
+.tabla-candy {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-candy th {
+  background-color: #333;
+  color: #cda434;
+  padding: 15px;
+  text-align: left;
+  border-radius: 4px 4px 0 0;
+}
+
+.tabla-candy td {
+  padding: 15px;
+  border-bottom: 1px solid #333;
+  font-size: 1.1rem;
+}
+
+.tabla-candy tr:hover {
+  background-color: #2a2a2a;
+}
+
+.canvas-container {
+  width: 100%;
+  height: 400px; /* Le damos altura fija en lugar de max-height para que la torta se expanda */
+  background-color: #222;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #444;
+}

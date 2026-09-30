@@ -13,6 +13,13 @@ export class SupabaseService {
   descuentoGlobal = signal<number>(20);
   descuentoEdad = signal<number>(0);
   edadMinima = signal<number>(50);
+  // Precios y Puntos de Entradas
+  precioComun = signal<number>(16000);
+  puntosComun = signal<number>(32000);
+  precioVip = signal<number>(25000);
+  puntosVip = signal<number>(50000);
+  precioDisca = signal<number>(8000);
+  puntosDisca = signal<number>(16000);
   carrito = signal({
     pelicula: null as any,
     dia: '', 
@@ -257,11 +264,10 @@ async getPerfilUsuario(userId: string) {
     return true;
   }
 
-  async cargarConfiguraciones() {
+async cargarConfiguraciones() {
     const { data, error } = await this.supabase
       .from('configuraciones')
-      // Sumamos las columnas nuevas al select
-      .select('descuento_primera_compra, descuento_edad, edad_minima') 
+      .select('descuento_primera_compra, descuento_edad, edad_minima, precio_comun, puntos_comun, precio_vip, puntos_vip, precio_discapacitados, puntos_discapacitados') 
       .eq('id', 1)
       .single();
 
@@ -269,7 +275,32 @@ async getPerfilUsuario(userId: string) {
       this.descuentoGlobal.set(data.descuento_primera_compra || 0);
       this.descuentoEdad.set(data.descuento_edad || 0);
       this.edadMinima.set(data.edad_minima || 50);
+      
+      // Cargamos precios si existen en la BD
+      if (data.precio_comun) this.precioComun.set(data.precio_comun);
+      if (data.puntos_comun) this.puntosComun.set(data.puntos_comun);
+      if (data.precio_vip) this.precioVip.set(data.precio_vip);
+      if (data.puntos_vip) this.puntosVip.set(data.puntos_vip);
+      if (data.precio_discapacitados) this.precioDisca.set(data.precio_discapacitados);
+      if (data.puntos_discapacitados) this.puntosDisca.set(data.puntos_discapacitados);
     }
+  }
+
+  async actualizarPreciosEntradas(datos: any) {
+    const { error } = await this.supabase
+      .from('configuraciones')
+      .update(datos)
+      .eq('id', 1);
+
+    if (error) throw error;
+    
+    // Actualizamos las Signals locales
+    this.precioComun.set(datos.precio_comun);
+    this.puntosComun.set(datos.puntos_comun);
+    this.precioVip.set(datos.precio_vip);
+    this.puntosVip.set(datos.puntos_vip);
+    this.precioDisca.set(datos.precio_disca);
+    this.puntosDisca.set(datos.puntos_disca);
   }
 
   async actualizarDescuentoEdad(porcentaje: number, edad: number) {
@@ -486,6 +517,42 @@ async getPerfilUsuario(userId: string) {
 
     if (error) throw error;
     return true;
+  }
+
+  // ==========================================
+  // METODOS DE RESEÑAS
+  // ==========================================
+  async getResenasPorPelicula(titulo: string) {
+    const { data, error } = await this.supabase
+      .from('resenas')
+      .select('*')
+      .eq('pelicula', titulo)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error obteniendo reseñas:', error);
+      return [];
+    }
+    return data;
+  }
+
+  async insertarResena(resena: any) {
+    const { error } = await this.supabase.from('resenas').insert([resena]);
+    if (error) throw error;
+    return true;
+  }
+
+  async getResenasPorUsuario(usuarioId: string) {
+    const { data, error } = await this.supabase
+      .from('resenas')
+      .select('*')
+      .eq('usuario_id', usuarioId);
+
+    if (error) {
+      console.error('Error obteniendo reseñas del usuario:', error);
+      return [];
+    }
+    return data;
   }
     
 }

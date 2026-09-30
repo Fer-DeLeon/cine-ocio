@@ -66,17 +66,58 @@
         <div class="contenedor-historial">
           
           @for (ticket of peliculasPaginadas; track ticket.id) {
-            <div class="tarjeta-historial">
-              <div class="caja-poster">
-                <img [src]="ticket.poster" [alt]="ticket.pelicula">
+            <div class="tarjeta-historial" style="flex-wrap: wrap;">
+              <div style="display: flex; width: 100%; gap: 15px;">
+                <div class="caja-poster">
+                  <img [src]="ticket.poster" [alt]="ticket.pelicula">
+                </div>
+                <div class="info-historial" style="flex: 1;">
+                  <h3 class="titulo-peli">{{ ticket.pelicula | uppercase }}</h3>
+                  <p>Función: {{ ticket.fecha_funcion }} - {{ ticket.horario }} hs</p>
+                  
+                  <!-- MOSTRAR SU PROPIA CALIFICACIÓN -->
+                  <p class="calificacion-texto" style="font-size: 14px; margin-top: 5px;">
+                    Tu calificación: 
+                    <span [ngStyle]="{'color': ticket.yaCalificada ? '#cda434' : '#666', 'font-size': '18px'}">
+                      {{ ticket.calificacionEstrellas }}
+                    </span>
+                  </p>
+                  
+                  <!-- BOTÓN DE RESEÑA (Solo aparece si la función ya terminó Y NO LA CALIFICÓ AÚN) -->
+                  @if (yaPaso(ticket.fecha_funcion, ticket.horario) && !ticket.yaCalificada) {
+                    <button 
+                      (click)="abrirResena(ticket.id)"
+                      style="margin-top: 10px; background: #cda434; color: black; border: none; padding: 5px 15px; border-radius: 4px; font-weight: bold; cursor: pointer;">
+                      {{ ticketResenaSeleccionado === ticket.id ? 'Cancelar Reseña' : 'Dejar Reseña' }}
+                    </button>
+                  }
+                </div>
               </div>
-              <div class="info-historial">
-                <h3 class="titulo-peli">{{ ticket.pelicula | uppercase }}</h3>
-                <p>Función: {{ ticket.fecha_funcion }} - {{ ticket.horario }} hs</p>
-                <p class="calificacion-texto">
-                  Calificación: <span class="estrellas-amarillas">{{ ticket.calificacionEstrellas }}</span>
-                </p>
-              </div>
+
+              <!-- CAJA DESPLEGABLE DE RESEÑA -->
+              @if (ticketResenaSeleccionado === ticket.id) {
+                <div style="width: 100%; margin-top: 15px; background: #2a2a2a; padding: 15px; border-radius: 8px; border: 1px dashed #cda434;">
+                  <h4 style="margin-top: 0; color: white;">¿Qué te pareció la película?</h4>
+                  
+                  <div style="margin-bottom: 10px;">
+                    <label style="color: #ccc; margin-right: 10px;">Estrellas:</label>
+                    <select [(ngModel)]="estrellasResena" style="padding: 5px; background: #111; color: white; border: 1px solid #444;">
+                      <option [ngValue]="5">★★★★★ (5 - Excelente)</option>
+                      <option [ngValue]="4">★★★★☆ (4 - Muy buena)</option>
+                      <option [ngValue]="3">★★★☆☆ (3 - Buena)</option>
+                      <option [ngValue]="2">★★☆☆☆ (2 - Regular)</option>
+                      <option [ngValue]="1">★☆☆☆☆ (1 - Mala)</option>
+                    </select>
+                  </div>
+
+                  <textarea 
+                    [(ngModel)]="comentarioResena" 
+                    placeholder="Escribí un comentario corto..." 
+                    style="width: 100%; background: #111; color: white; border: 1px solid #444; padding: 10px; border-radius: 4px; resize: none; height: 60px; margin-bottom: 10px;"></textarea>
+                  
+                  <button (click)="guardarResena(ticket)" style="background: #4CAF50; color: white; border: none; padding: 8px 15px; border-radius: 4px; font-weight: bold; cursor: pointer;">Guardar Opinión</button>
+                </div>
+              }
             </div>
           } @empty {
             <p class="texto-placeholder">Aún no tienes películas en tu historial.</p>
@@ -110,7 +151,7 @@
                 <p>Pagado: ${{ ticket.total }}</p>
               </div>
               
-              <!-- Botón Dinámico -->
+              <!-- Botón Dinámico de Cancelar -->
               <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
                 <button 
                   (click)="cancelarEntrada(ticket)"

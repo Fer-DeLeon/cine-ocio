@@ -50,6 +50,27 @@ export class PeliculaDetalleComponent implements OnInit {
         this.pelicula.comentarios = [];
 
         // NUEVO: Verificamos si es preventa para mostrar el cartel
+        if (this.pelicula) {
+        // --- LÓGICA DE RESEÑAS REALES ---
+        const resenasDB = await this.supabase.getResenasPorPelicula(this.pelicula.titulo);
+        
+        if (resenasDB && resenasDB.length > 0) {
+          const sumaTotal = resenasDB.reduce((acumulador: number, actual: any) => acumulador + actual.estrellas, 0);
+          this.pelicula.calificacionPromedio = Math.round(sumaTotal / resenasDB.length);
+          
+          this.pelicula.comentarios = resenasDB.map((r: any) => ({
+            id: r.id,
+            usuario: r.usuario_nombre,
+            texto: r.comentario
+          }));
+        } else {
+          // Si no hay reseñas: 0 ESTRELLAS y lista vacía
+          this.pelicula.calificacionPromedio = 0; 
+          this.pelicula.comentarios = [];
+        }
+        // --------------------------------
+
+        // Verificamos si es preventa para mostrar el cartel
         if (this.pelicula.fecha_estreno) {
           const fechaEstreno = new Date(this.pelicula.fecha_estreno + 'T00:00:00');
           const hoy = new Date();
@@ -63,6 +84,9 @@ export class PeliculaDetalleComponent implements OnInit {
 
         this.procesarFunciones();
       }
+
+        this.procesarFunciones();
+      }
     }
     
     // IMPORTANTE: generarDiasSemanaCine debe estar ACÁ, después de cargar la película
@@ -71,8 +95,6 @@ export class PeliculaDetalleComponent implements OnInit {
     this.cargando = false; 
     this.cdr.detectChanges();
   }
-
-  // ... (procesarFunciones, seleccionarIdioma, etc. quedan iguales) ...
 
 generarDiasSemanaCine() {
     let fechaInicio = new Date();

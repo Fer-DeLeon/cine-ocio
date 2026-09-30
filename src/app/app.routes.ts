@@ -51,6 +51,16 @@ export const routes: Routes = [
     // Asegurate de que la ruta del import coincida con la carpeta donde creaste el componente
     loadComponent: () => import('./components/resumen-compra/resumen-compra').then(m => m.ResumenCompraComponent)
   },
+    {
+    path: 'graficos/vistas',
+    // Asegurate de que la ruta del import coincida con la carpeta donde creaste el componente
+    loadComponent: () => import('./components/graficos-admin/graficos-admin').then(m => m.GraficosAdminComponent)
+  },
+    {
+    path: 'graficos/ventas',
+    // Asegurate de que la ruta del import coincida con la carpeta donde creaste el componente
+    loadComponent: () => import('./components/graficos-admin/graficos-admin').then(m => m.GraficosAdminComponent)
+  },
   {
     path: '',
     redirectTo: 'home',

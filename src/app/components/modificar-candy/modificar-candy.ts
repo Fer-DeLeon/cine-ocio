@@ -24,13 +24,14 @@ export class ModificarCandyComponent implements OnInit {
   productoSeleccionadoId: string = '';
 
   // Formulario Reactivo con las características del boceto[cite: 13]
-  candyForm: FormGroup = this.fb.group({
+candyForm: FormGroup = this.fb.group({
     id: [null],
     nombre: ['', Validators.required],
     categoria: ['', Validators.required],
     tamano: ['', Validators.required],
     precio: [null, [Validators.required, Validators.min(1)]],
-    imagen: [''] // Guardará la URL del Storage
+    puntos: [null, [Validators.required, Validators.min(0)]], // <-- NUEVO
+    imagen: [''] 
   });
 
   async ngOnInit() {
@@ -69,6 +70,7 @@ export class ModificarCandyComponent implements OnInit {
         categoria: producto.categoria,
         tamano: producto.tamano,
         precio: producto.precio,
+        puntos: producto.puntos || 0, // <-- NUEVO
         imagen: producto.imagen
       });
     }

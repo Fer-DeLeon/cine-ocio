@@ -192,7 +192,8 @@ export class ResumenCompraComponent implements OnInit {
       estado: 'activo',
       usuario_id: this.usuarioLogueadoId(),
       fecha_funcion: this.carrito().dia,  
-      horario: this.carrito().horario    
+      horario: this.carrito().horario,
+      candy: this.carrito().candy    
     };
 
     const idGenerado = await this.supabase.generarTicketBd(datosBD);

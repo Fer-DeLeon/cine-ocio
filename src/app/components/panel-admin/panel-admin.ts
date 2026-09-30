@@ -24,6 +24,12 @@ export class PanelAdminComponent implements OnInit {
   nuevoDescuentoEdad: number = 0;
   nuevaEdadMinima: number = 50;
   precioComboDestacado: number = 5000; 
+  precioComun: number = 16000;
+  puntosComun: number = 32000;
+  precioVip: number = 25000;
+  puntosVip: number = 50000;
+  precioDisca: number = 8000;
+  puntosDisca: number = 16000;
 
   busqueda = '';
   peliculaEncontrada: any = null; 
@@ -65,6 +71,12 @@ export class PanelAdminComponent implements OnInit {
     this.descuentoPrimeraCompra = this.supabase.descuentoGlobal(); 
     this.nuevoDescuentoEdad = this.supabase.descuentoEdad();
     this.nuevaEdadMinima = this.supabase.edadMinima();
+    this.precioComun = this.supabase.precioComun();
+    this.puntosComun = this.supabase.puntosComun();
+    this.precioVip = this.supabase.precioVip();
+    this.puntosVip = this.supabase.puntosVip();
+    this.precioDisca = this.supabase.precioDisca();
+    this.puntosDisca = this.supabase.puntosDisca();
     
     this.cargarListaCandy();
   }
@@ -160,10 +172,6 @@ export class PanelAdminComponent implements OnInit {
     alert(`¡Precio del combo destacado actualizado a $${this.precioComboDestacado}!`);
   }
 
-  guardarPuntos(tipo: string, cantidad: number) {
-    alert(`¡Puntos para ${tipo} actualizados a ${cantidad}!`);
-  }
-
   // --- FUNCIONES DE BÚSQUEDA Y GUARDADO DE PELÍCULAS ---
   buscarEnApiExterna() {
     const url = `https://api.themoviedb.org/3/search/movie?api_key=${this.apiKey}&query=${this.busqueda}&language=es-ES`;
@@ -240,49 +248,6 @@ export class PanelAdminComponent implements OnInit {
     }
   }
 
-cambiarPestanaPuntos(pestana: 'entradas' | 'candy') {
-    this.pestanaPuntos = pestana;
-    this.itemPuntosSeleccionado = null; // Reseteamos la selección al cambiar de pestaña
-    this.nuevoValorPuntos = 0;
-  }
-
-  seleccionarItemPuntos(event: any) {
-    const id = event.target.value;
-    if (!id) {
-      this.itemPuntosSeleccionado = null;
-      return;
-    }
-
-    // Buscamos el ítem según la pestaña en la que estemos
-    if (this.pestanaPuntos === 'entradas') {
-      this.itemPuntosSeleccionado = this.listaEntradasPuntos.find(e => e.id === id);
-    } else {
-      this.itemPuntosSeleccionado = this.listaProductosCandyPuntos.find(p => p.id == id);
-    }
-
-    // Cargamos su valor actual en el input
-    this.nuevoValorPuntos = this.itemPuntosSeleccionado.puntos || 0;
-  }
-
-  async guardarNuevosPuntos() {
-    if (!this.itemPuntosSeleccionado) return;
-
-    if (this.pestanaPuntos === 'entradas') {
-      // Si es entrada, actualizamos el arreglo local
-      this.itemPuntosSeleccionado.puntos = this.nuevoValorPuntos;
-      alert(`¡Puntos de ${this.itemPuntosSeleccionado.nombre} actualizados a ${this.nuevoValorPuntos}!`);
-    } else {
-      // Si es candy, hacemos el UPDATE en Supabase usando la función que ya tenías
-      try {
-        await this.supabase.actualizarProductoCandy(this.itemPuntosSeleccionado.id, { puntos: this.nuevoValorPuntos });
-        this.itemPuntosSeleccionado.puntos = this.nuevoValorPuntos; // Reflejamos el cambio localmente
-        alert(`¡Puntos de ${this.itemPuntosSeleccionado.nombre} actualizados a ${this.nuevoValorPuntos}!`);
-      } catch (error) {
-        alert('Error al actualizar los puntos en la base de datos.');
-      }
-    }
-  }
-
   async guardarConfiguracionEdad() {
     try {
       // 1. Forzamos la conversión a números reales
@@ -294,6 +259,31 @@ cambiarPestanaPuntos(pestana: 'entradas' | 'candy') {
       alert('¡Descuento automático por edad actualizado correctamente en la base de datos!');
     } catch (error) {
       alert('Hubo un error al actualizar. Mirá la consola para más detalles.');
+    }
+  }
+
+  autoCalcularPuntos(tipo: string) {
+    if (tipo === 'comun') this.puntosComun = this.precioComun * 2;
+    if (tipo === 'vip') this.puntosVip = this.precioVip * 2;
+    if (tipo === 'disca') this.puntosDisca = this.precioDisca * 2;
+  }
+
+  async guardarPreciosEntradas() {
+    try {
+      const datos = {
+        precio_comun: this.precioComun,
+        puntos_comun: this.puntosComun,
+        precio_vip: this.precioVip,
+        puntos_vip: this.puntosVip,
+        precio_discapacitados: this.precioDisca,
+        puntos_discapacitados: this.puntosDisca
+      };
+      
+      await this.supabase.actualizarPreciosEntradas(datos);
+      alert('¡Precios y puntos de entradas actualizados correctamente!');
+    } catch (error) {
+      console.error(error);
+      alert('Hubo un error al guardar la configuración.');
     }
   }
 

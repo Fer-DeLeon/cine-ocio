@@ -88,48 +88,55 @@
       CONTROL DE CANDY
     </div>
 
-    <div class="menu-item" (click)="toggleAcordeon('puntos')">
-      CANJEAR PUNTOS
+    <!-- CONFIGURAR ENTRADAS (Precio y Puntos) -->
+    <div class="menu-item" (click)="toggleAcordeon('preciosEntradas')">
+      CONFIGURAR ENTRADAS
     </div>
-    @if (menuAbierto === 'puntos') {
+    @if (menuAbierto === 'preciosEntradas') {
       <div class="submenu">
-        
-        <!-- Pestañas internas estilo botones -->
-        <div class="submenu-botones" style="margin-bottom: 20px;">
-          <button class="btn-filtro" [style.opacity]="pestanaPuntos === 'entradas' ? '1' : '0.5'" (click)="cambiarPestanaPuntos('entradas')">Entradas</button>
-          <button class="btn-filtro" [style.opacity]="pestanaPuntos === 'candy' ? '1' : '0.5'" (click)="cambiarPestanaPuntos('candy')">Candy Bar</button>
-        </div>
-
-        <!-- Menú Desplegable -->
-        <div class="grupo-form">
-          <label style="color: #ccc; margin-bottom: 5px; display: block;">Seleccioná el producto:</label>
-          <select class="input-oscuro" (change)="seleccionarItemPuntos($event)">
-            <option value="">Elegir producto...</option>
-            
-            @if (pestanaPuntos === 'entradas') {
-              @for (entrada of listaEntradasPuntos; track entrada.id) {
-                <option [value]="entrada.id">{{ entrada.nombre }}</option>
-              }
-            } @else {
-              @for (prod of listaProductosCandyPuntos; track prod.id) {
-                <option [value]="prod.id">{{ prod.nombre }}</option>
-              }
-            }
-          </select>
-        </div>
-
-        <!-- Fila de actualización (Aparece solo si hay algo seleccionado) -->
-        @if (itemPuntosSeleccionado) {
-          <div style="margin-top: 20px; padding: 15px; background-color: #1a1a1a; border-radius: 4px; border: 1px solid #333;">
-            <p style="margin-top: 0; color: #cda434; font-weight: bold;">{{ itemPuntosSeleccionado.nombre }}</p>
-            <div class="input-grupo" style="margin-bottom: 0;">
-              <label style="margin-right: 10px; color: white;">Valor en Puntos:</label>
-              <input type="number" [(ngModel)]="nuevoValorPuntos" class="input-oscuro" style="width: 100px;">
-              <button class="btn-guardar" (click)="guardarNuevosPuntos()">Actualizar</button>
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+          
+          <!-- Entrada Común -->
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid #333;">
+            <span style="width: 150px; font-weight: bold; color: white;">Entrada Común</span>
+            <div>
+              <label style="color: #ccc;">Precio: $</label>
+              <input type="number" [(ngModel)]="precioComun" (input)="autoCalcularPuntos('comun')" class="input-oscuro" style="width: 100px;">
+            </div>
+            <div>
+              <label style="color: #ccc;">Puntos:</label>
+              <input type="number" [(ngModel)]="puntosComun" class="input-oscuro" style="width: 100px;">
             </div>
           </div>
-        }
 
+          <!-- Entrada Discapacitados -->
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid #333;">
+            <span style="width: 150px; font-weight: bold; color: white;">Discapacitados</span>
+            <div>
+              <label style="color: #ccc;">Precio: $</label>
+              <input type="number" [(ngModel)]="precioDisca" (input)="autoCalcularPuntos('disca')" class="input-oscuro" style="width: 100px;">
+            </div>
+            <div>
+              <label style="color: #ccc;">Puntos:</label>
+              <input type="number" [(ngModel)]="puntosDisca" class="input-oscuro" style="width: 100px;">
+            </div>
+          </div>
+
+          <!-- Entrada VIP -->
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <span style="width: 150px; font-weight: bold; color: white;">Entrada VIP</span>
+            <div>
+              <label style="color: #ccc;">Precio: $</label>
+              <input type="number" [(ngModel)]="precioVip" (input)="autoCalcularPuntos('vip')" class="input-oscuro" style="width: 100px;">
+            </div>
+            <div>
+              <label style="color: #ccc;">Puntos:</label>
+              <input type="number" [(ngModel)]="puntosVip" class="input-oscuro" style="width: 100px;">
+            </div>
+          </div>
+
+          <button class="btn-guardar" style="margin-top: 15px;" (click)="guardarPreciosEntradas()">Guardar Configuración</button>
+        </div>
       </div>
     }
 
@@ -189,9 +196,9 @@
     </div>
     @if (menuAbierto === 'masVistas') {
       <div class="submenu submenu-botones">
-        <!-- Pasan el filtro por la URL hacia la futura página de gráficos -->
-        <button class="btn-filtro" routerLink="/admin/graficos/vistas" [queryParams]="{ filtro: 'semana' }">Por Semana</button>
-        <button class="btn-filtro" routerLink="/admin/graficos/vistas" [queryParams]="{ filtro: 'mes' }">Por Mes</button>
+        <!-- Redirigen al gráfico de vistas pasando el filtro por URL -->
+        <button class="btn-filtro" routerLink="/graficos/vistas" [queryParams]="{ filtro: 'semana' }">Por Semana</button>
+        <button class="btn-filtro" routerLink="/graficos/vistas" [queryParams]="{ filtro: 'mes' }">Por Mes</button>
       </div>
     }
 
@@ -201,11 +208,12 @@
     </div>
     @if (menuAbierto === 'masVendido') {
       <div class="submenu submenu-botones">
-        <button class="btn-filtro" routerLink="/admin/graficos/ventas" [queryParams]="{ filtro: 'semana' }">Por Semana</button>
-        <button class="btn-filtro" routerLink="/admin/graficos/ventas" [queryParams]="{ filtro: 'mes' }">Por Mes</button>
+        <!-- Redirigen a la tabla de ventas pasando el filtro por URL -->
+        <button class="btn-filtro" routerLink="/graficos/ventas" [queryParams]="{ filtro: 'semana' }">Por Semana</button>
+        <button class="btn-filtro" routerLink="/graficos/ventas" [queryParams]="{ filtro: 'mes' }">Por Mes</button>
       </div>
     }
-
+    
     <!-- 8. Panel de actividades -->
     <div class="menu-item" routerLink="/admin/actividades">
       PANEL DE ACTIVIDADES
