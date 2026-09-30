@@ -1,10 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms'; // <-- Ya no hace falta ReactiveFormsModule acá
+import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { SupabaseService } from '../../../services/supabase';
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
+import html2pdf from 'html2pdf.js'; // <-- Importamos la librería para el PDF
 
 @Component({
   selector: 'app-panel-admin',
@@ -13,50 +14,48 @@ import { BotonVolverComponent } from '../boton-volver/boton-volver';
   templateUrl: './panel-admin.html',
   styleUrl: './panel-admin.css'
 })
-export class PanelAdminComponent {
-  // --- SERVICIOS INYECTADOS ---
+export class PanelAdminComponent implements OnInit {
   http = inject(HttpClient);
   supabase = inject(SupabaseService);
-  // (Quitamos el FormBuilder porque los formularios reactivos ahora viven en modificar-candy)
+  cdr = inject(ChangeDetectorRef);
 
-  // --- VARIABLES DEL ACORDEÓN Y REPORTES ---
   menuAbierto: string = '';
   descuentoPrimeraCompra: number = 20;
-
   nuevoDescuentoEdad: number = 0;
   nuevaEdadMinima: number = 50;
-
   precioComboDestacado: number = 5000; 
-  puntosEntrada: number = 500;
-  puntosPochoclos: number = 150;
-  puntosBebidas: number = 100;
 
-  // --- VARIABLES DE BÚSQUEDA DE PELÍCULAS ---
   busqueda = '';
   peliculaEncontrada: any = null; 
   apiKey = 'fc9f4929df522ea4cc0981cc54a29b1e'; 
 
-  // --- VARIABLES PARA CANJE DE PUNTOS ---
   pestanaPuntos: 'entradas' | 'candy' = 'entradas';
   listaProductosCandyPuntos: any[] = [];
   itemPuntosSeleccionado: any = null;
   nuevoValorPuntos: number = 0;
 
-  // Las entradas las manejamos de forma local (o podés traerlas de la BD a futuro)
   listaEntradasPuntos = [
     { id: 'comun', nombre: 'Entrada Común', puntos: 500 },
     { id: 'vip', nombre: 'Entrada VIP', puntos: 700 }
   ];
 
-  // --- FUNCIONES DEL PANEL ADMIN GENERAL ---
+  // --- VARIABLES PARA EL REPORTE ---
+  reporteDiario: any[] = [];
+  totalHistorico: number = 0;
+  entradasHistoricas: number = 0;
+
   async toggleAcordeon(menu: string) {
     if (this.menuAbierto === menu) {
       this.menuAbierto = '';
     } else {
       this.menuAbierto = menu;
-      // Si abre la sección de puntos, traemos el candy actualizado de Supabase
+      
       if (menu === 'puntos') {
         this.listaProductosCandyPuntos = await this.supabase.getProductosCandy();
+      }
+      // Al abrir la pestaña de reportes, disparamos el cálculo
+      if (menu === 'reportes') {
+        await this.generarReporteDiario();
       }
     }
   }
@@ -64,12 +63,81 @@ export class PanelAdminComponent {
   async ngOnInit() {
     await this.supabase.cargarConfiguraciones();
     this.descuentoPrimeraCompra = this.supabase.descuentoGlobal(); 
-    
-    // CARGAMOS LA CONFIGURACIÓN DE EDAD AL ABRIR EL PANEL
     this.nuevoDescuentoEdad = this.supabase.descuentoEdad();
     this.nuevaEdadMinima = this.supabase.edadMinima();
     
     this.cargarListaCandy();
+  }
+
+  // --- LÓGICA DE REPORTE MATEMÁTICO ---
+  async generarReporteDiario() {
+    const tickets = await this.supabase.getReporteFacturacion();
+    const agrupado: { [fecha: string]: { total: number, cantidad: number } } = {};
+
+    this.totalHistorico = 0;
+    this.entradasHistoricas = 0;
+
+    tickets.forEach((t: any) => {
+      // Usamos fecha_compra (o created_at) y extraemos solo la parte del día (YYYY-MM-DD)
+      const campoFecha = t.fecha_compra || t.created_at;
+      const fecha = campoFecha ? campoFecha.split('T')[0] : 'Sin Fecha';
+
+      if (!agrupado[fecha]) {
+        agrupado[fecha] = { total: 0, cantidad: 0 };
+      }
+      
+      agrupado[fecha].total += (t.total || 0);
+      agrupado[fecha].cantidad += 1; // Asumimos 1 ticket = 1 transacción de entrada
+
+      this.totalHistorico += (t.total || 0);
+      this.entradasHistoricas += 1;
+    });
+
+    // Convertimos el objeto a un arreglo y lo ordenamos de más reciente a más viejo
+    this.reporteDiario = Object.keys(agrupado).map(fecha => ({
+      fecha,
+      cantidad: agrupado[fecha].cantidad,
+      facturacion: agrupado[fecha].total
+    })).sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+    this.cdr.detectChanges();
+  }
+
+  // --- EXPORTACIÓN DE REPORTES ---
+  descargarReporte(formato: string) {
+    if (formato === 'pdf') {
+      const elemento = document.getElementById('tabla-reporte-pdf');
+      if (!elemento) return;
+
+      // AGREGAMOS EL ": any" ACÁ PARA QUE TYPESCRIPT NO MOLESTE
+      const opcionesPdf: any = {
+        margin: 10,
+        filename: 'Reporte_Facturacion_CineOcio.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opcionesPdf).from(elemento).save();
+    } 
+  else if (formato === 'excel') {
+      // Usamos punto y coma (;) como separador para que Excel en Argentina lo lea bien
+      let csv = 'Fecha;Transacciones (Tickets);Facturacion Total ($)\n';
+      
+      this.reporteDiario.forEach(fila => {
+        csv += `${fila.fecha};${fila.cantidad};${fila.facturacion}\n`;
+      });
+      csv += `TOTAL HISTORICO;${this.entradasHistoricas};${this.totalHistorico}\n`;
+
+      // Agregamos el BOM (\uFEFF) para que Excel reconozca correctamente los acentos si los hubiera
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Reporte_Facturacion_CineOcio.csv';
+      a.click();
+      window.URL.revokeObjectURL(url);
+    }
   }
 
   async cargarListaCandy() {
@@ -94,11 +162,6 @@ export class PanelAdminComponent {
 
   guardarPuntos(tipo: string, cantidad: number) {
     alert(`¡Puntos para ${tipo} actualizados a ${cantidad}!`);
-  }
-
-  descargarReporte(formato: string) {
-    alert(`Simulando descarga de reporte en formato ${formato.toUpperCase()}...`);
-    // Lógica futura de exportación
   }
 
   // --- FUNCIONES DE BÚSQUEDA Y GUARDADO DE PELÍCULAS ---
@@ -132,6 +195,28 @@ export class PanelAdminComponent {
       10770: "Película de TV", 53: "Suspense", 10752: "Bélica", 37: "Western"
     };
 
+    // --- MAGIA MATEMÁTICA: FORZAR AL JUEVES ---
+    let fechaEstrenoFinal = null;
+    
+    if (this.peliculaEncontrada.release_date) {
+      // Leemos la fecha de TMDB asegurando la zona horaria neutral
+      const fechaTMDB = new Date(this.peliculaEncontrada.release_date + 'T00:00:00');
+      
+      // getDay() devuelve de 0 (Domingo) a 6 (Sábado). El jueves es el 4.
+      const diaSemana = fechaTMDB.getDay(); 
+      
+      if (diaSemana !== 4) {
+        // Si no es jueves, calculamos la diferencia y la ajustamos.
+        // Ej: Si es miércoles (3), 4 - 3 = +1 día. Si es sábado (6), 4 - 6 = -2 días.
+        const diferencia = 4 - diaSemana;
+        fechaTMDB.setDate(fechaTMDB.getDate() + diferencia);
+      }
+      
+      // Convertimos la fecha ajustada de vuelta a texto (YYYY-MM-DD) para Supabase
+      fechaEstrenoFinal = fechaTMDB.toISOString().split('T')[0];
+    }
+    // ------------------------------------------
+
     const nuevaPelicula = {
       titulo: this.peliculaEncontrada.title,
       sinopsis: this.peliculaEncontrada.overview,
@@ -143,8 +228,8 @@ export class PanelAdminComponent {
       genero: this.peliculaEncontrada.genre_ids && this.peliculaEncontrada.genre_ids.length > 0
         ? this.peliculaEncontrada.genre_ids.map((id: number) => tmdbGeneros[id]).join(', ')
         : 'Sin especificar',
-      // NUEVO: Guardamos la fecha de estreno desde TMDB
-      fecha_estreno: this.peliculaEncontrada.release_date
+      // Guardamos la fecha ya filtrada y obligada a ser jueves
+      fecha_estreno: fechaEstrenoFinal
     };
 
     const exito = await this.supabase.insertarPelicula(nuevaPelicula);

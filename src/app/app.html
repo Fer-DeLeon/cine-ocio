@@ -66,18 +66,27 @@
 
     <!-- Columna Derecha: Próximamente -->
     <aside class="sidebar right-sidebar">
-      <div class="banner-proximamente">
-        <img [src]="estrenoProximo.imagen" [alt]="estrenoProximo.titulo" class="img-proximamente">
+      <!-- Contenedor relativo para poder anclar cosas arriba y abajo -->
+      <div class="banner-proximamente" style="position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; border-radius: 8px;">
         
+        <!-- IMAGEN (Ocupa todo el fondo de forma pareja) -->
+        <img [src]="estrenoProximo.imagen" [alt]="estrenoProximo.titulo" class="img-proximamente" style="width: 100%; height: 100%; object-fit: cover; display: block; margin: 0;">
+
         @if (estrenoProximo.peliculaCompleta) {
-          <!-- Si hay preventa, mostramos el botón -->
-          <div class="texto-proximamente" style="margin-bottom: 10px;">¡ESTRENO EXCLUSIVO!</div>
-          <button (click)="comprarPreventa()" style="background-color: #cda434; color: black; padding: 12px; font-weight: bold; border: none; cursor: pointer; width: 100%; text-transform: uppercase;">
-            Comprar Preventa
+          <!-- CARTEL ARRIBA (Pegado al techo) -->
+          <div style="position: absolute; top: 0; left: 0; width: 100%; background-color: #cda434; color: black; text-align: center; padding: 12px 0; font-weight: bold; font-size: 14px; text-transform: uppercase;">
+            Próximo Estreno
+          </div>
+          
+          <!-- BOTÓN ABAJO (Pegado al piso) -->
+          <button [routerLink]="['/peliculas', estrenoProximo.peliculaCompleta.id]" style="position: absolute; bottom: 0; left: 0; width: 100%; background-color: #cda434; color: black; padding: 15px 0; font-weight: bold; border: none; cursor: pointer; text-transform: uppercase; font-size: 14px;">
+            Comprar entrada anticipada
           </button>
         } @else {
-          <!-- Si no hay nada en los próximos 7 días -->
-          <div class="texto-proximamente">PRÓXIMAMENTE</div>
+          <!-- Si no hay estrenos, queda el diseño por defecto pegado abajo -->
+          <div style="position: absolute; bottom: 0; left: 0; width: 100%; background-color: #cda434; color: black; text-align: center; padding: 12px 0; font-weight: bold; text-transform: uppercase;">
+            PRÓXIMAMENTE
+          </div>
         }
       </div>
     </aside>

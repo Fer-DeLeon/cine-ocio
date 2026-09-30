@@ -411,6 +411,82 @@ async getPerfilUsuario(userId: string) {
 
     return peliculaPreventa || null; // Devuelve la película, o null si no hay ninguna
   }
+
+  // ==========================================
+  // METODOS DE PUNTOS Y CREDITOS (Fidelización)
+  // ==========================================
+
+  // Registra un movimiento en el historial de puntos
+  async registrarHistorialPuntos(usuarioId: string, tipo: 'ganado' | 'canjeado', cantidad: number, descripcion: string) {
+    const { error } = await this.supabase
+      .from('historial_puntos')
+      .insert([{ 
+        usuario_id: usuarioId, 
+        tipo: tipo, 
+        cantidad: cantidad, 
+        descripcion: descripcion 
+      }]);
+      
+    if (error) console.error('Error al registrar historial de puntos:', error);
+  }
+
+  // Resta los puntos y créditos que el usuario decidió gastar en su compra
+  async descontarSaldos(usuarioId: string, puntosUsados: number, creditoUsado: number) {
+    const perfil = await this.getPerfilUsuario(usuarioId);
+    if (!perfil) return;
+
+    const puntosRestantes = (perfil.puntos || 0) - puntosUsados;
+    const creditoRestante = (perfil.credito || 0) - creditoUsado;
+
+    const { error } = await this.supabase
+      .from('Usuarios')
+      .update({ 
+        puntos: puntosRestantes >= 0 ? puntosRestantes : 0,
+        credito: creditoRestante >= 0 ? creditoRestante : 0
+      })
+      .eq('id', usuarioId);
+
+    if (error) throw error;
+  }
+
+  // Trae el historial de movimientos de puntos de un usuario
+  async getHistorialPuntos(usuarioId: string) {
+    const { data, error } = await this.supabase
+      .from('historial_puntos')
+      .select('*')
+      .eq('usuario_id', usuarioId)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error obteniendo historial de puntos:', error);
+      return [];
+    }
+    return data;
+  }
+
+  async getReporteFacturacion() {
+    const { data, error } = await this.supabase
+      .from('tickets')
+      .select('*')
+      .neq('estado', 'cancelado') // Ignoramos las entradas reembolsadas
+      .order('fecha_compra', { ascending: false }); 
+
+    if (error) {
+      console.error('Error obteniendo facturación:', error);
+      return [];
+    }
+    return data;
+  }
+
+  async eliminarPelicula(id: number) {
+    const { error } = await this.supabase
+      .from('peliculas')
+      .delete()
+      .eq('id', id);
+
+    if (error) throw error;
+    return true;
+  }
     
 }
 

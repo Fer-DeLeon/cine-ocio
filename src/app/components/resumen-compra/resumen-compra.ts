@@ -18,51 +18,42 @@ export class ResumenCompraComponent implements OnInit {
 
   carrito = this.supabase.carrito;
   
-  // Variables para la lógica del usuario
+  // Variables del usuario
   usuarioLogueadoId = signal<string | null>(null);
   esPrimeraCompra = signal<boolean>(false);
   edadUsuario = signal<number>(0);
+  
+  // NUEVAS: Variables de Fidelización
+  puntosUsuario = signal<number>(0);
+  creditoUsuario = signal<number>(0);
+  usarBilletera = signal<boolean>(false);
+  creditoAUsarInput = signal<number>(0);
+  itemCanjeSeleccionado = signal<any>(null); // Guardará la opción de puntos elegida
 
-  // Cálculos reactivos
+  // Cálculos reactivos base
   subtotalComunes = computed(() => this.carrito().entradasComunes * this.carrito().precioComun);
   subtotalVip = computed(() => this.carrito().entradasVip * this.carrito().precioVip);
-  totalGeneral = computed(() => this.totalEntradas() + this.totalCandy());
   
-  // Calculamos el 20% de descuento sobre el valor de las entradas si es su primera compra
   descuento = computed(() => {
     if (this.esPrimeraCompra()) {
-      const porcentaje = this.supabase.descuentoGlobal() / 100; // Si es 20, lo hace 0.20. Si es 50, lo hace 0.50
-      return (this.subtotalComunes() + this.subtotalVip()) * porcentaje;
+      return (this.subtotalComunes() + this.subtotalVip()) * (this.supabase.descuentoGlobal() / 100);
     }
     return 0;
   });
 
-  // Calculamos el descuento por edad
   descuentoPorEdad = computed(() => {
-    // Si cumple la edad y el descuento es mayor a 0
     if (this.edadUsuario() >= this.supabase.edadMinima() && this.supabase.descuentoEdad() > 0) {
-      const porcentaje = this.supabase.descuentoEdad() / 100;
-      return (this.subtotalComunes() + this.subtotalVip()) * porcentaje;
+      return (this.subtotalComunes() + this.subtotalVip()) * (this.supabase.descuentoEdad() / 100);
     }
     return 0;
   });
-
-  totalCandy = computed(() => this.carrito().candy.reduce((total, p) => total + (p.precio * p.cantidad), 0));
-  
-
-  ticketGeneradoId = signal<string | null>(null);
-  procesandoCompra = signal<boolean>(false);
 
   descuentoPreventa = computed(() => {
     const peli = this.carrito().pelicula;
-    
-    // Si la película existe y tiene fecha de estreno configurada
     if (peli && peli.fecha_estreno) {
       const fechaEstreno = new Date(peli.fecha_estreno + 'T00:00:00');
       const hoy = new Date();
       hoy.setHours(0, 0, 0, 0);
-
-      // Si la fecha de estreno es mayor a HOY, le aplicamos el 30% OFF automáticamente
       if (fechaEstreno > hoy) {
         return (this.subtotalComunes() + this.subtotalVip()) * 0.30; 
       }
@@ -70,10 +61,70 @@ export class ResumenCompraComponent implements OnInit {
     return 0;
   });
 
-  // MODIFICAMOS el totalEntradas para que también reste la preventa
   totalEntradas = computed(() => 
     this.subtotalComunes() + this.subtotalVip() - this.descuento() - this.descuentoPorEdad() - this.descuentoPreventa()
   );
+
+  totalCandy = computed(() => this.carrito().candy.reduce((total, p) => total + (p.precio * p.cantidad), 0));
+  
+  // Total original (sin aplicar puntos ni créditos)
+  totalGeneral = computed(() => this.totalEntradas() + this.totalCandy());
+
+  // --- LÓGICA DE BILLETERA ---
+  
+  // Genera dinámicamente las opciones de canje según lo que hay en el carrito
+  opcionesCanje = computed(() => {
+    const opciones = [];
+    if (this.carrito().entradasComunes > 0) {
+      opciones.push({ id: 'e_comun', nombre: '1 Entrada Común', puntos: 500, descuentoPesos: this.carrito().precioComun });
+    }
+    if (this.carrito().entradasVip > 0) {
+      opciones.push({ id: 'e_vip', nombre: '1 Entrada VIP', puntos: 700, descuentoPesos: this.carrito().precioVip });
+    }
+    this.carrito().candy.forEach(item => {
+       opciones.push({ id: `c_${item.id}`, nombre: `1 ${item.nombre}`, puntos: item.puntos || 150, descuentoPesos: item.precio });
+    });
+    return opciones;
+  });
+
+  descuentoPorPuntos = computed(() => {
+    const item = this.itemCanjeSeleccionado();
+    return item && this.puntosUsuario() >= item.puntos ? item.descuentoPesos : 0;
+  });
+
+  creditoAplicado = computed(() => {
+    let aplicar = this.creditoAUsarInput();
+    if (aplicar > this.creditoUsuario()) aplicar = this.creditoUsuario(); // No puede usar más de lo que tiene
+    if (aplicar < 0) aplicar = 0;
+    
+    // El crédito a usar nunca puede ser mayor al total que resta pagar
+    const restanteAPagar = this.totalGeneral() - this.descuentoPorPuntos();
+    if (aplicar > restanteAPagar) aplicar = restanteAPagar;
+    
+    return aplicar;
+  });
+
+  // ESTE ES EL TOTAL DEFINITIVO QUE SE MUESTRA EN EL BOTÓN
+  totalAPagarFinal = computed(() => {
+    let total = this.totalGeneral() - this.descuentoPorPuntos() - this.creditoAplicado();
+    return total > 0 ? total : 0;
+  });
+
+  // --- EVENTOS DEL HTML ---
+  seleccionarCanje(event: any) {
+    const idSeleccionado = event.target.value;
+    const opcion = this.opcionesCanje().find(o => o.id === idSeleccionado);
+    this.itemCanjeSeleccionado.set(opcion || null);
+  }
+
+  actualizarCredito(event: any) {
+    const valor = Number(event.target.value) || 0;
+    this.creditoAUsarInput.set(valor);
+  }
+
+  // --- FLUJO DE COMPRA ---
+  ticketGeneradoId = signal<string | null>(null);
+  procesandoCompra = signal<boolean>(false);
 
   cancelarCompra() {
     this.supabase.carrito.set({
@@ -85,11 +136,7 @@ export class ResumenCompraComponent implements OnInit {
 
   descargarPDF() {
     const elementoParaConvertir = document.querySelector('.ticket-imprimible') as HTMLElement;
-    
-    if (!elementoParaConvertir) {
-      console.error('No se encontró el ticket en el HTML');
-      return;
-    }
+    if (!elementoParaConvertir) return;
 
     const opcionesPdf: any = {
       margin: 10,
@@ -115,20 +162,22 @@ export class ResumenCompraComponent implements OnInit {
       const primera = await this.supabase.verificarPrimeraCompra(sesion.user.id);
       this.esPrimeraCompra.set(primera);
 
-      // Traemos el perfil para saber la fecha de nacimiento
       const perfil = await this.supabase.getPerfilUsuario(sesion.user.id);
-      if (perfil && perfil.fecha_nacimiento) {
-        // Cálculo matemático de la edad exacta
-        const hoy = new Date();
-        const fechaNac = new Date(perfil.fecha_nacimiento);
-        let edad = hoy.getFullYear() - fechaNac.getFullYear();
-        const mes = hoy.getMonth() - fechaNac.getMonth();
-        
-        // Si todavía no cumplió años este año, le restamos 1
-        if (mes < 0 || (mes === 0 && hoy.getDate() < fechaNac.getDate())) {
-          edad--;
+      if (perfil) {
+        // Cargamos los saldos de fidelización
+        this.puntosUsuario.set(perfil.puntos || 0);
+        this.creditoUsuario.set(perfil.credito || 0);
+
+        if (perfil.fecha_nacimiento) {
+          const hoy = new Date();
+          const fechaNac = new Date(perfil.fecha_nacimiento);
+          let edad = hoy.getFullYear() - fechaNac.getFullYear();
+          const mes = hoy.getMonth() - fechaNac.getMonth();
+          if (mes < 0 || (mes === 0 && hoy.getDate() < fechaNac.getDate())) {
+            edad--;
+          }
+          this.edadUsuario.set(edad); 
         }
-        this.edadUsuario.set(edad); // Guardamos la edad en la Signal
       }
     }
   }
@@ -138,9 +187,9 @@ export class ResumenCompraComponent implements OnInit {
 
     const datosBD = {
       pelicula: this.carrito().pelicula?.titulo || 'Desconocida',
-      total: this.totalGeneral(), // Guardamos el valor real de los tickets para reembolsar bien si cancelan
+      total: this.totalAPagarFinal(), // Guardamos lo que REALMENTE pagó
       usado: false,
-      estado: 'activo', // Guardamos como activo explícitamente
+      estado: 'activo',
       usuario_id: this.usuarioLogueadoId(),
       fecha_funcion: this.carrito().dia,  
       horario: this.carrito().horario    
@@ -151,12 +200,31 @@ export class ResumenCompraComponent implements OnInit {
     if (idGenerado) {
       this.ticketGeneradoId.set(idGenerado);
 
-      // --- LÓGICA DE PUNTOS ---
-      // Si el usuario inició sesión, le sumamos el total gastado como puntos
+      // --- PROCESAMIENTO DE FIDELIZACIÓN ---
       if (this.usuarioLogueadoId()) {
-        await this.supabase.sumarPuntosUsuario(this.usuarioLogueadoId()!, this.totalGeneral());
+        const uid = this.usuarioLogueadoId()!;
+        
+        // 1. Descontamos lo que usó
+        const puntosGastados = this.itemCanjeSeleccionado() ? this.itemCanjeSeleccionado().puntos : 0;
+        const creditoGastado = this.creditoAplicado();
+        
+        if (puntosGastados > 0 || creditoGastado > 0) {
+          await this.supabase.descontarSaldos(uid, puntosGastados, creditoGastado);
+        }
+
+        // 2. Guardamos el historial de lo que canjeó
+        if (puntosGastados > 0) {
+          const nombreItem = this.itemCanjeSeleccionado().nombre;
+          await this.supabase.registrarHistorialPuntos(uid, 'canjeado', puntosGastados, `Canje por ${nombreItem}`);
+        }
+
+        // 3. Le sumamos los puntos nuevos por lo que SÍ pagó (1 punto por peso gastado)
+        const totalPagadoEnPesos = this.totalAPagarFinal();
+        if (totalPagadoEnPesos > 0) {
+          await this.supabase.sumarPuntosUsuario(uid, totalPagadoEnPesos);
+          await this.supabase.registrarHistorialPuntos(uid, 'ganado', totalPagadoEnPesos, `Suma por compra de entradas (${datosBD.pelicula})`);
+        }
       }
-      // ------------------------------
 
       setTimeout(() => {
         this.descargarPDF();

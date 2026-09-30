@@ -22,6 +22,8 @@ export class PeliculaDetalleComponent implements OnInit {
   cargando = true; 
   mostrarComentarios = false;
   estrellas = [1, 2, 3, 4, 5];
+  esPreventaVisual = false;
+  fechaEstrenoVisual = '';
 
   // Variables para controlar la selección paso a paso
   idiomasDisponibles: string[] = [];
@@ -36,7 +38,7 @@ export class PeliculaDetalleComponent implements OnInit {
   diaSeleccionado: Date | null = null;
   diaTextoSeleccionado: string = '';
 
- async ngOnInit() {
+  async ngOnInit() {
     const idParam = this.route.snapshot.paramMap.get('id');
 
     if (idParam) {
@@ -45,16 +47,25 @@ export class PeliculaDetalleComponent implements OnInit {
       
       if (this.pelicula) {
         this.pelicula.calificacionPromedio = 4;
-        this.pelicula.comentarios = [
-          { id: 1, usuario: 'JuanP', texto: '¡Excelente película! Los efectos son increíbles.' },
-          { id: 2, usuario: 'MariaG', texto: 'Me gustó, pero el final es un poco lento.' }
-        ];
+        this.pelicula.comentarios = [];
+
+        // NUEVO: Verificamos si es preventa para mostrar el cartel
+        if (this.pelicula.fecha_estreno) {
+          const fechaEstreno = new Date(this.pelicula.fecha_estreno + 'T00:00:00');
+          const hoy = new Date();
+          hoy.setHours(0, 0, 0, 0);
+          
+          if (fechaEstreno > hoy) {
+            this.esPreventaVisual = true;
+            this.fechaEstrenoVisual = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long' }).format(fechaEstreno);
+          }
+        }
 
         this.procesarFunciones();
       }
     }
     
-    // IMPORTANTE: Movemos esta función acá abajo para que se ejecute DESPUÉS de cargar la peli
+    // IMPORTANTE: generarDiasSemanaCine debe estar ACÁ, después de cargar la película
     this.generarDiasSemanaCine(); 
     
     this.cargando = false; 
@@ -63,15 +74,15 @@ export class PeliculaDetalleComponent implements OnInit {
 
   // ... (procesarFunciones, seleccionarIdioma, etc. quedan iguales) ...
 
-  generarDiasSemanaCine() {
+generarDiasSemanaCine() {
     let fechaInicio = new Date();
     fechaInicio.setHours(0, 0, 0, 0);
 
-    // LÓGICA DE PREVENTA: Si la película tiene fecha de estreno en el futuro, arrancamos desde ahí
+    // EL TRUCO MÁGICO: Si la película tiene fecha de estreno en el futuro, los días arrancan desde ahí
     if (this.pelicula && this.pelicula.fecha_estreno) {
       const fechaEstreno = new Date(this.pelicula.fecha_estreno + 'T00:00:00');
       if (fechaEstreno > fechaInicio) {
-        fechaInicio = fechaEstreno;
+        fechaInicio = fechaEstreno; // Reemplazamos "hoy" por la fecha de estreno
       }
     }
 
@@ -85,7 +96,7 @@ export class PeliculaDetalleComponent implements OnInit {
     let diaIterador = new Date(fechaInicio);
     let opciones = [];
 
-    // Buscamos hasta encontrar el próximo miércoles (fin de la semana de cine)
+    // Corta siempre el miércoles de esa semana (día 3)
     while (true) {
       opciones.push({
         valor: new Date(diaIterador),
@@ -95,7 +106,6 @@ export class PeliculaDetalleComponent implements OnInit {
       if (diaIterador.getDay() === 3) {
         break; 
       }
-      
       diaIterador.setDate(diaIterador.getDate() + 1);
     }
 
@@ -164,5 +174,8 @@ procesarFunciones() {
 
       this.router.navigate(['/sala-cine']); // Ya no hace falta mandar queryParams si usás el signal
     }
+  }
+  toggleComentarios() {
+    this.mostrarComentarios = !this.mostrarComentarios;
   }
 }

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core'; 
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common'; // Agregamos DatePipe para las fechas
 import { SupabaseService } from '../../../services/supabase'; 
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
 
@@ -8,25 +8,32 @@ import { BotonVolverComponent } from '../boton-volver/boton-volver';
   standalone: true,
   imports: [CommonModule, BotonVolverComponent],
   templateUrl: './perfil.component.html',
-  styleUrl: './perfil.component.css'
+  styleUrl: './perfil.component.css',
+  providers: [DatePipe] // Lo declaramos acá para usarlo en el HTML
 })
 export class PerfilComponent implements OnInit {
   supabase = inject(SupabaseService);
   cdr = inject(ChangeDetectorRef); 
+  datePipe = inject(DatePipe);
 
   puntosTotales: number = 0;
   creditoTotal: number = 0;
-  fotoPerfilUrl: string = 'assets/default-avatar.png'; 
   seccionAbierta: string = '';
 
   historialCompleto: any[] = [];
   peliculasPaginadas: any[] = [];
-  ticketsActivos: any[] = []; // Array para la pestaña de cancelaciones
+  
+  // NUEVO: Historial de Puntos
+  historialPuntosCompleto: any[] = [];
+  historialPuntosPaginado: any[] = [];
+  paginaActualPuntos = 1;
+  totalPaginasPuntos = 1;
+
+  ticketsActivos: any[] = []; 
   paginaActual = 1;
-  itemsPorPagina = 2;
+  itemsPorPagina = 2; // Sirve para ambas paginaciones
   totalPaginas = 1;
 
-  // Guardamos el ID de sesión
   usuarioId: string = '';
 
   ngOnInit() {
@@ -42,20 +49,60 @@ export class PerfilComponent implements OnInit {
       
       if (perfil) {
         this.puntosTotales = perfil.puntos || 0;
-        this.creditoTotal = perfil.credito || 0; // <-- AHORA ES REAL
+        this.creditoTotal = perfil.credito || 0; 
         
         await this.cargarHistorialPeliculas(this.usuarioId);
+        await this.cargarHistorialPuntos(this.usuarioId); // <-- CARGAMOS PUNTOS
+        
         this.cdr.detectChanges(); 
       }
     }
   }
 
+  // --- LÓGICA DE HISTORIAL PUNTOS ---
+  async cargarHistorialPuntos(userId: string) {
+    this.historialPuntosCompleto = await this.supabase.getHistorialPuntos(userId);
+    this.calcularPaginacionPuntos();
+  }
+
+  calcularPaginacionPuntos() {
+    this.totalPaginasPuntos = Math.ceil(this.historialPuntosCompleto.length / this.itemsPorPagina) || 1;
+    const inicio = (this.paginaActualPuntos - 1) * this.itemsPorPagina;
+    const fin = inicio + this.itemsPorPagina;
+    this.historialPuntosPaginado = this.historialPuntosCompleto.slice(inicio, fin);
+  }
+
+  cambiarPaginaPuntos(direccion: number) {
+    const nuevaPagina = this.paginaActualPuntos + direccion;
+    if (nuevaPagina >= 1 && nuevaPagina <= this.totalPaginasPuntos) {
+      this.paginaActualPuntos = nuevaPagina;
+      this.calcularPaginacionPuntos();
+    }
+  }
+
+  // --- LÓGICA DE PELÍCULAS Y CANCELACIÓN ---
   async cargarHistorialPeliculas(userId: string) {
     const tickets = await this.supabase.getHistorialTickets(userId);
     const cartelera = await this.supabase.getPeliculas();
 
-    // Filtramos solo los tickets activos para la sección de cancelación
-    this.ticketsActivos = tickets.filter(t => t.estado !== 'cancelado');
+    // Filtramos solo los activos Y que NO hayan pasado de tiempo (ni estén a menos de 1 hora)
+    this.ticketsActivos = tickets.filter(t => {
+      if (t.estado === 'cancelado') return false;
+      
+      // Reutilizamos nuestra propia lógica de cálculo de fecha para ver si ya pasó
+      try {
+        const fechaPeli = this.obtenerFechaDesdeString(t.fecha_funcion, t.horario);
+        if (!fechaPeli) return false;
+        
+        const ahora = new Date();
+        const difHoras = (fechaPeli.getTime() - ahora.getTime()) / (1000 * 60 * 60);
+        
+        // Si la peli ya empezó (dif < 0) o falta menos de 1 hora, la ocultamos de la pestaña cancelar
+        return difHoras >= 1; 
+      } catch (e) {
+        return false;
+      }
+    });
 
     this.historialCompleto = tickets.map(ticket => {
       const peliEncontrada = cartelera.find((p: any) => p.titulo === ticket.pelicula);
@@ -69,15 +116,12 @@ export class PerfilComponent implements OnInit {
     this.calcularPaginacion();
   }
 
-  // --- LÓGICA DE CANCELACIÓN (REGLA DE 2 HORAS) ---
-
-  puedeCancelar(fechaTexto: string, horarioTexto: string): boolean {
-    if (!fechaTexto || !horarioTexto) return false;
-
+  // Extrae el objeto Date real desde el texto "MIÉRCOLES, 30 SEPT" y "18:30"
+  obtenerFechaDesdeString(fechaTexto: string, horarioTexto: string): Date | null {
+    if (!fechaTexto || !horarioTexto) return null;
     try {
-      // 1. Extraemos el día y el mes del texto (ej: "MIÉRCOLES, 30 SEPT")
       const partesFecha = fechaTexto.split(', ');
-      if (partesFecha.length !== 2) return false;
+      if (partesFecha.length !== 2) return null;
       const diaMes = partesFecha[1].split(' ');
       const dia = parseInt(diaMes[0], 10);
       const mesTexto = diaMes[1].toUpperCase();
@@ -88,24 +132,24 @@ export class PerfilComponent implements OnInit {
       };
       const mes = meses[mesTexto] !== undefined ? meses[mesTexto] : new Date().getMonth();
 
-      // 2. Extraemos la hora y minutos (ej: "18:30")
       const partesHora = horarioTexto.split(':');
       const horas = parseInt(partesHora[0], 10);
       const minutos = parseInt(partesHora[1], 10);
 
-      // 3. Armamos la fecha exacta de la película (asumiendo año actual)
-      const fechaPelicula = new Date(new Date().getFullYear(), mes, dia, horas, minutos);
-      const ahora = new Date();
-
-      // 4. Calculamos diferencia en horas
-      const diferenciaMilisegundos = fechaPelicula.getTime() - ahora.getTime();
-      const horasDiferencia = diferenciaMilisegundos / (1000 * 60 * 60);
-
-      // Devuelve true solo si faltan más de 2 horas (y no está en el pasado)
-      return horasDiferencia >= 2;
+      return new Date(new Date().getFullYear(), mes, dia, horas, minutos);
     } catch (e) {
-      return false; // Si falla el formato, bloqueamos la cancelación por seguridad
+      return null;
     }
+  }
+
+  puedeCancelar(fechaTexto: string, horarioTexto: string): boolean {
+    const fechaPelicula = this.obtenerFechaDesdeString(fechaTexto, horarioTexto);
+    if (!fechaPelicula) return false;
+
+    const ahora = new Date();
+    const horasDiferencia = (fechaPelicula.getTime() - ahora.getTime()) / (1000 * 60 * 60);
+
+    return horasDiferencia >= 2;
   }
 
   async cancelarEntrada(ticket: any) {
@@ -113,25 +157,19 @@ export class PerfilComponent implements OnInit {
       return;
     }
 
-    // Ocultamos el ticket visualmente de INMEDIATO
     this.ticketsActivos = this.ticketsActivos.filter(t => t.id !== ticket.id);
 
     try {
       await this.supabase.cancelarTicketYDevolverCredito(ticket.id, this.usuarioId, ticket.total);
       alert('¡Entrada cancelada! El crédito ya está disponible en tu cuenta.');
-      
       this.cargarDatosUsuario();
     } catch (error: any) {
-      // AGREGAMOS ESTE CONSOLE.ERROR PARA VER EL PROBLEMA EXACTO
       console.error('Error al cancelar en Supabase:', error);
-      
       alert('Hubo un error al cancelar la entrada. Mirá la consola para más detalles.');
-      // Si falla, recargamos para que el ticket vuelva a aparecer
       this.cargarDatosUsuario();
     }
   } 
 
-  // --- PAGINACIÓN ---
   calcularPaginacion() {
     this.totalPaginas = Math.ceil(this.historialCompleto.length / this.itemsPorPagina) || 1;
     const inicio = (this.paginaActual - 1) * this.itemsPorPagina;

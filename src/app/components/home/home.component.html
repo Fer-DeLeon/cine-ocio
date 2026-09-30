@@ -10,7 +10,8 @@
           <img [src]="pelicula.banner || pelicula.imagen" [alt]="pelicula.titulo" class="slide-imagen">
           <div class="slide-overlay">
             <h2>{{ pelicula.titulo }}</h2>
-            <button class="btn-comprar">Comprar Entrada</button>
+            <button class="btn-comprar" [routerLink]="['/peliculas', pelicula.id]">Comprar Entrada
+            </button>
           </div>
         </div>
       }

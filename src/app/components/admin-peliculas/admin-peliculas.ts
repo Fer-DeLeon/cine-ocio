@@ -69,4 +69,28 @@ async guardarCambios() {
       alert('Hubo un problema al guardar las funciones.');
     }
   }
+
+  async eliminarPelicula() {
+    if (!this.peliculaAEditar) return;
+    
+    // Doble confirmación por seguridad
+    const confirmacion = confirm(`¿Estás seguro de que querés borrar "${this.peliculaAEditar.titulo}" de la cartelera? Esta acción no se puede deshacer.`);
+    
+    if (confirmacion) {
+      try {
+        await this.supabase.eliminarPelicula(this.peliculaAEditar.id);
+        alert('¡Película eliminada de la cartelera correctamente!');
+        
+        // Recargamos la lista de películas para que desaparezca del <select>
+        this.peliculasEnCartelera = await this.supabase.getPeliculas();
+        
+        // Limpiamos la pantalla
+        this.peliculaAEditar = null;
+        this.horarios = [];
+      } catch (error) {
+        console.error('Error al eliminar:', error);
+        alert('Hubo un problema al intentar borrar la película.');
+      }
+    }
+  }
 }

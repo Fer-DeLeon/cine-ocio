@@ -138,9 +138,48 @@
       REPORTE DE FACTURACIÓN
     </div>
     @if (menuAbierto === 'reportes') {
-      <div class="submenu submenu-botones">
-        <button class="btn-formato pdf" (click)="descargarReporte('pdf')">Descargar PDF</button>
-        <button class="btn-formato excel" (click)="descargarReporte('excel')">Descargar Excel</button>
+      <div class="submenu">
+        
+        <!-- Contenedor que capturará el PDF -->
+        <div id="tabla-reporte-pdf" style="background: white; color: black; padding: 20px; border-radius: 8px; margin-bottom: 20px; font-family: Arial, sans-serif;">
+          <h3 style="text-align: center; margin-top: 0; color: #333;">Reporte de Ventas por Día</h3>
+          <p style="text-align: center; font-size: 12px; color: #666; margin-bottom: 20px;">Cine Ocio - Facturación de Tickets Activos</p>
+          
+          <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+              <tr style="border-bottom: 2px solid #333;">
+                <th style="padding: 10px; color: #333;">Fecha</th>
+                <th style="padding: 10px; color: #333;">Transacciones</th>
+                <th style="padding: 10px; color: #333;">Recaudación</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (dia of reporteDiario; track dia.fecha) {
+                <tr style="border-bottom: 1px solid #ddd;">
+                  <td style="padding: 10px;">{{ dia.fecha }}</td>
+                  <td style="padding: 10px;">{{ dia.cantidad }}</td>
+                  <td style="padding: 10px; color: #2e7d32; font-weight: bold;">$ {{ dia.facturacion }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" style="padding: 10px; text-align: center; font-style: italic;">No hay ventas registradas.</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr style="background: #f5f5f5; border-top: 2px solid #333; font-weight: bold;">
+                <td style="padding: 10px; color: #333;">TOTAL HISTÓRICO</td>
+                <td style="padding: 10px; color: #333;">{{ entradasHistoricas }}</td>
+                <td style="padding: 10px; color: #cda434; font-size: 16px;">$ {{ totalHistorico }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="submenu-botones">
+          <button class="btn-formato pdf" (click)="descargarReporte('pdf')">Exportar PDF</button>
+          <button class="btn-formato excel" (click)="descargarReporte('excel')" style="background-color: #2e7d32; color: white;">Exportar a Excel</button>
+        </div>
       </div>
     }
 

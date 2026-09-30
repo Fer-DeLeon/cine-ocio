@@ -1,6 +1,6 @@
 <div class="perfil-wrapper">
   
-  <!-- CABECERA: Botón Volver, Foto (Clase 7) y Cajas de Saldo -->
+  <!-- CABECERA -->
   <header class="perfil-header">
     <div class="header-izq">
       <app-boton-volver></app-boton-volver>
@@ -18,30 +18,46 @@
     </div>
   </header>
 
-  <!-- CUERPO: Menú de opciones estilo acordeón -->
+  <!-- CUERPO -->
   <main class="perfil-menu">
     
-    <!-- 1. Canjear Puntos -->
-    <button class="btn-seccion" [class.activo]="seccionAbierta === 'canjear'" (click)="toggleSeccion('canjear')">
-      Canjear puntos
-    </button>
-    @if (seccionAbierta === 'canjear') {
-      <div class="contenido-seccion">
-        <p class="texto-placeholder">Catálogo de recompensas disponible próximamente...</p>
-      </div>
-    }
-
-    <!-- 2. Historial de Canje -->
+    <!-- 1. Historial de Canje (NUEVO DISEÑO) -->
     <button class="btn-seccion" [class.activo]="seccionAbierta === 'historial-canjes'" (click)="toggleSeccion('historial-canjes')">
-      Historial de canje
+      Historial de puntos
     </button>
     @if (seccionAbierta === 'historial-canjes') {
       <div class="contenido-seccion">
-        <p class="texto-placeholder">Aún no has realizado canjes.</p>
+        <div class="contenedor-historial">
+          
+          @for (mov of historialPuntosPaginado; track mov.id) {
+            <div class="tarjeta-historial" style="justify-content: space-between; padding: 15px; border-color: #333; background: #1a1a1a;">
+              <div class="info-historial" style="width: 70%;">
+                <h3 class="titulo-peli" style="font-size: 16px;">{{ mov.descripcion }}</h3>
+                <p style="font-size: 12px; color: #888;">{{ mov.created_at | date:'dd/MM/yyyy - HH:mm' }}</p>
+              </div>
+              
+              <!-- Color dinámico: Verde si suma, Dorado si gasta -->
+              <div style="font-size: 20px; font-weight: bold;" [ngStyle]="{'color': mov.tipo === 'ganado' ? '#4CAF50' : '#cda434'}">
+                {{ mov.tipo === 'ganado' ? '+' : '-' }}{{ mov.cantidad }} pts
+              </div>
+            </div>
+          } @empty {
+            <p class="texto-placeholder">Aún no tienes movimientos de puntos registrados.</p>
+          }
+
+          <!-- Paginación de Puntos -->
+          @if (historialPuntosCompleto.length > 0) {
+            <div class="caja-paginacion">
+              <button (click)="cambiarPaginaPuntos(-1)" [disabled]="paginaActualPuntos === 1">◄</button>
+              <span>Página {{ paginaActualPuntos }} de {{ totalPaginasPuntos }}</span>
+              <button (click)="cambiarPaginaPuntos(1)" [disabled]="paginaActualPuntos === totalPaginasPuntos">►</button>
+            </div>
+          }
+        </div>
       </div>
     }
 
-    <!-- 3. Historial de Películas -->
+    <!-- 2. Historial de Películas -->
     <button class="btn-seccion" [class.activo]="seccionAbierta === 'historial-peliculas'" (click)="toggleSeccion('historial-peliculas')">
       Mis películas
     </button>
@@ -66,19 +82,19 @@
             <p class="texto-placeholder">Aún no tienes películas en tu historial.</p>
           }
 
-          <!-- Paginación estilo boceto -->
+          <!-- Paginación Películas -->
           @if (historialCompleto.length > 0) {
             <div class="caja-paginacion">
               <button (click)="cambiarPagina(-1)" [disabled]="paginaActual === 1">◄</button>
-              <span>Paginación ({{ paginaActual }} / {{ totalPaginas }})</span>
+              <span>Página {{ paginaActual }} de {{ totalPaginas }}</span>
               <button (click)="cambiarPagina(1)" [disabled]="paginaActual === totalPaginas">►</button>
             </div>
           }
         </div>
-      </div> <!-- Se agregó el cierre del div contenido-seccion -->
-    } <!-- Se agregó el cierre del @if de historial-peliculas -->
+      </div>
+    }
 
-    <!-- 4. Cancelar Compra -->
+    <!-- 3. Cancelar Compra -->
     <button class="btn-seccion" [class.activo]="seccionAbierta === 'cancelar'" (click)="toggleSeccion('cancelar')">
       Cancelar compra
     </button>

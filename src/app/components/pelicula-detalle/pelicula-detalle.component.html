@@ -34,6 +34,14 @@
     <section class="bloque-seleccion">
       <h2>ELECCIÓN DE SALA, HORARIO Y TIPO DE LA PELICULA.</h2>
       
+      <!-- NUEVO CARTEL DE AVISO -->
+      @if (esPreventaVisual) {
+        <div style="background-color: #cda434; color: black; padding: 12px; border-radius: 5px; margin-bottom: 20px; text-align: center; font-weight: bold; font-size: 14px;">
+          ¡ESTÁS COMPRANDO EN PREVENTA! <br>
+          Las funciones corresponden a su semana de estreno, a partir del {{ fechaEstrenoVisual }}.
+        </div>
+      }
+      
       @if (pelicula.funciones && pelicula.funciones.length > 0) {
         <div class="contenedor-pasos">
           
