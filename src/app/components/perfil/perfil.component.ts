@@ -37,7 +37,7 @@ export class PerfilComponent implements OnInit {
 
   ticketsActivos: any[] = []; 
   paginaActual = 1;
-  itemsPorPagina = 2; // Sirve para ambas paginaciones
+  itemsPorPagina = 3; // Sirve para ambas paginaciones
   totalPaginas = 1;
 
   usuarioId: string = '';

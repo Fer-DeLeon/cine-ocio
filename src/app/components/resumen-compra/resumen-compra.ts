@@ -23,12 +23,14 @@ export class ResumenCompraComponent implements OnInit {
   esPrimeraCompra = signal<boolean>(false);
   edadUsuario = signal<number>(0);
   
-  // NUEVAS: Variables de Fidelización
+  // Variables de Fidelización
   puntosUsuario = signal<number>(0);
   creditoUsuario = signal<number>(0);
   usarBilletera = signal<boolean>(false);
   creditoAUsarInput = signal<number>(0);
-  itemCanjeSeleccionado = signal<any>(null); // Guardará la opción de puntos elegida
+  
+  // NUEVO: Array para guardar múltiples opciones de canje
+  itemsCanjeados = signal<any[]>([]);
 
   // Cálculos reactivos base
   subtotalComunes = computed(() => this.carrito().entradasComunes * this.carrito().precioComun);
@@ -67,54 +69,90 @@ export class ResumenCompraComponent implements OnInit {
 
   totalCandy = computed(() => this.carrito().candy.reduce((total, p) => total + (p.precio * p.cantidad), 0));
   
-  // Total original (sin aplicar puntos ni créditos)
   totalGeneral = computed(() => this.totalEntradas() + this.totalCandy());
 
   // --- LÓGICA DE BILLETERA ---
   
-  // Genera dinámicamente las opciones de canje según lo que hay en el carrito
+  // Genera dinámicamente las opciones de canje leyendo los puntos reales
   opcionesCanje = computed(() => {
     const opciones = [];
     if (this.carrito().entradasComunes > 0) {
-      opciones.push({ id: 'e_comun', nombre: '1 Entrada Común', puntos: 500, descuentoPesos: this.carrito().precioComun });
+      opciones.push({ 
+        id: 'e_comun', 
+        nombre: '1 Entrada Común', 
+        puntos: this.supabase.obtenerPuntosDeEntrada('comun'), 
+        descuentoPesos: this.carrito().precioComun 
+      });
     }
     if (this.carrito().entradasVip > 0) {
-      opciones.push({ id: 'e_vip', nombre: '1 Entrada VIP', puntos: 700, descuentoPesos: this.carrito().precioVip });
+      opciones.push({ 
+        id: 'e_vip', 
+        nombre: '1 Entrada VIP', 
+        puntos: this.supabase.obtenerPuntosDeEntrada('vip'), 
+        descuentoPesos: this.carrito().precioVip 
+      });
     }
     this.carrito().candy.forEach(item => {
-       opciones.push({ id: `c_${item.id}`, nombre: `1 ${item.nombre}`, puntos: item.puntos || 150, descuentoPesos: item.precio });
+       opciones.push({ 
+         id: `c_${item.id}`, 
+         nombre: `1 ${item.nombre}`, 
+         puntos: item.puntos || 150, 
+         descuentoPesos: item.precio 
+       });
     });
     return opciones;
   });
 
-  descuentoPorPuntos = computed(() => {
-    const item = this.itemCanjeSeleccionado();
-    return item && this.puntosUsuario() >= item.puntos ? item.descuentoPesos : 0;
-  });
+  // NUEVO: Suma total de puntos y descuentos en base al arreglo de canjes
+  puntosUsadosTotal = computed(() => this.itemsCanjeados().reduce((total, item) => total + item.puntos, 0));
+  descuentoPorPuntos = computed(() => this.itemsCanjeados().reduce((total, item) => total + item.descuentoPesos, 0));
 
   creditoAplicado = computed(() => {
     let aplicar = this.creditoAUsarInput();
-    if (aplicar > this.creditoUsuario()) aplicar = this.creditoUsuario(); // No puede usar más de lo que tiene
+    if (aplicar > this.creditoUsuario()) aplicar = this.creditoUsuario(); 
     if (aplicar < 0) aplicar = 0;
     
-    // El crédito a usar nunca puede ser mayor al total que resta pagar
     const restanteAPagar = this.totalGeneral() - this.descuentoPorPuntos();
     if (aplicar > restanteAPagar) aplicar = restanteAPagar;
     
     return aplicar;
   });
 
-  // ESTE ES EL TOTAL DEFINITIVO QUE SE MUESTRA EN EL BOTÓN
   totalAPagarFinal = computed(() => {
     let total = this.totalGeneral() - this.descuentoPorPuntos() - this.creditoAplicado();
     return total > 0 ? total : 0;
   });
 
   // --- EVENTOS DEL HTML ---
+  
+  // NUEVO: Agregar canjes a la lista
   seleccionarCanje(event: any) {
     const idSeleccionado = event.target.value;
+    if (!idSeleccionado) return;
+
     const opcion = this.opcionesCanje().find(o => o.id === idSeleccionado);
-    this.itemCanjeSeleccionado.set(opcion || null);
+    if (!opcion) return;
+
+    const yaExiste = this.itemsCanjeados().find(i => i.id === opcion.id);
+    if (yaExiste) {
+      alert("Ya agregaste este beneficio. Si tenés más de este producto, pronto dejaremos agregar cantidades.");
+      event.target.value = ""; 
+      return;
+    }
+
+    if ((this.puntosUsadosTotal() + opcion.puntos) > this.puntosUsuario()) {
+      alert("No tenés puntos suficientes para agregar este canje.");
+      event.target.value = ""; 
+      return;
+    }
+
+    this.itemsCanjeados.update(items => [...items, opcion]);
+    event.target.value = ""; 
+  }
+
+  // NUEVO: Quitar canje
+  removerCanje(id: string) {
+    this.itemsCanjeados.update(items => items.filter(item => item.id !== id));
   }
 
   actualizarCredito(event: any) {
@@ -131,7 +169,7 @@ export class ResumenCompraComponent implements OnInit {
       pelicula: null, dia: '', formato: '', idioma: '', horario: '', sala: 'Sala 1',
       entradasComunes: 0, precioComun: 5000, entradasVip: 0, precioVip: 7000, candy: [], esPreventa: false
     });
-    this.router.navigate(['/cartelera']);
+    this.router.navigate(['/home']);
   }
 
   descargarPDF() {
@@ -164,7 +202,6 @@ export class ResumenCompraComponent implements OnInit {
 
       const perfil = await this.supabase.getPerfilUsuario(sesion.user.id);
       if (perfil) {
-        // Cargamos los saldos de fidelización
         this.puntosUsuario.set(perfil.puntos || 0);
         this.creditoUsuario.set(perfil.credito || 0);
 
@@ -187,7 +224,7 @@ export class ResumenCompraComponent implements OnInit {
 
     const datosBD = {
       pelicula: this.carrito().pelicula?.titulo || 'Desconocida',
-      total: this.totalAPagarFinal(), // Guardamos lo que REALMENTE pagó
+      total: this.totalAPagarFinal(), 
       usado: false,
       estado: 'activo',
       usuario_id: this.usuarioLogueadoId(),
@@ -205,21 +242,23 @@ export class ResumenCompraComponent implements OnInit {
       if (this.usuarioLogueadoId()) {
         const uid = this.usuarioLogueadoId()!;
         
-        // 1. Descontamos lo que usó
-        const puntosGastados = this.itemCanjeSeleccionado() ? this.itemCanjeSeleccionado().puntos : 0;
+        // 1. Usamos la nueva suma total de puntos gastados
+        const puntosGastados = this.puntosUsadosTotal();
         const creditoGastado = this.creditoAplicado();
         
         if (puntosGastados > 0 || creditoGastado > 0) {
           await this.supabase.descontarSaldos(uid, puntosGastados, creditoGastado);
         }
 
-        // 2. Guardamos el historial de lo que canjeó
-        if (puntosGastados > 0) {
-          const nombreItem = this.itemCanjeSeleccionado().nombre;
-          await this.supabase.registrarHistorialPuntos(uid, 'canjeado', puntosGastados, `Canje por ${nombreItem}`);
+        // 2. Guardamos en el historial CADA ítem que canjeó
+        if (this.itemsCanjeados().length > 0) {
+          // Bucle para registrar cada canje por separado
+          for (let item of this.itemsCanjeados()) {
+            await this.supabase.registrarHistorialPuntos(uid, 'canjeado', item.puntos, `Canje por ${item.nombre}`);
+          }
         }
 
-        // 3. Le sumamos los puntos nuevos por lo que SÍ pagó (1 punto por peso gastado)
+        // 3. Le sumamos los puntos nuevos por lo que SÍ pagó
         const totalPagadoEnPesos = this.totalAPagarFinal();
         if (totalPagadoEnPesos > 0) {
           await this.supabase.sumarPuntosUsuario(uid, totalPagadoEnPesos);

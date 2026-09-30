@@ -27,7 +27,9 @@ export class CarteleraComponent implements OnInit {
   totalPaginas = 1;
 
   // Opciones del selector
-  generos = ['Todos los géneros', 'Acción', 'Drama', 'Comedia', 'Terror', 'Ciencia Ficción', 'Animación'];
+  generos = ['Todos los géneros', 'Acción', 'Aventura', 'Animación', 'Fantasía', 
+    'Misterio', 'Drama', 'Comedia', 'Terror', 'Ciencia Ficción', 'Crimen', 
+    'Documental'];
   
   // Variables enlazadas a la vista
   generoSeleccionado = 'Todos los géneros';

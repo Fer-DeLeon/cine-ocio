@@ -8,8 +8,8 @@
       <div class="columna-info">
         <p><strong>Pelicula:</strong> {{ carrito().pelicula?.titulo }}</p>
         <p><strong>Día:</strong> {{ carrito().dia }}</p>
+        <p><strong>Horario:</strong> {{ carrito().horario }}</p>
         <p><strong>Lenguaje:</strong> {{ carrito().idioma }}</p>
-        <p><strong>Día y Horario:</strong> {{ carrito().horario }}</p>
         <p><strong>Sala:</strong> {{ carrito().sala }}</p>
       </div>
       <div class="columna-tipo">
@@ -105,16 +105,33 @@
           <div style="display: flex; flex-direction: column; gap: 15px;">
             <!-- Select de Puntos -->
             @if (puntosUsuario() > 0) {
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
-                <label>¿Qué producto quiere pagar con puntos? <small>(Mis puntos: {{ puntosUsuario() }})</small></label>
-                <select (change)="seleccionarCanje($event)" style="padding: 5px; background: #333; color: white; border: 1px solid #666;">
-                  <option value="">(No canjear nada)</option>
-                  @for (opcion of opcionesCanje(); track opcion.id) {
-                    <option [value]="opcion.id" [disabled]="puntosUsuario() < opcion.puntos">
-                      {{ opcion.nombre }} ({{ opcion.puntos }} pts)
-                    </option>
-                  }
-                </select>
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;">
+                <div>
+                  <label style="display: block; margin-bottom: 5px;">¿Qué producto quiere pagar con puntos?</label>
+                  <small style="color: #ccc;">Puntos disponibles: <strong>{{ puntosUsuario() - puntosUsadosTotal() }}</strong></small>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                  <select (change)="seleccionarCanje($event)" style="padding: 5px; background: #333; color: white; border: 1px solid #666; margin-bottom: 10px;">
+                    <option value="">Añadir canje...</option>
+                    @for (opcion of opcionesCanje(); track opcion.id) {
+                      <option [value]="opcion.id">
+                        {{ opcion.nombre }} (-{{ opcion.puntos }} pts)
+                      </option>
+                    }
+                  </select>
+
+                  <!-- LISTA DE ETIQUETAS CANJEADAS (TIPO HORARIOS) -->
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
+                    @for (item of itemsCanjeados(); track item.id) {
+                      <div style="background-color: #333; border: 1px solid #555; padding: 5px 10px; border-radius: 4px; display: flex; align-items: center; gap: 8px; font-size: 12px;">
+                        <span style="color: #cda434;">{{ item.nombre }}</span>
+                        <!-- Botón para quitar el canje -->
+                        <span (click)="removerCanje(item.id)" style="cursor: pointer; color: #ff4444; font-weight: bold; font-size: 14px;" title="Quitar">×</span>
+                      </div>
+                    }
+                  </div>
+                </div>
               </div>
             }
 
@@ -132,7 +149,7 @@
             <!-- Resumen parcial dentro del cuadro -->
             <div style="text-align: right; margin-top: 10px; border-top: 1px dashed #555; padding-top: 10px;">
               <p>Descuento por Puntos: <span style="color: #cda434;">- $ {{ descuentoPorPuntos() }}</span></p>
-              <p>Crédito a favor aplicado: <span style="color: #cda434;">- $ {{ creditoAplicado() }}</span></p>
+              <p>Crédito aplicado: <span style="color: #cda434;">- $ {{ creditoAplicado() }}</span></p>
             </div>
           </div>
         }

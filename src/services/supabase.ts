@@ -35,6 +35,12 @@ export class SupabaseService {
     esPreventa: false
   });
 
+  obtenerPuntosDeEntrada(tipo: 'comun' | 'vip' | 'disca'): number {
+    if (tipo === 'comun') return this.puntosComun();
+    if (tipo === 'vip') return this.puntosVip();
+    return this.puntosDisca();
+  }
+
   constructor() {
     // Inicializamos el cliente con las variables de ambiente
     this.supabase = createClient(environment.SUPABASE_URL, environment.SUPABASE_KEY);

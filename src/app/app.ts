@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterOutlet, RouterModule, Router } from '@angular/router';
 import { SupabaseService } from '../services/supabase'; 
@@ -17,6 +17,7 @@ export class App implements OnInit {
   supabase = inject(SupabaseService); // Inyectamos Supabase
   location = inject(Location);
   router = inject(Router);
+  cdr = inject(ChangeDetectorRef);
 
   // Variables para la vista
   precioCombo = this.supabase.precioComboDestacado; 
@@ -92,6 +93,7 @@ export class App implements OnInit {
         peliculaCompleta: null 
       };
     }
+    this.cdr.detectChanges();
   }
 
   // NUEVA FUNCIÓN: Al hacer clic en el botón de la barra lateral

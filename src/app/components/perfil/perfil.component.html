@@ -33,11 +33,11 @@
             <div class="tarjeta-historial" style="justify-content: space-between; padding: 15px; border-color: #333; background: #1a1a1a;">
               <div class="info-historial" style="width: 70%;">
                 <h3 class="titulo-peli" style="font-size: 16px;">{{ mov.descripcion }}</h3>
-                <p style="font-size: 12px; color: #888;">{{ mov.created_at | date:'dd/MM/yyyy - HH:mm' }}</p>
+                <p style="font-size: 16px; color: #888;">{{ mov.created_at | date:'dd/MM/yyyy - HH:mm' }}</p>
               </div>
               
               <!-- Color dinámico: Verde si suma, Dorado si gasta -->
-              <div style="font-size: 20px; font-weight: bold;" [ngStyle]="{'color': mov.tipo === 'ganado' ? '#4CAF50' : '#cda434'}">
+              <div style="font-size: 20px; font-weight: bold;" [ngStyle]="{'color': mov.tipo === 'ganado' ? '#4CAF50' : '#ff4444'}">
                 {{ mov.tipo === 'ganado' ? '+' : '-' }}{{ mov.cantidad }} pts
               </div>
             </div>
@@ -115,7 +115,7 @@
                     placeholder="Escribí un comentario corto..." 
                     style="width: 100%; background: #111; color: white; border: 1px solid #444; padding: 10px; border-radius: 4px; resize: none; height: 60px; margin-bottom: 10px;"></textarea>
                   
-                  <button (click)="guardarResena(ticket)" style="background: #4CAF50; color: white; border: none; padding: 8px 15px; border-radius: 4px; font-weight: bold; cursor: pointer;">Guardar Opinión</button>
+                  <button (click)="guardarResena(ticket)" style="background: #cda434; color: black; border: none; padding: 8px 15px; border-radius: 4px; font-weight: bold; cursor: pointer;">Enviar Opinión</button>
                 </div>
               }
             </div>
@@ -157,11 +157,11 @@
                   (click)="cancelarEntrada(ticket)"
                   [disabled]="!puedeCancelar(ticket.fecha_funcion, ticket.horario)"
                   [ngStyle]="{
-                    'background-color': puedeCancelar(ticket.fecha_funcion, ticket.horario) ? '#cda434' : '#333',
+                    'background-color': puedeCancelar(ticket.fecha_funcion, ticket.horario) ? '#ff4444' : '#333',
                     'color': puedeCancelar(ticket.fecha_funcion, ticket.horario) ? '#000' : '#888',
                     'padding': '10px 20px', 'border': 'none', 'border-radius': '4px', 'cursor': puedeCancelar(ticket.fecha_funcion, ticket.horario) ? 'pointer' : 'not-allowed', 'font-weight': 'bold'
                   }">
-                  {{ puedeCancelar(ticket.fecha_funcion, ticket.horario) ? 'Cancelar y Reembolsar' : 'Fuera de horario' }}
+                  {{ puedeCancelar(ticket.fecha_funcion, ticket.horario) ? 'Cancelar' : 'Fuera de horario' }}
                 </button>
                 @if (!puedeCancelar(ticket.fecha_funcion, ticket.horario)) {
                   <span style="font-size: 11px; color: #ff4444;">(Menos de 2hs)</span>
@@ -169,7 +169,7 @@
               </div>
             </div>
           } @empty {
-            <p class="texto-placeholder">No tenés entradas activas para cancelar.</p>
+            <p class="texto-placeholder">No tenés entradas para cancelar.</p>
           }
 
         </div>
