@@ -6,7 +6,8 @@
 
 .mi-boton {
   background-color: transparent;
-  border:transparent
+  border:transparent;
+    cursor: pointer;
 }
 
 .navbar {
@@ -22,12 +23,12 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 15px; /* Un poco más de espacio entre el texto y el logo */
+  gap: 15px;
 }
 
 .brand h1 {
-  color: #ffff; /* Letras negras como pediste */
-  font-size: 2.5rem; /* Hacemos la letra mucho más grande */
+  color: #ffff; 
+  font-size: 2.5rem; 
   margin: 0;
   font-weight: 900;
 }
@@ -36,8 +37,8 @@
   background-color: var(--ochre-light);
   color: var(--bg-black);
   border: none;
-  padding: 15px 30px; /* Botón más grande */
-  font-size: 1.2rem; /* Texto del botón más grande */
+  padding: 15px 30px;
+  font-size: 1.2rem;
   font-weight: bold;
   cursor: pointer;
   border-radius: 6px;
@@ -45,19 +46,15 @@
 }
 
 .btn-login:hover {
-  transform: scale(1.05); /* Pequeño efecto al pasar el mouse */
+  transform: scale(1.05);
 }
 
 .main-container {
   display: grid;
-  /* El centro ocupa 1600px (o menos si la pantalla es chica) y los laterales toman el resto (1fr) */
   grid-template-columns: 1fr minmax(auto, 1600px) 1fr;
   flex: 1;
   gap: 20px;
-  /* Sacamos el padding superior (0) y mantenemos 20px a los costados y abajo */
   padding: 0 20px 20px 20px; 
-  
-  /* ¡CLAVE! Evita que las columnas laterales se estiren hasta el fondo de la página */
   align-items: start; 
 }
 
@@ -68,13 +65,9 @@
   justify-content: center;
   align-items: center;
   border-radius: 8px;
-  overflow: hidden; /* Fundamental para que la imagen respete los bordes redondeados */
-  
-  /* --- MAGIA DEL STICKY --- */
+  overflow: hidden; 
   position: sticky;
-  top: 20px; /* Distancia que mantendrá respecto al techo al hacer scroll */
-  
-  /* Le damos un alto fijo basado en la pantalla, restando aproximadamente lo que ocupa el navbar */
+  top: 20px; 
   height: calc(100vh - 120px); 
 }
 
@@ -87,21 +80,21 @@
 }
 
 .content-area {
-  background-color: transparent; /* Quitamos el fondo oscuro para que quede más limpio */
+  background-color: transparent; 
   border-radius: 8px;
-  padding: 0; /* Esto elimina el espacio entre la línea amarilla superior y la película */
+  padding: 0; 
 }
 
 .banner-proximamente {
   width: 100%;
   height: 100%;
-  position: relative; /* Nos permite posicionar el texto adentro de forma absoluta */
+  position: relative;
 }
 
 .img-proximamente {
   width: 100%;
   height: 100%;
-  object-fit: cover; /* Hace que la imagen llene el espacio sin deformarse */
+  object-fit: cover;
 }
 
 .texto-proximamente {
@@ -118,7 +111,6 @@
   letter-spacing: 2px;
 }
 
-/* Nuevas clases para el banner de Promoción (Columna Izquierda) */
 .banner-promocion {
   width: 100%;
   height: 100%;
@@ -137,7 +129,6 @@
   left: 0;
   width: 100%;
   height: 100%;
-  /* Fondo negro semitransparente para que resalte el texto */
   background-color: rgba(13, 13, 13, 0.6); 
   display: flex;
   flex-direction: column;
@@ -161,6 +152,7 @@
   font-size: 1.1rem;
   font-weight: bold;
   margin-bottom: 30px;
+
 }
 
 .precio-etiqueta {
@@ -172,11 +164,11 @@
   border-radius: 8px;
   border: 2px solid var(--text-light);
   box-shadow: 0 4px 8px rgba(0,0,0,0.5);
-  transform: rotate(-5deg); /* Le damos un toque dinámico e informal a la etiqueta */
+  transform: rotate(-5deg);
 }
 
 .logo-img {
-  height: 50px; /* Ajustá este valor si lo querés más grande o más chico */
+  height: 50px;
   width: auto;
   object-fit: contain;
 }
@@ -184,7 +176,7 @@
 .img-proximamente {
   width: 100%;
   height: 100%;
-  object-fit: fill; /* Fuerzo a cubrir ancho y alto, pero deforma */
+  object-fit: fill;
 }
 
 .contenedor-usuario {
@@ -213,7 +205,7 @@
   border: none;
   color: #fff;
   padding: 15px 20px;
-  text-align: right; /* Alineamos los textos a la derecha */
+  text-align: right;
   font-size: 1rem;
   font-weight: bold;
   cursor: pointer;

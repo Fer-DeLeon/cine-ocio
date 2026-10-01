@@ -6,6 +6,18 @@
   font-family: sans-serif;
 }
 
+.titulo {
+  color: #cda434; 
+  margin-top: 0; 
+  text-transform: uppercase;
+}
+
+.subtitulo {
+  color: #fff; 
+  font-size: 16px;
+   margin-bottom: 30px;
+}
+
 .caja-estadistica {
   background-color: #1e1e1e;
   border-radius: 8px;

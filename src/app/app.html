@@ -1,16 +1,15 @@
-<!-- app.component.html -->
 <div class="app-layout">
+
+
   <!-- Barra Superior -->
 <header class="navbar">
 
   <div class="brand">
     <button class="mi-boton" routerLink="/home"><h1>CINE OCIO</h1></button>
-    <!-- Reemplazamos el emoji por la imagen del logo -->
     <img src="/Logo.png" alt="Logo Cine Ocio" class="logo-img">
   </div> 
   
   <div class="actions">
-    <!-- Si la sesión está activa, mostramos el botón con el nombre y el menú -->
     @if (sesionActiva) {
       <div class="contenedor-usuario">
         <button class="btn-login" (click)="toggleMenu()">
@@ -21,79 +20,58 @@
         @if (menuAbierto) {
           <div class="menu-desplegable">
             <button routerLink="/perfil" (click)="toggleMenu()">Mi Perfil</button>
-
             @if (miRol === 'admin') {
               <button routerLink="/admin" (click)="toggleMenu()">Panel Admin</button>
             }
-
             <button (click)="cerrarSesion()">Cerrar Sesión</button>
           </div>
         }
       </div>
     } 
-    <!-- Si no hay sesión, mostramos el Iniciar Sesión original -->
     @else {
       <button class="btn-login" routerLink="/login">Iniciar Sesión</button>
     }
   </div>
 </header>
 
-  <!-- Contenedor Principal de 3 Columnas -->
+  <!-- 3 Columnas -->
   <div class="main-container">
-    <!-- Columna Izquierda: Promociones -->
+    <!-- Columna Izquierda -->
     <aside class="sidebar left-sidebar">
       <div class="banner-promocion">
-      <!-- Ruta apuntando a la imagen estática en la carpeta public -->
       <img src="/Promocion.png" alt="Promoción Combo" class="img-promocion">
-        
         <div class="overlay-promocion">
           <h3>¡COMBO DESTACADO!</h3>
           <p>Entradas + Pochoclos + Bebidas</p>
           
-          <!-- Usamos interpolación para mostrar el precio dinámico -->
+          <!-- Precio dinámico -->
           <div class="precio-etiqueta">
-            <!-- Agregamos los () para ejecutar el Signal -->
             TODO POR ${{ precioCombo() }}
           </div>
         </div>
       </div>
     </aside>
 
-    <!-- Centro: Contenido Dinámico (Home o Catálogo) -->
     <main class="content-area">
-      <!-- ESTE ES EL ÚNICO ROUTER-OUTLET QUE DEBE EXISTIR -->
       <router-outlet></router-outlet>
     </main>
 
-    <!-- Columna Derecha: Próximamente -->
+    <!-- Columna Derecha -->
     <aside class="sidebar right-sidebar">
-      <!-- Contenedor relativo para poder anclar cosas arriba y abajo -->
       <div class="banner-proximamente" style="position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; border-radius: 8px;">
-        
-        <!-- IMAGEN (Ocupa todo el fondo de forma pareja) -->
         <img [src]="estrenoProximo.imagen" [alt]="estrenoProximo.titulo" class="img-proximamente" style="width: 100%; height: 100%; object-fit: cover; display: block; margin: 0;">
 
-        @if (estrenoProximo.peliculaCompleta) {
-          <!-- CARTEL ARRIBA (Pegado al techo) -->
           <div style="position: absolute; top: 0; left: 0; width: 100%; background-color: #cda434; color: black; text-align: center; padding: 12px 0; font-weight: bold; font-size: 14px; text-transform: uppercase;">
             Próximo Estreno
           </div>
-          
-          <!-- BOTÓN ABAJO (Pegado al piso) -->
+
           <button [routerLink]="['/peliculas', estrenoProximo.peliculaCompleta.id]" style="position: absolute; bottom: 0; left: 0; width: 100%; background-color: #cda434; color: black; padding: 15px 0; font-weight: bold; border: none; cursor: pointer; text-transform: uppercase; font-size: 14px;">
             Comprar entrada anticipada
           </button>
-        } @else {
-          <!-- Si no hay estrenos, queda el diseño por defecto pegado abajo -->
-          <div style="position: absolute; bottom: 0; left: 0; width: 100%; background-color: #cda434; color: black; text-align: center; padding: 12px 0; font-weight: bold; text-transform: uppercase;">
-            PRÓXIMAMENTE
-          </div>
-        }
       </div>
     </aside>
 
-  </div> <!-- Cierre de main-container -->
-</div> <!-- Cierre de app-layout -->
+  </div> 
+</div>
 
-<!-- EL MODAL SUELTO ABAJO DE TODO (Borramos el router-outlet que sobraba acá) -->
 <app-modal-alerta></app-modal-alerta>

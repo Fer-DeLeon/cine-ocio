@@ -1,8 +1,6 @@
 <div class="login-container">
   
-  <!-- Nuevo contenedor flex -->
   <div class="encabezado-formulario">
-    <app-boton-volver></app-boton-volver>
     <h2 class="titulo-login">CREAR CUENTA EN CINE OCIO</h2>
   </div>
 
@@ -10,33 +8,35 @@
     
     <div class="grilla-inputs">
 
-      <!-- Fila 2: Datos Personales -->
+      <!-- Datos Personales -->
       <div class="grupo-control">
         <input type="text" formControlName="nombre" placeholder="NOMBRE" class="input-estilo">
       </div>
+
       <div class="grupo-control">
         <input type="text" formControlName="apellido" placeholder="APELLIDO" class="input-estilo">
       </div>
 
-      <!-- Fila 3: Datos Físicos y Nacimiento -->
       <div class="grupo-control">
         <input type="date" formControlName="fechaNacimiento" class="input-estilo" title="Fecha de Nacimiento">
       </div>
+
       <div class="grupo-control">
         <input type="text" formControlName="tipoSangre" placeholder="TIPO DE SANGRE" class="input-estilo">
       </div>
 
-      <!-- Fila 4: Extra -->
       <div class="grupo-control">
         <input type="text" formControlName="colorOjos" placeholder="COLOR DE OJOS" class="input-estilo">
       </div>
+
       <div class="grupo-control">
         <input type="number" formControlName="diasVacaciones" placeholder="DÍAS DE VACACIONES/AÑO" class="input-estilo">
       </div>
-            <!-- Fila 1: Credenciales -->
+  
       <div class="grupo-control">
         <input type="email" formControlName="email" placeholder="CORREO ELECTRÓNICO" class="input-estilo">
       </div>
+
       <div class="grupo-control">
         <input type="password" formControlName="password" placeholder="CONTRASEÑA" class="input-estilo">
       </div>

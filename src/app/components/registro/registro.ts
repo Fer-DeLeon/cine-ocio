@@ -44,18 +44,16 @@ export class RegistroComponent {
     const formValores = this.registroForm.value;
 
     try {
-      // Usamos el servicio que ya contiene toda la lógica de Auth y Base de Datos
       await this.supabase.registrarUsuario(
         formValores.email, 
         formValores.password, 
         formValores
       );
 
-      console.log('Usuario registrado correctamente:', formValores);
       this.router.navigate(['/login']);
       
     } catch (error: any) {
-      this.mensajeError = 'Ocurrió un error al registrar el usuario. ' + error.message;
+      this.mensajeError = 'Ocurrió un error al registrar el usuario. ';
     } finally {
       this.cargando = false;
     }

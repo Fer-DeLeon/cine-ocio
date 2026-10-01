@@ -1,23 +1,22 @@
-
 <div class="pantalla-completa">
   <app-boton-volver></app-boton-volver>
 
   <div class="caja-central">
     <h2 class="titulo-caja">Control de Candy</h2>
 
-    <!-- Botones Superiores[cite: 13] -->
+    <!-- Botones Superiores -->
     <div class="tabs-container">
       <button class="tab-btn" [class.activo]="pestanaActiva === 'agregar'" (click)="cambiarPestana('agregar')">Agregar producto</button>
       <button class="tab-btn" [class.activo]="pestanaActiva === 'modificar'" (click)="cambiarPestana('modificar')">Modificar Producto</button>
       <button class="tab-btn" [class.activo]="pestanaActiva === 'eliminar'" (click)="cambiarPestana('eliminar')">Eliminar Producto</button>
     </div>
 
-    <!-- Menú desplegable para Modificar o Eliminar[cite: 13] -->
+    <!-- Menú desplegable: Del menu Modificar  -->
     @if (pestanaActiva !== 'agregar') {
       <div class="fila-formulario seleccion-previa">
         <label>Seleccioná el producto:</label>
         <select class="input-candy" [value]="productoSeleccionadoId" (change)="alSeleccionarProducto($event)">
-          <option value="">Elegir producto...</option>
+          <option value="">Seleccionar producto...</option>
           @for (prod of listaProductos; track prod.id) {
             <option [value]="prod.id">{{ prod.nombre }}</option>
           }
@@ -26,7 +25,7 @@
       <hr class="separador">
     }
 
-    <!-- Formulario para Agregar y Modificar[cite: 13] -->
+    <!-- Formulario para Agregar y Modificar -->
     @if (pestanaActiva === 'agregar' || (pestanaActiva === 'modificar' && productoSeleccionadoId)) {
       <form [formGroup]="candyForm" (ngSubmit)="guardarProducto()" class="formulario-candy">
         

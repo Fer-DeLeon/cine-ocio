@@ -2,7 +2,7 @@ import { Component, inject, computed, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { SupabaseService } from '../../../services/supabase';
-import { AlertaService } from '../../../services/alerta.service'; // <-- Importamos nuestro servicio de alertas
+import { AlertaService } from '../../../services/alerta.service';
 import { QRCodeComponent } from 'angularx-qrcode';
 import html2pdf from 'html2pdf.js';
 
@@ -16,25 +16,23 @@ import html2pdf from 'html2pdf.js';
 export class ResumenCompraComponent implements OnInit {
   supabase = inject(SupabaseService);
   router = inject(Router);
-  alerta = inject(AlertaService); // <-- Lo inyectamos para usarlo en toda la clase
+  alerta = inject(AlertaService);
 
   carrito = this.supabase.carrito;
   
-  // Variables del usuario
   usuarioLogueadoId = signal<string | null>(null);
   esPrimeraCompra = signal<boolean>(false);
   edadUsuario = signal<number>(0);
   
-  // Variables de Fidelización
   puntosUsuario = signal<number>(0);
   creditoUsuario = signal<number>(0);
   usarBilletera = signal<boolean>(false);
   creditoAUsarInput = signal<number>(0);
   
-  // Array para guardar múltiples opciones de canje
   itemsCanjeados = signal<any[]>([]);
+  ticketGeneradoId = signal<string | null>(null);
+  procesandoCompra = signal<boolean>(false);
 
-  // Cálculos reactivos base
   subtotalComunes = computed(() => this.carrito().entradasComunes * this.carrito().precioComun);
   subtotalVip = computed(() => this.carrito().entradasVip * this.carrito().precioVip);
   
@@ -73,9 +71,6 @@ export class ResumenCompraComponent implements OnInit {
   
   totalGeneral = computed(() => this.totalEntradas() + this.totalCandy());
 
-  // --- LÓGICA DE BILLETERA ---
-  
-  // Genera dinámicamente las opciones de canje leyendo los puntos reales
   opcionesCanje = computed(() => {
     const opciones = [];
     if (this.carrito().entradasComunes > 0) {
@@ -105,7 +100,6 @@ export class ResumenCompraComponent implements OnInit {
     return opciones;
   });
 
-  // Suma total de puntos y descuentos en base al arreglo de canjes
   puntosUsadosTotal = computed(() => this.itemsCanjeados().reduce((total, item) => total + item.puntos, 0));
   descuentoPorPuntos = computed(() => this.itemsCanjeados().reduce((total, item) => total + item.descuentoPesos, 0));
 
@@ -125,9 +119,6 @@ export class ResumenCompraComponent implements OnInit {
     return total > 0 ? total : 0;
   });
 
-  // --- EVENTOS DEL HTML ---
-  
-  // Agregar canjes a la lista
   seleccionarCanje(event: any) {
     const idSeleccionado = event.target.value;
     if (!idSeleccionado) return;
@@ -137,14 +128,12 @@ export class ResumenCompraComponent implements OnInit {
 
     const yaExiste = this.itemsCanjeados().find(i => i.id === opcion.id);
     if (yaExiste) {
-      // REEMPLAZO ALERTA 1
       this.alerta.mostrar("Ya agregaste este beneficio. Si tenés más de este producto, pronto dejaremos agregar cantidades.", "info");
       event.target.value = ""; 
       return;
     }
 
     if ((this.puntosUsadosTotal() + opcion.puntos) > this.puntosUsuario()) {
-      // REEMPLAZO ALERTA 2
       this.alerta.mostrar("No tenés puntos suficientes para agregar este canje.", "error");
       event.target.value = ""; 
       return;
@@ -154,7 +143,6 @@ export class ResumenCompraComponent implements OnInit {
     event.target.value = ""; 
   }
 
-  // Quitar canje
   removerCanje(id: string) {
     this.itemsCanjeados.update(items => items.filter(item => item.id !== id));
   }
@@ -163,10 +151,6 @@ export class ResumenCompraComponent implements OnInit {
     const valor = Number(event.target.value) || 0;
     this.creditoAUsarInput.set(valor);
   }
-
-  // --- FLUJO DE COMPRA ---
-  ticketGeneradoId = signal<string | null>(null);
-  procesandoCompra = signal<boolean>(false);
 
   cancelarCompra() {
     this.supabase.carrito.set({
@@ -189,7 +173,6 @@ export class ResumenCompraComponent implements OnInit {
     };
 
     html2pdf().set(opcionesPdf).from(elementoParaConvertir).save().then(() => {
-      // REEMPLAZO ALERTA 3
       this.alerta.mostrar('¡Compra finalizada! Tu entrada se descargó en PDF.', 'exito');
       this.cancelarCompra(); 
     });
@@ -242,12 +225,8 @@ export class ResumenCompraComponent implements OnInit {
 
     if (idGenerado) {
       this.ticketGeneradoId.set(idGenerado);
-
-      // --- PROCESAMIENTO DE FIDELIZACIÓN ---
       if (this.usuarioLogueadoId()) {
         const uid = this.usuarioLogueadoId()!;
-        
-        // 1. Usamos la nueva suma total de puntos gastados
         const puntosGastados = this.puntosUsadosTotal();
         const creditoGastado = this.creditoAplicado();
         
@@ -255,14 +234,12 @@ export class ResumenCompraComponent implements OnInit {
           await this.supabase.descontarSaldos(uid, puntosGastados, creditoGastado);
         }
 
-        // 2. Guardamos en el historial CADA ítem que canjeó
         if (this.itemsCanjeados().length > 0) {
           for (let item of this.itemsCanjeados()) {
             await this.supabase.registrarHistorialPuntos(uid, 'canjeado', item.puntos, `Canje por ${item.nombre}`);
           }
         }
 
-        // 3. Le sumamos los puntos nuevos por lo que SÍ pagó
         const totalPagadoEnPesos = this.totalAPagarFinal();
         if (totalPagadoEnPesos > 0) {
           await this.supabase.sumarPuntosUsuario(uid, totalPagadoEnPesos);
@@ -274,7 +251,6 @@ export class ResumenCompraComponent implements OnInit {
         this.descargarPDF();
       }, 1000);
     } else {
-      // REEMPLAZO ALERTA 4
       this.alerta.mostrar('Hubo un error al procesar el pago.', 'error');
       this.procesandoCompra.set(false);
     }

@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AlertaService } from '../../../services/alerta.service'; // Ajustá la ruta si es necesario
+import { AlertaService } from '../../../services/alerta.service';
 
 @Component({
   selector: 'app-modal-alerta',

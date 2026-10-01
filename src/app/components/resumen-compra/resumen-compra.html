@@ -9,11 +9,11 @@
         <p><strong>Pelicula:</strong> {{ carrito().pelicula?.titulo }}</p>
         <p><strong>Día:</strong> {{ carrito().dia }}</p>
         <p><strong>Horario:</strong> {{ carrito().horario }}</p>
-        <p><strong>Lenguaje:</strong> {{ carrito().idioma }}</p>
-        <p><strong>Sala:</strong> {{ carrito().sala }}</p>
       </div>
       <div class="columna-tipo">
         <p><strong>Tipo:</strong> {{ carrito().formato }}</p>
+        <p><strong>Lenguaje:</strong> {{ carrito().idioma }}</p>
+        <p><strong>Sala:</strong> {{ carrito().sala }}</p>
       </div>
     </section>
 
@@ -56,7 +56,7 @@
       }
 
       @if (descuentoPreventa() > 0) {
-        <div class="linea-item descuento" style="color: #cda434; font-weight: bold;">
+        <div class="linea-item descuento">
           <span>Precio Especial Preventa (30% OFF)</span>
           <div class="punteado"></div>
           <span>- $ {{ descuentoPreventa() }}</span>
@@ -70,7 +70,7 @@
       </div>
     </section>
 
-    <!-- Detalle Candy -->
+    <!-- Candy -->
     @if (carrito().candy.length > 0) {
       <section class="bloque-detalle">
         <h3>- Candy:</h3>
@@ -91,7 +91,6 @@
       </section>
     }
 
-    <!-- NUEVA SECCIÓN DE BILLETERA Y CANJE (Solo para usuarios con saldo) -->
     @if (usuarioLogueadoId() && (puntosUsuario() > 0 || creditoUsuario() > 0)) {
       <div style="background-color: #1a1a1a; border: 2px solid #fff; padding: 20px; margin-bottom: 20px; border-radius: 5px;">
         <p style="text-align: center; margin-bottom: 15px; font-size: 16px;">¿Quiere utilizar sus puntos o créditos para realizar la compra?</p>
@@ -108,12 +107,12 @@
               <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;">
                 <div>
                   <label style="display: block; margin-bottom: 5px;">¿Qué producto quiere pagar con puntos?</label>
-                  <small style="color: #ccc;">Puntos disponibles: <strong>{{ puntosUsuario() - puntosUsadosTotal() }}</strong></small>
+                  <label style="color: #cda434; font-size: 14px">Puntos disponibles: <strong>{{ puntosUsuario() - puntosUsadosTotal() }}</strong></label>
                 </div>
                 
                 <div style="display: flex; flex-direction: column; align-items: flex-end;">
                   <select (change)="seleccionarCanje($event)" style="padding: 5px; background: #333; color: white; border: 1px solid #666; margin-bottom: 10px;">
-                    <option value="">Añadir canje...</option>
+                    <option value="">Añadir producto...</option>
                     @for (opcion of opcionesCanje(); track opcion.id) {
                       <option [value]="opcion.id">
                         {{ opcion.nombre }} (-{{ opcion.puntos }} pts)
@@ -121,12 +120,10 @@
                     }
                   </select>
 
-                  <!-- LISTA DE ETIQUETAS CANJEADAS (TIPO HORARIOS) -->
                   <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
                     @for (item of itemsCanjeados(); track item.id) {
-                      <div style="background-color: #333; border: 1px solid #555; padding: 5px 10px; border-radius: 4px; display: flex; align-items: center; gap: 8px; font-size: 12px;">
-                        <span style="color: #cda434;">{{ item.nombre }}</span>
-                        <!-- Botón para quitar el canje -->
+                      <div style="background-color: #333; border: 1px solid #555; padding: 5px 10px; border-radius: 4px; display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                        <span style="color: white;">{{ item.nombre }}</span>
                         <span (click)="removerCanje(item.id)" style="cursor: pointer; color: #ff4444; font-weight: bold; font-size: 14px;" title="Quitar">×</span>
                       </div>
                     }
@@ -135,19 +132,18 @@
               </div>
             }
 
-            <!-- Input de Créditos -->
+            <!-- Créditos -->
             @if (creditoUsuario() > 0) {
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
                 <label>¿Cuántos créditos quiere usar?</label>
                 <div style="display: flex; flex-direction: column; align-items: flex-end;">
                   <input type="number" [max]="creditoUsuario()" min="0" placeholder="0" (input)="actualizarCredito($event)" style="padding: 5px; width: 100px; text-align: right; background: #333; color: white; border: 1px solid #666;">
-                  <small style="color: #aaa; margin-top: 5px;">Crédito total: ${{ creditoUsuario() }}</small>
+                  <label style="color: #cda434; margin-top: 5px; text-align: left">Crédito total: ${{ creditoUsuario() }}</label>
                 </div>
               </div>
             }
             
-            <!-- Resumen parcial dentro del cuadro -->
-            <div style="text-align: right; margin-top: 10px; border-top: 1px dashed #555; padding-top: 10px;">
+            <div style="text-align: right; margin-top: 10px; border-top: 1px dashed #555; padding-top: 10px; font-size: 14px;">
               <p>Descuento por Puntos: <span style="color: #cda434;">- $ {{ descuentoPorPuntos() }}</span></p>
               <p>Crédito aplicado: <span style="color: #cda434;">- $ {{ creditoAplicado() }}</span></p>
             </div>
@@ -156,12 +152,14 @@
       </div>
     }
 
-    <!-- Footer con Total Final y Botones -->
+    <!-- Total Final -->
     <div class="footer-resumen">
       <div class="caja-total">
         <span class="texto-total">TOTAL A PAGAR:</span>
         <span class="monto-total">$ {{ totalAPagarFinal() }}</span> 
       </div>
+      
+      <!-- BOTONES -->
       <div class="botones-accion">
         <button class="btn-cancelar" (click)="cancelarCompra()" [disabled]="procesandoCompra()">Cancelar</button>
         <button class="btn-finalizar" (click)="finalizarCompra()" [disabled]="procesandoCompra()">

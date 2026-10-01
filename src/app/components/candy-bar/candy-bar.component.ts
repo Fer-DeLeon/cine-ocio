@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core'; // <-- 1. Agregado "inject"
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SupabaseService } from '../../../services/supabase';
 import { Router } from '@angular/router'; 
@@ -23,11 +23,9 @@ interface ProductoCandy {
 export class CandyBarComponent implements OnInit {
   supabase = inject(SupabaseService);
   router = inject(Router);
+  cdr = inject(ChangeDetectorRef);
   
-  // 2. Corregido: Se cierra correctamente el arreglo vacío
   productos: ProductoCandy[] = [];
-
-  // 1. Cambiamos COLECCIONABLES por GENERAL y lo seteamos por defecto
   categoriaActiva: string = 'GENERAL'; 
   categorias: string[] = ['GENERAL', 'COMBOS', 'POCHOCLOS', 'BEBIDAS'];
   
@@ -39,8 +37,6 @@ export class CandyBarComponent implements OnInit {
   async ngOnInit() {
     const datosBD = await this.supabase.getProductosCandy();
     if (datosBD) {
-      // 2. Mapeamos los datos para asegurarnos de que la "cantidad" arranque en 0
-      // ya que la columna cantidad no existe (ni debería) en la base de datos.
       this.productos = datosBD.map((prod: any) => ({
         ...prod,
         cantidad: 0 
@@ -48,14 +44,14 @@ export class CandyBarComponent implements OnInit {
 
       this.filtrarPorCategoria('GENERAL');
     }
+    this.cdr.detectChanges();
   }
 
   filtrarPorCategoria(categoria: string) {
     this.categoriaActiva = categoria;
     this.paginaActual = 1; 
     
-    // 2. Si es GENERAL, cargamos todo. Si no, filtramos.
-    if (categoria === 'GENERAL') {
+    if (categoria === 'GENERAL') { //si es general traemos todos los productos.
       this.productosFiltrados = [...this.productos];
     } else {
       this.productosFiltrados = this.productos.filter(
@@ -94,17 +90,13 @@ export class CandyBarComponent implements OnInit {
   }
   
   irAlResumen() {
-    // 1. Filtramos solo los productos que el usuario sumó (cantidad mayor a 0)
-    const candySeleccionado = this.productos.filter(p => p.cantidad > 0);
+    const candySeleccionado = this.productos.filter(p => p.cantidad > 0); //guardo productos que la cantidad es >0.
 
-    // 2. Guardamos esos productos en nuestra "caja fuerte" (el signal del servicio)
-    // El método .update() nos permite modificar solo la parte de 'candy' sin borrar la película o las entradas
     this.supabase.carrito.update(estadoActual => ({
       ...estadoActual,
       candy: candySeleccionado
     }));
 
-    // 3. Navegamos al resumen
     this.router.navigate(['/resumen']); 
   }
 

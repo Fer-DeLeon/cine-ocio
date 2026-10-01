@@ -25,7 +25,6 @@ export class PeliculaDetalleComponent implements OnInit {
   esPreventaVisual = false;
   fechaEstrenoVisual = '';
 
-  // Variables para controlar la selección paso a paso
   idiomasDisponibles: string[] = [];
   formatosDisponibles: string[] = [];
   horariosDisponibles: string[] = [];
@@ -49,9 +48,7 @@ export class PeliculaDetalleComponent implements OnInit {
         this.pelicula.calificacionPromedio = 4;
         this.pelicula.comentarios = [];
 
-        // NUEVO: Verificamos si es preventa para mostrar el cartel
         if (this.pelicula) {
-        // --- LÓGICA DE RESEÑAS REALES ---
         const resenasDB = await this.supabase.getResenasPorPelicula(this.pelicula.titulo);
         
         if (resenasDB && resenasDB.length > 0) {
@@ -64,13 +61,12 @@ export class PeliculaDetalleComponent implements OnInit {
             texto: r.comentario
           }));
         } else {
-          // Si no hay reseñas: 0 ESTRELLAS y lista vacía
           this.pelicula.calificacionPromedio = 0; 
           this.pelicula.comentarios = [];
         }
         // --------------------------------
 
-        // Verificamos si es preventa para mostrar el cartel
+        //vemos si es preventa
         if (this.pelicula.fecha_estreno) {
           const fechaEstreno = new Date(this.pelicula.fecha_estreno + 'T00:00:00');
           const hoy = new Date();
@@ -89,9 +85,7 @@ export class PeliculaDetalleComponent implements OnInit {
       }
     }
     
-    // IMPORTANTE: generarDiasSemanaCine debe estar ACÁ, después de cargar la película
     this.generarDiasSemanaCine(); 
-    
     this.cargando = false; 
     this.cdr.detectChanges();
   }
@@ -100,11 +94,10 @@ generarDiasSemanaCine() {
     let fechaInicio = new Date();
     fechaInicio.setHours(0, 0, 0, 0);
 
-    // EL TRUCO MÁGICO: Si la película tiene fecha de estreno en el futuro, los días arrancan desde ahí
-    if (this.pelicula && this.pelicula.fecha_estreno) {
+    if (this.pelicula && this.pelicula.fecha_estreno) {  // Si la película tiene fecha de estreno en el futuro, los días arrancan desde ahí
       const fechaEstreno = new Date(this.pelicula.fecha_estreno + 'T00:00:00');
       if (fechaEstreno > fechaInicio) {
-        fechaInicio = fechaEstreno; // Reemplazamos "hoy" por la fecha de estreno
+        fechaInicio = fechaEstreno; 
       }
     }
 
@@ -136,20 +129,17 @@ generarDiasSemanaCine() {
 
 procesarFunciones() {
     if (this.pelicula && this.pelicula.funciones) {
-      // Le agregamos <string> al Set para que TypeScript sepa el tipo exacto
       this.idiomasDisponibles = [...new Set<string>(this.pelicula.funciones.map((f: any) => f.idioma))];
     }
   }
 
   seleccionarIdioma(idioma: string) {
     this.idiomaSeleccionado = idioma;
-    this.formatoSeleccionado = ''; // Reseteamos si cambia de idea
+    this.formatoSeleccionado = '';
     this.horarioSeleccionado = '';
     
-    // Filtramos los formatos disponibles solo para el idioma elegido
     const funcionesFiltradas = this.pelicula.funciones.filter((f: any) => f.idioma === idioma);
     
-    // Aca también agregamos <string>
     this.formatosDisponibles = [...new Set<string>(funcionesFiltradas.map((f: any) => f.formato))];
     this.horariosDisponibles = [];
   }
@@ -158,7 +148,6 @@ procesarFunciones() {
     this.formatoSeleccionado = formato;
     this.horarioSeleccionado = '';
 
-    // Buscamos los horarios exactos para esa combinación de Idioma + Formato
     const funcion = this.pelicula.funciones.find((f: any) => f.idioma === this.idiomaSeleccionado && f.formato === formato);
     this.horariosDisponibles = funcion ? funcion.horarios : [];
   }
@@ -167,34 +156,26 @@ procesarFunciones() {
     this.horarioSeleccionado = horario;
   }
 
-  // MODIFICAMOS EL FLUJO DE SELECCIÓN
   seleccionarDia(dia: Date, texto: string) {
     this.diaSeleccionado = dia;
     this.diaTextoSeleccionado = texto;
-    
-    // Reseteamos las selecciones de abajo por si cambió de idea
     this.idiomaSeleccionado = '';
     this.formatoSeleccionado = '';
     this.horarioSeleccionado = '';
   }
 
-  // ... (Tus funciones seleccionarIdioma, seleccionarFormato, seleccionarHorario quedan IGUALES)
-
   continuarCompra() {
-    // Validamos que también haya elegido el día
     if (this.diaTextoSeleccionado && this.idiomaSeleccionado && this.formatoSeleccionado && this.horarioSeleccionado) {
-      
-      // Guardamos la decisión en la "caja fuerte"
       this.supabase.carrito.update(estadoActual => ({
         ...estadoActual,
         pelicula: this.pelicula,
-        dia: this.diaTextoSeleccionado, // <-- GUARDAMOS EL DÍA
+        dia: this.diaTextoSeleccionado,
         idioma: this.idiomaSeleccionado,
         formato: this.formatoSeleccionado,
         horario: this.horarioSeleccionado
       }));
 
-      this.router.navigate(['/sala-cine']); // Ya no hace falta mandar queryParams si usás el signal
+      this.router.navigate(['/sala-cine']);
     }
   }
   toggleComentarios() {

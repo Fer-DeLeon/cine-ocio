@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core'; 
-import { CommonModule, DatePipe } from '@angular/common'; // Agregamos DatePipe para las fechas
+import { CommonModule, DatePipe } from '@angular/common';
 import { SupabaseService } from '../../../services/supabase'; 
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
 import { FormsModule } from '@angular/forms'; //
@@ -11,7 +11,7 @@ import { AlertaService } from '../../../services/alerta.service';
   imports: [CommonModule, BotonVolverComponent, FormsModule],
   templateUrl: './perfil.component.html',
   styleUrl: './perfil.component.css',
-  providers: [DatePipe] // Lo declaramos acá para usarlo en el HTML
+  providers: [DatePipe] 
 })
 export class PerfilComponent implements OnInit {
   supabase = inject(SupabaseService);
@@ -26,20 +26,18 @@ export class PerfilComponent implements OnInit {
   historialCompleto: any[] = [];
   peliculasPaginadas: any[] = [];
   
-  // NUEVO: Historial de Puntos
   historialPuntosCompleto: any[] = [];
   historialPuntosPaginado: any[] = [];
   paginaActualPuntos = 1;
   totalPaginasPuntos = 1;
 
-  // Variables para las Reseñas
   ticketResenaSeleccionado: string | null = null;
   estrellasResena: number = 5;
   comentarioResena: string = '';  
 
   ticketsActivos: any[] = []; 
   paginaActual = 1;
-  itemsPorPagina = 3; // Sirve para ambas paginaciones
+  itemsPorPagina = 3; 
   totalPaginas = 1;
 
   usuarioId: string = '';
@@ -60,14 +58,13 @@ export class PerfilComponent implements OnInit {
         this.creditoTotal = perfil.credito || 0; 
         
         await this.cargarHistorialPeliculas(this.usuarioId);
-        await this.cargarHistorialPuntos(this.usuarioId); // <-- CARGAMOS PUNTOS
+        await this.cargarHistorialPuntos(this.usuarioId);
         
         this.cdr.detectChanges(); 
       }
     }
   }
 
-  // --- LÓGICA DE HISTORIAL PUNTOS ---
   async cargarHistorialPuntos(userId: string) {
     this.historialPuntosCompleto = await this.supabase.getHistorialPuntos(userId);
     this.calcularPaginacionPuntos();
@@ -88,12 +85,9 @@ export class PerfilComponent implements OnInit {
     }
   }
 
-// --- LÓGICA DE PELÍCULAS Y CANCELACIÓN ---
   async cargarHistorialPeliculas(userId: string) {
     const tickets = await this.supabase.getHistorialTickets(userId);
     const cartelera = await this.supabase.getPeliculas();
-    
-    // NUEVO: Traemos las reseñas que ya hizo este usuario
     const misResenas = await this.supabase.getResenasPorUsuario(userId);
 
     this.ticketsActivos = tickets.filter(t => {
@@ -111,17 +105,12 @@ export class PerfilComponent implements OnInit {
 
     this.historialCompleto = tickets.map(ticket => {
       const peliEncontrada = cartelera.find((p: any) => p.titulo === ticket.pelicula);
-      
-      // NUEVO: Buscamos si el usuario ya reseñó ESTA película específica
       const suResena = misResenas.find((r: any) => r.pelicula === ticket.pelicula);
-      
       let estrellasTexto = 'Sin calificar';
       let yaCalificada = false;
 
-      // Si encontró la reseña, dibujamos las estrellas dinámicamente
       if (suResena) {
         yaCalificada = true;
-        // Repite la estrella pintada (★) según su nota, y rellena con vacías (☆) hasta llegar a 5
         estrellasTexto = '★'.repeat(suResena.estrellas) + '☆'.repeat(5 - suResena.estrellas);
       }
 
@@ -129,14 +118,14 @@ export class PerfilComponent implements OnInit {
         ...ticket,
         poster: peliEncontrada ? peliEncontrada.imagen : 'assets/no-poster.png',
         calificacionEstrellas: estrellasTexto,
-        yaCalificada: yaCalificada // Flag para saber si mostramos o no el botón
+        yaCalificada: yaCalificada 
       };
     });
 
     this.calcularPaginacion();
   }
 
-  // Extrae el objeto Date real desde el texto "MIÉRCOLES, 30 SEPT" y "18:30"
+
   obtenerFechaDesdeString(fechaTexto: string, horarioTexto: string): Date | null {
     if (!fechaTexto || !horarioTexto) return null;
     try {
@@ -173,28 +162,21 @@ export class PerfilComponent implements OnInit {
   }
 
   async cancelarEntrada(ticket: any) {
-    // 1. Reemplazamos el confirm() nativo por nuestra alerta asíncrona
     const estaSeguro = await this.alerta.confirmar(`¿Estás seguro de cancelar la entrada de ${ticket.pelicula}? Recibirás $${ticket.total} en crédito.`);
     
-    // Si tocó "Cancelar" en el modal, salimos de la función
     if (!estaSeguro) {
       return; 
     }
 
-    // 2. Si tocó "Confirmar", sigue el flujo normal
     this.ticketsActivos = this.ticketsActivos.filter(t => t.id !== ticket.id);
 
     try {
       await this.supabase.cancelarTicketYDevolverCredito(ticket.id, this.usuarioId, ticket.total);
-      
       this.alerta.mostrar('¡Entrada cancelada! El crédito ya está disponible en tu cuenta.', 'exito');
-      
       this.cargarDatosUsuario();
     } catch (error: any) {
       console.error('Error al cancelar en Supabase:', error);
-      
       this.alerta.mostrar('Hubo un error al cancelar la entrada. Mirá la consola para más detalles.', 'error');
-      
       this.cargarDatosUsuario();
     }
   } 
@@ -218,15 +200,11 @@ export class PerfilComponent implements OnInit {
     this.seccionAbierta = this.seccionAbierta === seccion ? '' : seccion;
   }
 
-// Verifica si la película ya pasó (para habilitar la reseña)
   yaPaso(fechaTexto: string, horarioTexto: string): boolean {
     const fechaPelicula = this.obtenerFechaDesdeString(fechaTexto, horarioTexto);
     if (!fechaPelicula) return false;
-    
-    // Le sumamos 2 horas aprox a la película para asumir que ya terminó
     fechaPelicula.setHours(fechaPelicula.getHours() + 2); 
     const ahora = new Date();
-    
     return fechaPelicula.getTime() < ahora.getTime();
   }
 
@@ -254,9 +232,7 @@ export class PerfilComponent implements OnInit {
 
     try {
       await this.supabase.insertarResena(nuevaResena);
-      
       this.alerta.mostrar('¡Gracias por dejar tu reseña! Tu opinión ayuda a otros usuarios.', 'exito');
-      
       this.ticketResenaSeleccionado = null; 
       await this.cargarHistorialPeliculas(this.usuarioId);
       this.cdr.detectChanges();

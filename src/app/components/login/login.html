@@ -6,27 +6,19 @@
 
   <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="formulario-login">
     
-    <!-- Campo Email -->
+    <!-- Email -->
     <div class="grupo-control">
       <input 
-        type="email" 
-        formControlName="email" 
-        placeholder="DIRECCIÓN DE CORREO ELECTRÓNICO"
-        class="input-estilo"
-      >
+        type="email" formControlName="email" placeholder="DIRECCIÓN DE CORREO ELECTRÓNICO" class="input-estilo">
       @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
         <span class="error-texto">Ingresá un correo válido.</span>
       }
     </div>
 
-    <!-- Campo Contraseña -->
+    <!-- Contraseña -->
     <div class="grupo-control">
       <input 
-        type="password" 
-        formControlName="password" 
-        placeholder="CONTRASEÑA"
-        class="input-estilo"
-      >
+        type="password" formControlName="password" placeholder="CONTRASEÑA" class="input-estilo">
       @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
         <span class="error-texto">La contraseña es obligatoria (mínimo de 6 caracteres).</span>
       }
@@ -40,16 +32,12 @@
     <!-- Botones -->
     <div class="grupo-botones">
       <button 
-        type="submit" 
-        class="btn-principal" 
-        [disabled]="loginForm.invalid || cargando">
+        type="submit" class="btn-principal" [disabled]="loginForm.invalid || cargando">
         {{ cargando ? 'CARGANDO...' : 'INICIAR SESIÓN' }}
       </button>
 
       <button 
-        type="button" 
-        class="btn-secundario" 
-        (click)="irARegistro()">
+        type="button" class="btn-secundario" (click)="irARegistro()">
         REGISTRARSE
       </button>
     </div>

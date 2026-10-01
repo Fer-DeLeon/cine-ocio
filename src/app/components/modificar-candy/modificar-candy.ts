@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SupabaseService } from '../../../services/supabase';
-import { AlertaService } from '../../../services/alerta.service'; // <-- Importamos el servicio
+import { AlertaService } from '../../../services/alerta.service'; 
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
 
 @Component({
@@ -15,9 +15,8 @@ import { BotonVolverComponent } from '../boton-volver/boton-volver';
 export class ModificarCandyComponent implements OnInit {
   supabase = inject(SupabaseService);
   fb = inject(FormBuilder);
-  alerta = inject(AlertaService); // <-- Inyectamos el servicio
+  alerta = inject(AlertaService); 
 
-  // Control de la pestaña activa (Agregar, Modificar, Eliminar)
   pestanaActiva: 'agregar' | 'modificar' | 'eliminar' = 'agregar';
   
   listaProductos: any[] = [];
@@ -25,7 +24,6 @@ export class ModificarCandyComponent implements OnInit {
   procesando: boolean = false;
   productoSeleccionadoId: string = '';
 
-  // Formulario Reactivo
   candyForm: FormGroup = this.fb.group({
     id: [null],
     nombre: ['', Validators.required],
@@ -95,7 +93,6 @@ export class ModificarCandyComponent implements OnInit {
     const datos = { ...this.candyForm.value };
 
     try {
-      // Subida al Storage si hay archivo nuevo
       if (this.archivoImagen) {
         const url = await this.supabase.subirImagenCandy(this.archivoImagen);
         if (url) datos.imagen = url;
@@ -122,7 +119,6 @@ export class ModificarCandyComponent implements OnInit {
   async eliminarProducto() {
     if (!this.productoSeleccionadoId) return;
 
-    // Usamos el confirm personalizado
     const confirmar = await this.alerta.confirmar('¿Estás seguro de eliminar este producto definitivamente?');
     
     if (confirmar) {

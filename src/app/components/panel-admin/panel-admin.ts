@@ -4,7 +4,7 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { SupabaseService } from '../../../services/supabase';
-import { AlertaService } from '../../../services/alerta.service'; // <-- IMPORTAMOS EL SERVICIO
+import { AlertaService } from '../../../services/alerta.service';
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
 import html2pdf from 'html2pdf.js'; 
 
@@ -18,7 +18,7 @@ import html2pdf from 'html2pdf.js';
 export class PanelAdminComponent implements OnInit {
   http = inject(HttpClient);
   supabase = inject(SupabaseService);
-  alerta = inject(AlertaService); // <-- LO INYECTAMOS ACÁ
+  alerta = inject(AlertaService); 
   cdr = inject(ChangeDetectorRef);
 
   menuAbierto: string = '';
@@ -47,7 +47,6 @@ export class PanelAdminComponent implements OnInit {
     { id: 'vip', nombre: 'Entrada VIP', puntos: 700 }
   ];
 
-  // --- VARIABLES PARA EL REPORTE ---
   reporteDiario: any[] = [];
   totalHistorico: number = 0;
   entradasHistoricas: number = 0;
@@ -81,93 +80,6 @@ export class PanelAdminComponent implements OnInit {
     this.precioComboDestacado = this.supabase.precioComboDestacado();
     
     this.cargarListaCandy();
-  }
-
-  async generarReporteDiario() {
-    const tickets = await this.supabase.getReporteFacturacion();
-    const agrupado: { [fecha: string]: { total: number, cantidad: number } } = {};
-
-    this.totalHistorico = 0;
-    this.entradasHistoricas = 0;
-
-    tickets.forEach((t: any) => {
-      const campoFecha = t.fecha_compra || t.created_at;
-      const fecha = campoFecha ? campoFecha.split('T')[0] : 'Sin Fecha';
-
-      if (!agrupado[fecha]) {
-        agrupado[fecha] = { total: 0, cantidad: 0 };
-      }
-      
-      agrupado[fecha].total += (t.total || 0);
-      agrupado[fecha].cantidad += 1; 
-
-      this.totalHistorico += (t.total || 0);
-      this.entradasHistoricas += 1;
-    });
-
-    this.reporteDiario = Object.keys(agrupado).map(fecha => ({
-      fecha,
-      cantidad: agrupado[fecha].cantidad,
-      facturacion: agrupado[fecha].total
-    })).sort((a, b) => b.fecha.localeCompare(a.fecha));
-
-    this.cdr.detectChanges();
-  }
-
-  descargarReporte(formato: string) {
-    if (formato === 'pdf') {
-      const elemento = document.getElementById('tabla-reporte-pdf');
-      if (!elemento) return;
-
-      const opcionesPdf: any = {
-        margin: 10,
-        filename: 'Reporte_Facturacion_CineOcio.pdf',
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      html2pdf().set(opcionesPdf).from(elemento).save();
-    } 
-    else if (formato === 'excel') {
-      let csv = 'Fecha;Transacciones (Tickets);Facturacion Total ($)\n';
-      
-      this.reporteDiario.forEach(fila => {
-        csv += `${fila.fecha};${fila.cantidad};${fila.facturacion}\n`;
-      });
-      csv += `TOTAL HISTORICO;${this.entradasHistoricas};${this.totalHistorico}\n`;
-
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Reporte_Facturacion_CineOcio.csv';
-      a.click();
-      window.URL.revokeObjectURL(url);
-    }
-  }
-
-  async cargarListaCandy() {
-    this.listaProductosCandyPuntos = await this.supabase.getProductosCandy();
-  }
-  
-  async guardarDescuento() {
-    try {
-      await this.supabase.actualizarDescuentoGlobal(this.descuentoPrimeraCompra);
-      // REEMPLAZO 1
-      this.alerta.mostrar(`¡Descuento actualizado exitosamente al ${this.descuentoPrimeraCompra}%!`, 'exito');
-    } catch (error) {
-      this.alerta.mostrar('Hubo un error al actualizar el descuento.', 'error');
-    }
-  }
-
-  async guardarPrecioCombo() {
-    try {
-      await this.supabase.actualizarPrecioCombo(this.precioComboDestacado);
-      this.alerta.mostrar(`¡Precio del combo destacado actualizado a $${this.precioComboDestacado} en la base de datos!`, 'exito');
-    } catch (error) {
-      this.alerta.mostrar('Hubo un error al actualizar el precio del combo.', 'error');
-    }
   }
 
   buscarEnApiExterna() {
@@ -237,13 +149,34 @@ export class PanelAdminComponent implements OnInit {
     }
   }
 
+  async cargarListaCandy() {
+    this.listaProductosCandyPuntos = await this.supabase.getProductosCandy();
+  }
+
+  async guardarPrecioCombo() {
+    try {
+      await this.supabase.actualizarPrecioCombo(this.precioComboDestacado);
+      this.alerta.mostrar(`¡Precio del combo destacado actualizado a $${this.precioComboDestacado} en la base de datos!`, 'exito');
+    } catch (error) {
+      this.alerta.mostrar('Hubo un error al actualizar el precio del combo.', 'error');
+    }
+  }
+
+  async guardarDescuento() {
+    try {
+      await this.supabase.actualizarDescuentoGlobal(this.descuentoPrimeraCompra);
+      this.alerta.mostrar(`¡Descuento actualizado exitosamente al ${this.descuentoPrimeraCompra}%!`, 'exito');
+    } catch (error) {
+      this.alerta.mostrar('Hubo un error al actualizar el descuento.', 'error');
+    }
+  }
+
   async guardarConfiguracionEdad() {
     try {
       const descuento = Number(this.nuevoDescuentoEdad);
       const edad = Number(this.nuevaEdadMinima);
 
       await this.supabase.actualizarDescuentoEdad(descuento, edad);
-      // REEMPLAZO 5
       this.alerta.mostrar('¡Descuento automático por edad actualizado correctamente!', 'exito');
     } catch (error) {
       this.alerta.mostrar('Hubo un error al actualizar la edad. Mirá la consola para más detalles.', 'error');
@@ -268,11 +201,74 @@ export class PanelAdminComponent implements OnInit {
       };
       
       await this.supabase.actualizarPreciosEntradas(datos);
-      // REEMPLAZO 6
       this.alerta.mostrar('¡Precios y puntos de entradas actualizados correctamente!', 'exito');
     } catch (error) {
       console.error(error);
       this.alerta.mostrar('Hubo un error al guardar la configuración de entradas.', 'error');
+    }
+  }
+
+  async generarReporteDiario() {
+    const tickets = await this.supabase.getReporteFacturacion();
+    const agrupado: { [fecha: string]: { total: number, cantidad: number } } = {};
+
+    this.totalHistorico = 0;
+    this.entradasHistoricas = 0;
+
+    tickets.forEach((t: any) => {
+      const campoFecha = t.fecha_compra || t.created_at;
+      const fecha = campoFecha ? campoFecha.split('T')[0] : 'Sin Fecha';
+
+      if (!agrupado[fecha]) {
+        agrupado[fecha] = { total: 0, cantidad: 0 };
+      }
+      
+      agrupado[fecha].total += (t.total || 0);
+      agrupado[fecha].cantidad += 1; 
+
+      this.totalHistorico += (t.total || 0);
+      this.entradasHistoricas += 1;
+    });
+
+    this.reporteDiario = Object.keys(agrupado).map(fecha => ({
+      fecha,
+      cantidad: agrupado[fecha].cantidad,
+      facturacion: agrupado[fecha].total
+    })).sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+    this.cdr.detectChanges();
+  }
+
+  descargarReporte(formato: string) {
+    if (formato === 'pdf') {
+      const elemento = document.getElementById('tabla-reporte-pdf');
+      if (!elemento) return;
+
+      const opcionesPdf: any = {
+        margin: 10,
+        filename: 'Reporte_Facturacion_CineOcio.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opcionesPdf).from(elemento).save();
+    } 
+    else if (formato === 'excel') {
+      let csv = 'Fecha;Transacciones (Tickets);Facturacion Total ($)\n';
+      
+      this.reporteDiario.forEach(fila => {
+        csv += `${fila.fecha};${fila.cantidad};${fila.facturacion}\n`;
+      });
+      csv += `TOTAL HISTORICO;${this.entradasHistoricas};${this.totalHistorico}\n`;
+
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Reporte_Facturacion_CineOcio.csv';
+      a.click();
+      window.URL.revokeObjectURL(url);
     }
   }
 }

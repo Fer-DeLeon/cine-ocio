@@ -1,4 +1,3 @@
-// app.routes.ts
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
@@ -11,11 +10,11 @@ export const routes: Routes = [
     loadComponent: () => import('./components/cartelera/cartelera.component').then(m => m.CarteleraComponent)
   },
   {
-    path: 'admin', // Esta será la ruta principal de tu panel
+    path: 'admin',
     loadComponent: () => import('./components/panel-admin/panel-admin').then(m => m.PanelAdminComponent)
   },
   {
-    path: 'admin/modificar-peliculas', // Renombramos la ruta para que tenga sentido
+    path: 'admin/modificar-peliculas',
     loadComponent: () => import('./components/admin-peliculas/admin-peliculas').then(m => m.AdminPeliculasComponent)
   },
   {
@@ -48,17 +47,14 @@ export const routes: Routes = [
   },
   {
     path: 'resumen',
-    // Asegurate de que la ruta del import coincida con la carpeta donde creaste el componente
     loadComponent: () => import('./components/resumen-compra/resumen-compra').then(m => m.ResumenCompraComponent)
   },
     {
     path: 'graficos/vistas',
-    // Asegurate de que la ruta del import coincida con la carpeta donde creaste el componente
     loadComponent: () => import('./components/graficos-admin/graficos-admin').then(m => m.GraficosAdminComponent)
   },
     {
     path: 'graficos/ventas',
-    // Asegurate de que la ruta del import coincida con la carpeta donde creaste el componente
     loadComponent: () => import('./components/graficos-admin/graficos-admin').then(m => m.GraficosAdminComponent)
   },
   {

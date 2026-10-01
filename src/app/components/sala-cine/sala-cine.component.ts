@@ -1,7 +1,7 @@
 import { Component, OnInit, signal, inject } from '@angular/core'; 
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router'; 
-import { SupabaseService } from '../../../services/supabase'; // NUEVO: Importamos el servicio
+import { SupabaseService } from '../../../services/supabase';
 
 interface Butaca {
   id: string;
@@ -31,7 +31,7 @@ export class SalaCineComponent implements OnInit {
   tieneButacaVip = false;
   
   router = inject(Router);
-  supabase = inject(SupabaseService); // NUEVO: Inyectamos la caja fuerte global
+  supabase = inject(SupabaseService);
 
   ngOnInit() {
     this.generarMapa();
@@ -100,20 +100,15 @@ export class SalaCineComponent implements OnInit {
     const seleccionadas = this.butacasSeleccionadas();
     
     if (seleccionadas.length > 0) {
-      console.log('Avanzando con butacas:', seleccionadas);
-
-      // NUEVO: Calculamos cuántas son normales/accesibles y cuántas VIP
       const cantidadComunes = seleccionadas.filter(b => b.tipo === 'normal' || b.tipo === 'accesible').length;
       const cantidadVip = seleccionadas.filter(b => b.tipo === 'vip').length;
 
-      // NUEVO: Guardamos esto en el carrito global
       this.supabase.carrito.update(estadoActual => ({
         ...estadoActual,
         entradasComunes: cantidadComunes,
         entradasVip: cantidadVip
       }));
       
-      // Ejecutamos la navegación hacia el candy-bar
       this.router.navigate(['/candy-bar']);
     }
   }

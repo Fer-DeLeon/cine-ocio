@@ -3,7 +3,7 @@
   top: 0; left: 0; width: 100vw; height: 100vh;
   background-color: rgba(0, 0, 0, 0.8);
   display: flex; justify-content: center; align-items: center;
-  z-index: 9999; /* Siempre por encima de todo */
+  z-index: 9999;
   backdrop-filter: blur(4px);
 }
 
@@ -68,5 +68,5 @@
   cursor: pointer;
 }
 
-.btn-primario:hover { background-color: #e6b83b; }
+.btn-primario:hover { background-color: #cda434; }
 .btn-secundario:hover { background-color: #333; color: white; }

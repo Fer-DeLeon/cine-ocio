@@ -1,8 +1,8 @@
 @if (alerta.visible()) {
   <div class="modal-overlay">
     <div class="modal-caja">
-      <h3 class="modal-titulo" [ngClass]="alerta.tipo()">
-        {{ alerta.tipo() === 'exito' ? '¡Éxito!' : (alerta.tipo() === 'error' ? 'Error' : 'Atención') }}
+      <h3 class="modal-titulo" [ngClass]="alerta.tipo()"> <!-- ngClass clase segun el alerta.-->
+        {{ alerta.tipo() === 'exito' ? '¡Éxito!' : (alerta.tipo() === 'error' ? 'Error' : 'Atención') }} <!-- Si es exito = Exito, si no, si es error error y sino atencion--> 
       </h3>
       
       <p class="modal-mensaje">{{ alerta.mensaje() }}</p>

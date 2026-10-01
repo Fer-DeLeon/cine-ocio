@@ -5,10 +5,9 @@
   width: 100%;
 }
 
-/* Filtro y Buscador */
 .controles-superiores {
   display: flex;
-  justify-content: flex-end; /* Esto empuja los elementos hacia la derecha */
+  justify-content: flex-end; 
   gap: 20px;
   padding-top: 10px;
 }
@@ -32,14 +31,12 @@
   box-shadow: 0 0 5px rgba(199, 163, 23, 0.5);
 }
 
-/* Grilla de Películas */
 .grilla-peliculas {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 25px;
 }
 
-/* Paginación */
 .paginacion {
   display: flex;
   justify-content: center;
@@ -73,5 +70,5 @@
 .header-izq {
   display: flex;
   align-items: center;
-  gap: 15px; /* Espacio entre el botón y el título */
+  gap: 15px;
 }

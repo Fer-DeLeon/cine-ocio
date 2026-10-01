@@ -2,6 +2,7 @@
 <div class="admin-panel">
   <h2>Modificar Películas en Cartelera</h2>
   <p>Seleccioná la película:</p>
+  
   <select [(ngModel)]="peliculaAEditar" class="input-oscuro" style="width: 100%; margin-bottom: 20px;">
     <option [ngValue]="null">Elegir película...</option>
     @for (pelicula of peliculasEnCartelera; track pelicula.id) {
@@ -13,7 +14,6 @@
     <div class="panel-edicion">
       <h3>Configurar: {{ peliculaAEditar.titulo }}</h3>
       
-      <!-- SELECCIÓN DE LENGUAJE -->
       <div class="seccion-opciones">
         <label>Lenguaje:</label>
         <div class="botones-grupo">
@@ -22,7 +22,6 @@
         </div>
       </div>
 
-      <!-- SELECCIÓN DE FORMATO -->
       <div class="seccion-opciones">
         <label>Tipo:</label>
         <div class="botones-grupo">
@@ -32,7 +31,6 @@
         </div>
       </div>
 
-      <!-- CARGA DE HORARIOS -->
       <div class="seccion-horarios">
         <label>Agregar Horario:</label>
         <div class="input-grupo">
@@ -40,23 +38,18 @@
           <button class="btn-agregar" (click)="agregarHorario()">Añadir</button>
         </div>
 
-        <!-- REPLICA VISUAL DE TU IMAGEN -->
         <div class="preview-funciones">
           <h4 class="titulo-funcion">{{ formatoSeleccionado }} · {{ idiomaSeleccionado | uppercase }}</h4>
           
           <div class="lista-horarios">
             @for (horario of horarios; track horario) {
-              <!-- Click para eliminar el horario -->
+              
               <div class="btn-horario" (click)="eliminarHorario(horario)" title="Click para borrar">
-                <!-- Icono de Ticket en SVG (color verde agua) -->
-                <svg class="icono-ticket" viewBox="0 0 24 24" width="16" height="16">
-                  <path fill="currentColor" d="M2 10V4c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2v6c-1.1 0-2 .9-2 2s.9 2 2 2v6c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2v-6c1.1 0 2-.9 2-2s-.9-2-2-2z"/>
-                </svg>
-                {{ horario }}hs
+                {{ horario }} hs
               </div>
             }
             @if (horarios.length === 0) {
-              <span style="color: #666; font-size: 14px; font-style: italic;">Aún no hay horarios cargados...</span>
+              <span style="color: #666; font-size: 16px; font-style: italic;">Aún no seleccionaste un horario...</span>
             }
           </div>
         </div>
@@ -64,10 +57,9 @@
 
       <button class="btn-guardar-final" (click)="guardarCambios()">Guardar Cambios de la Película</button>
       
-      <!-- NUEVO BOTÓN PARA BORRAR LA PELÍCULA -->
       <button 
         (click)="eliminarPelicula()" 
-        style="background-color: #ff4444; color: white; padding: 15px; font-weight: bold; border: none; cursor: pointer; width: 100%; text-transform: uppercase; border-radius: 4px; margin-top: 15px;">
+        class = "boton-eliminar">
         Borrar película de la cartelera
       </button>
       

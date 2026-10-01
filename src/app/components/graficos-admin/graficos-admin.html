@@ -1,22 +1,22 @@
 <div class="contenedor-graficos">
   <app-boton-volver></app-boton-volver>
   
+  <!-- Titulo y subtitulo -->
   <div class="caja-estadistica">
-    <h2 style="color: #cda434; margin-top: 0; text-transform: uppercase;">
+    <h2 class = "titulo">
       {{ tipoReporte === 'vistas' ? 'Películas más vistas' : 'Productos Candy más vendidos' }}
     </h2>
-    <p style="color: #888; font-size: 14px; margin-bottom: 30px;">
+    <p class = "subtitulo">
       Filtro aplicado: Últim{{ filtroTiempo === 'semana' ? 'a semana' : 'o mes' }}
     </p>
 
-    <!-- ESTADO 1: GRÁFICO (Para Películas) -->
+    <!-- GRÁFICO Para Películas -->
     @if (tipoReporte === 'vistas') {
       <div class="canvas-container">
-        <!-- El #graficoCanvas es lo que usa el @ViewChild del TS -->
-        <canvas #graficoCanvas></canvas>
+        <canvas #graficoCanvas></canvas> <!--usa el  @ViewChild del TS-->
       </div>
     } 
-    <!-- ESTADO 2: TABLA (Para el Candy) -->
+    <!-- TABLA para el Candy -->
     @else {
       <table class="tabla-candy">
         <thead>
@@ -29,14 +29,14 @@
         <tbody>
           @for (item of datosTablaCandy; track item.nombre; let i = $index) {
             <tr>
-              <td style="font-weight: bold; color: #888; width: 10%;">#{{ i + 1 }}</td>
-              <td style="font-weight: bold; width: 60%;">{{ item.nombre }}</td>
-              <td style="color: #cda434; font-weight: bold;">{{ item.cantidad }} u.</td>
+              <td>#{{ i + 1 }}</td>
+              <td>{{ item.nombre }}</td>
+              <td>{{ item.cantidad }} u.</td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="3" style="text-align: center; color: #666; padding: 30px; font-style: italic;">
-                No hay ventas registradas en este período de tiempo.
+              <td colspan="3" style="text-align: center; padding: 30px; font-style: italic;">
+                No hay ventas registradas.
               </td>
             </tr>
           }

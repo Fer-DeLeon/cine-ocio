@@ -1,15 +1,16 @@
 <div class="cartelera-container">
-  <!-- Controles Superiores: Filtro y Buscador -->
+
+  <!-- Barra superior -->
   <div class="controles-superiores">
 
-    <!-- Enlazamos con ngModel y disparamos el filtro al cambiar[cite: 1] -->
+    <!-- Filtro de generos -->
     <select class="filtro-genero" [(ngModel)]="generoSeleccionado" (change)="filtrarPeliculas()">
       @for (genero of generos; track genero) {
         <option [value]="genero">{{ genero }}</option>
       }
     </select>
     
-    <!-- Enlazamos con ngModel y disparamos el filtro al teclear[cite: 1] -->
+    <!-- Filtro de input -->
     <input type="text" class="buscador" placeholder="Buscar por nombre..." 
            [(ngModel)]="textoBusqueda" (input)="filtrarPeliculas()">
 
@@ -19,7 +20,6 @@
   <!-- Grilla de Películas -->
   <div class="grilla-peliculas">
       @for (pelicula of peliculasPaginadas; track pelicula.id) {
-        <!-- Usamos el componente hijo y le pasamos los datos con Input -->
         <app-movie-card [pelicula]="pelicula"></app-movie-card>
       }
   </div>

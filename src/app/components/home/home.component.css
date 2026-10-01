@@ -1,6 +1,6 @@
 .carrusel-section {
   width: 100%;
-  position: relative; /* Sigue siendo fundamental para las flechas */
+  position: relative; 
 }
 
 .carrusel-contenedor {
@@ -9,8 +9,7 @@
   scroll-snap-type: x mandatory;
   width: 100%;
   border-radius: 8px;
-  /* Oculta la barra de scroll para un look más limpio */
-  scrollbar-width: none; 
+  scrollbar-width: none; /* Saco el scroll */
 }
 
 .carrusel-contenedor::-webkit-scrollbar {
@@ -21,7 +20,7 @@
   flex: 0 0 100%;
   scroll-snap-align: center;
   position: relative;
-  aspect-ratio: 21/9; /* Formato panorámico ideal para cines */
+  aspect-ratio: 21/9;
 }
 
 .slide-imagen {
@@ -66,14 +65,14 @@
 }
 
 .btn-comprar:hover {
-  background-color: #e0b820; /* Un ocre un poco más brillante */
+  background-color: #e0b820;
 }
 
 .flecha {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background-color: rgba(13, 13, 13, 0.7); /* Fondo negro semi-transparente */
+  background-color: rgba(13, 13, 13, 0.7);
   color: var(--ochre-light);
   border: 2px solid var(--ochre-light);
   font-size: 1.5rem;
@@ -125,6 +124,6 @@
   display: flex;
   flex-direction: column;
   align-items: center; 
-  gap: 30px; /* Distancia entre la película y el botón de abajo */
+  gap: 30px;
   width: 100%;
 }

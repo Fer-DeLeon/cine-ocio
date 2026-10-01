@@ -7,12 +7,11 @@
   gap: 40px;
 }
 
-/* --- CABECERA --- */
 .perfil-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap; /* Para que baje si la pantalla es muy chica */
+  flex-wrap: wrap; 
   gap: 20px;
 }
 
@@ -52,27 +51,26 @@
   font-weight: 900;
 }
 
-/* --- MENÚ DE OPCIONES (ACORDEÓN) --- */
 .perfil-menu {
   display: flex;
   flex-direction: column;
-  background-color: #1a1a1a; /* Fondo oscuro del bloque entero */
-  border-radius: 8px; /* Bordes redondeados solo por fuera */
+  background-color: #1a1a1a; 
+  border-radius: 8px; 
   border: 1px solid #333333;
-  overflow: hidden; /* Clave: obliga a los botones a no salirse de los bordes curvos */
+  overflow: hidden; 
 }
 
 .btn-seccion {
   background-color: transparent;
   color: var(--text-light, #fff);
   border: none;
-  border-bottom: 1px solid #2a2a2a; /* Línea sutil separadora */
+  border-bottom: 1px solid #2a2a2a; 
   padding: 20px 25px;
   font-size: 1rem;
   font-weight: bold;
-  text-transform: uppercase; /* Pasa el texto a mayúsculas como en el admin */
+  text-transform: uppercase; 
   text-align: left;
-  border-radius: 0; /* Quitamos los bordes individuales */
+  border-radius: 0; 
   cursor: pointer;
   transition: all 0.3s ease;
 }
@@ -82,19 +80,18 @@
 }
 
 .btn-seccion:hover {
-  background-color: #222; /* Brillo muy leve al pasar el mouse */
+  background-color: #222; 
 }
 
 .btn-seccion.activo {
   color: var(--ochre-light, #cda434);
-  background-color: rgba(205, 164, 52, 0.05); /* Un fondo apenas amarillento al abrirlo */
+  background-color: rgba(205, 164, 52, 0.05); 
 }
 
 .contenido-seccion {
   background-color: #111;
   border-left: 3px solid var(--ochre-light, #cda434);
   padding: 30px;
-  /* Integración con la grilla unificada */
   border-bottom: 1px solid #2a2a2a; 
 }
 
@@ -104,7 +101,6 @@
   margin: 0;
 }
 
-/* --- HISTORIAL DE PELÍCULAS --- */
 .contenedor-historial {
   display: flex;
   flex-direction: column;
@@ -112,19 +108,19 @@
   padding: 10px;
 }
 
-/* Tarjeta principal con borde grueso */
+
 .tarjeta-historial {
   display: flex;
   gap: 20px;
-  border: 4px solid var(--text-light, #fff); /* Borde grueso externo */
+  border: 4px solid var(--text-light, #fff); 
   padding: 15px;
   background-color: transparent;
   align-items: center;
 }
 
-/* Contenedor del póster con su propio borde */
+
 .caja-poster {
-  border: 3px solid var(--text-light, #fff); /* Borde interno del poster */
+  border: 3px solid var(--text-light, #fff); 
   width: 90px;
   height: 130px;
   flex-shrink: 0;
@@ -163,7 +159,6 @@
   font-size: 1.1rem;
 }
 
-/* Paginación con borde grueso */
 .caja-paginacion {
   margin-top: 10px;
   border: 4px solid var(--text-light, #fff);
@@ -173,7 +168,7 @@
   align-items: center;
   gap: 20px;
   width: fit-content;
-  align-self: center; /* Lo centra en el contenedor */
+  align-self: center; 
 }
 
 .caja-paginacion span {

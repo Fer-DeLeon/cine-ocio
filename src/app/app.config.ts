@@ -6,6 +6,6 @@ import { provideHttpClient } from '@angular/common/http'; // Importamos esto
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideHttpClient() // Lo agregamos a los providers
+    provideHttpClient()
   ]
 };

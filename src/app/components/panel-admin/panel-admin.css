@@ -6,10 +6,10 @@
 }
 
 .titulo-panel {
-  margin: 0; /* Quita el margen por defecto de la etiqueta h2 para que no empuje hacia abajo */
+  margin: 0; 
   position: absolute;
   left: 50%;
-  transform: translateX(-50%); /* Estos dos comandos centran el texto perfectamente en la pantalla */
+  transform: translateX(-50%); 
 }
 
 .menu-list {
@@ -34,12 +34,10 @@
   background-color: #2a2a2a;
 }
 
-/* Quita el borde de abajo al último elemento para que quede prolijo */
 .menu-item:last-child {
   border-bottom: none;
 }
 
-/* --- ESTILOS DE LOS DESPLEGABLES --- */
 .submenu {
   background-color: #141414;
   padding: 20px;
@@ -87,7 +85,7 @@
 }
 
 .btn-guardar {
-  background-color: #f3c220; /* Amarillo Cine Ocio */
+  background-color: #f3c220;
   color: #1e1e1e;
   border: none;
   padding: 9px 15px;
@@ -117,14 +115,13 @@
   background-color: #444;
 }
 
-/* Colores específicos para PDF y Excel */
 .pdf { border-left: 4px solid #e74c3c; }
 .excel { border-left: 4px solid #2ecc71; }
 
 .header-panel {
   display: flex;
-  align-items: center; /* Alinea verticalmente el botón y el texto al centro */
-  position: relative; /* Es necesario para poder centrar el título de forma absoluta */
-  margin-bottom: 30px; /* Da un respiro entre el título y los botones del menú */
+  align-items: center; 
+  position: relative; 
+  margin-bottom: 30px; 
   width: 100%;
 }

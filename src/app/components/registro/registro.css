@@ -97,38 +97,31 @@
   background-color: rgba(205, 164, 52, 0.1);
 }
 
-/* Agregar esto al final para acomodar los nuevos campos */
 .grilla-inputs {
   display: grid;
   gap: 15px;
 }
 
-@media (max-width: 600px) {
-  .grilla-inputs {
-    grid-template-columns: 1fr;
-  }
-}
-
 .encabezado-formulario {
   display: flex;
   align-items: center;
-  justify-content: center; /* Esto asegura que el título quede en el centro exacto */
-  position: relative; /* ¡Clave! Le dice al botón que se posicione guiándose por esta caja */
-  width: 100%; /* Asegura que ocupe todo el ancho disponible */
+  justify-content: center; 
+  position: relative; 
+  width: 100%; 
   margin-bottom: 30px;
 }
 
 .encabezado-formulario app-boton-volver {
   position: absolute;
-  left: 0; /* Pega el botón al extremo izquierdo de la caja */
-  margin: 0; /* Limpiamos cualquier margen previo */
+  left: 0; 
+  margin: 0; 
 }
 
 .titulo-login {
   color: var(--text-light, #f1f1f1);
   font-weight: 600;
   letter-spacing: 1px;
-  margin: 0; /* Mantenemos el título sin márgenes para que quede bien centrado */
+  margin: 0; 
   text-align: center;
 }
 

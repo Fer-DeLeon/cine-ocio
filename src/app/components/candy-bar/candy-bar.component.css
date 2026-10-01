@@ -1,4 +1,3 @@
-/* Heredamos el contenedor principal */
 .cartelera-container {
   display: flex;
   flex-direction: column;
@@ -6,7 +5,6 @@
   width: 100%;
 }
 
-/* Menú de categorías alineado a la derecha como el buscador */
 .controles-superiores.candy-menu {
   display: flex;
   justify-content: flex-end; 
@@ -37,14 +35,12 @@
   border-bottom: 2px solid var(--ochre-light, #d8af0c);
 }
 
-/* Grilla idéntica a la de películas */
 .grilla-peliculas {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 25px;
 }
 
-/* Tarjeta adaptada al tema oscuro de tu app */
 .tarjeta-producto {
   background-color: var(--bg-black, #1a1a1a);
   border: 1px solid var(--brown-dark, #3a2e26);
@@ -59,7 +55,7 @@
 }
 
 .img-contenedor {
-  background-color: #fff; /* Fondo blanco sutil para resaltar las fotos de los combos */
+  background-color: #fff;
   width: 100%;
   border-radius: 6px;
   padding: 10px;
@@ -91,7 +87,6 @@
   margin-bottom: 15px;
 }
 
-/* Botones con el estilo solicitado */
 .accion-compra {
   width: 100%;
   height: 45px;
@@ -99,7 +94,7 @@
 }
 
 .btn-comprar {
-  background-color: #d8af0c; /* Amarillo fluo */
+  background-color: #d8af0c;
   color: #000;
   border: none;
   font-weight: 900;
@@ -119,7 +114,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: #d8af0c; /* Naranja */
+  background-color: #d8af0c;
   width: 100%;
   height: 100%;
   padding: 0 10px;
@@ -150,7 +145,6 @@
   font-size: 1.2rem;
 }
 
-/* Paginación exacta a cartelera */
 .paginacion {
   display: flex;
   justify-content: center;

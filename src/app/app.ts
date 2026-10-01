@@ -15,21 +15,18 @@ import { ModalAlertaComponent } from './components/modal-alerta/modal-alerta';
 
 export class App implements OnInit {
   http = inject(HttpClient);
-  supabase = inject(SupabaseService); // Inyectamos Supabase
+  supabase = inject(SupabaseService);
   location = inject(Location);
   router = inject(Router);
   cdr = inject(ChangeDetectorRef);
 
-  // Variables para la vista
   precioCombo = this.supabase.precioComboDestacado; 
   apiKey = 'fc9f4929df522ea4cc0981cc54a29b1e';
 
-  // Variables para el control de sesión
   sesionActiva = false;
   nombreUsuario = '';
-  menuAbierto = false; // Controla si se despliega el menú
-  
-  // DEJAMOS SOLAMENTE ESTA DECLARACIÓN:
+  menuAbierto = false;
+
   estrenoProximo = { titulo: 'Buscando...', imagen: '', peliculaCompleta: null as any };
 
   volverAtras() {
@@ -41,8 +38,8 @@ export class App implements OnInit {
     this.verificarEstadoSesion();
     this.supabase.cargarConfiguraciones();
 
-    // Escuchamos en tiempo real si el usuario se loguea
-    this.supabase.onAuthChanges((event, session) => {
+
+    this.supabase.onAuthChanges((event, session) => {  //queda escuchando a ver si hay session.
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
         this.verificarEstadoSesion();
       }
@@ -54,11 +51,10 @@ export class App implements OnInit {
       const session = await this.supabase.obtenerSesion();
       if (session) {
         this.sesionActiva = true;
-        // Buscamos el nombre en la base de datos
+
         const perfil = await this.supabase.getPerfilUsuario(session.user.id);
         this.nombreUsuario = perfil ? perfil.nombre : 'USUARIO';
       } else {
-        // Si no hay sesión, reiniciamos las variables
         this.sesionActiva = false;
         this.nombreUsuario = '';
         this.menuAbierto = false;
@@ -68,7 +64,6 @@ export class App implements OnInit {
     }
   }
 
-  // Abre y cierra el menú desplegable
   toggleMenu() {
     this.menuAbierto = !this.menuAbierto;
   }
@@ -76,7 +71,6 @@ export class App implements OnInit {
   async cerrarSesion() {
     await this.supabase.cerrarSesion();
     this.menuAbierto = false;
-    // Al hacer cerrarSesion, se dispara 'SIGNED_OUT' y verificarEstadoSesion oculta el botón solo
   }
 
   async cargarProximoEstreno() {
@@ -98,11 +92,8 @@ export class App implements OnInit {
     this.cdr.detectChanges();
   }
 
-  // NUEVA FUNCIÓN: Al hacer clic en el botón de la barra lateral
-  // NUEVA FUNCIÓN: Al hacer clic en el botón de la barra lateral
   comprarPreventa() {
     if (this.estrenoProximo.peliculaCompleta) {
-      // Navegamos directamente al detalle de esta película usando su ID real
       this.router.navigate(['/peliculas/:id', this.estrenoProximo.peliculaCompleta.id]); 
     }
   }

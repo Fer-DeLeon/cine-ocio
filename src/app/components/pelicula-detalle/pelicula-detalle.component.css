@@ -64,7 +64,6 @@
   text-align: center;
 }
 
-/* --- ESTILOS DEL FLUJO DE SELECCIÓN PASO A PASO --- */
 .contenedor-pasos {
   display: flex;
   flex-direction: column;
@@ -119,7 +118,6 @@
   font-style: italic;
 }
 
-/* --- BOTÓN CONTINUAR --- */
 .accion-continuar {
   margin-top: 40px;
   display: flex;
@@ -144,7 +142,6 @@
   cursor: not-allowed;
 }
 
-/* --- RESTO DE LOS ESTILOS EXISTENTES --- */
 .banner-inferior {
   background-color: #1a1a1a;
   border: 1px solid var(--brown-dark);

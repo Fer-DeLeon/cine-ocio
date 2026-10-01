@@ -2,23 +2,21 @@
   <div class="cargando">Cargando película...</div>
 } @else if (pelicula) {
   <div class="detalle-container">
-    <!-- Acá va todo tu código de la vista de la película -->
     <aside class="sidebar-pelicula">
        <img [src]="pelicula.imagen" [alt]="pelicula.titulo" class="poster-detalle">
     </aside>
 
-  <!-- Contenido Central -->
   <main class="contenido-principal">
     <div class="encabezado-formulario">
       <h1>{{ pelicula.titulo }}</h1>
       <app-boton-volver></app-boton-volver>
     </div>
-    <!-- Bloque Superior: Información -->
+
+    <!-- Informacion -->
     <section class="bloque-informacion">
       <h2>SINÓPSIS DE LA PELICULA</h2>   
       <p>{{ pelicula.sinopsis }}</p>
       
-      <!-- Línea divisoria agregada -->
       <hr class="separador">
 
       <h2>DURACIÓN DE LA PELICULA</h2>
@@ -30,11 +28,10 @@
       <p>{{ pelicula.genero }} </p>
     </section>
 
-    <!-- Bloque Inferior: Selección -->
+    <!-- Eleccion -->
     <section class="bloque-seleccion">
       <h2>ELECCIÓN DE DÍA, HORARIO, LENGUAJE Y TIPO DE PELÍCULA</h2>
       
-      <!-- NUEVO CARTEL DE AVISO -->
       @if (esPreventaVisual) {
         <div style="background-color: #cda434; color: black; padding: 12px; border-radius: 5px; margin-bottom: 20px; text-align: center; font-weight: bold; font-size: 14px;">
           ¡ESTÁS COMPRANDO EN PREVENTA! <br>
@@ -45,7 +42,7 @@
       @if (pelicula.funciones && pelicula.funciones.length > 0) {
         <div class="contenedor-pasos">
           
-          <!-- FILA 1: DÍA -->
+          <!-- DÍA -->
           <div class="fila-paso">
             <h3>Día</h3>
             <div class="botones-paso">
@@ -60,7 +57,7 @@
             </div>
           </div>
 
-          <!-- FILA 2: LENGUAJES (Se habilita al elegir día) -->
+          <!-- LENGUAJES -->
           <div class="fila-paso" [class.deshabilitado]="!diaSeleccionado">
             <h3>Lenguajes</h3>
             <div class="botones-paso">
@@ -75,16 +72,13 @@
             </div>
           </div>
 
-          <!-- FILA 3: TIPO (Aparece y se habilita al elegir idioma) -->
+          <!-- TIPO  -->
           <div class="fila-paso" [class.deshabilitado]="!idiomaSeleccionado">
-            <!-- (Dejalo igual que lo tenías) -->
             <h3>Tipo</h3>
             <div class="botones-paso">
               @for (formato of formatosDisponibles; track formato) {
                 <button 
-                  class="btn-selector"
-                  [class.activo]="formatoSeleccionado === formato"
-                  (click)="seleccionarFormato(formato)">
+                  class="btn-selector" [class.activo]="formatoSeleccionado === formato" (click)="seleccionarFormato(formato)">
                   {{ formato }}
                 </button>
               }
@@ -94,16 +88,13 @@
             </div>
           </div>
 
-          <!-- FILA 4: HORARIOS (Aparece y se habilita al elegir tipo) -->
+          <!-- HORARIOS  -->
           <div class="fila-paso" [class.deshabilitado]="!formatoSeleccionado">
-            <!-- (Dejalo igual que lo tenías) -->
              <h3>Horarios</h3>
             <div class="botones-paso">
               @for (horario of horariosDisponibles; track horario) {
                 <button 
-                  class="btn-selector"
-                  [class.activo]="horarioSeleccionado === horario"
-                  (click)="seleccionarHorario(horario)">
+                  class="btn-selector" [class.activo]="horarioSeleccionado === horario" (click)="seleccionarHorario(horario)">
                   {{ horario }} HS
                 </button>
               }
@@ -122,9 +113,7 @@
       <!-- Botón Continuar bloqueado hasta cumplir condiciones -->
       <div class="accion-continuar">
         <button 
-          class="btn-continuar" 
-          [disabled]="!idiomaSeleccionado || !formatoSeleccionado || !horarioSeleccionado"
-          (click)="continuarCompra()">
+          class="btn-continuar" [disabled]="!idiomaSeleccionado || !formatoSeleccionado || !horarioSeleccionado" (click)="continuarCompra()">
           Continuar
         </button>
       </div>
@@ -134,14 +123,13 @@
 </div>
 } @else {
   <div class="error-mensaje">
-    <h2>Ups, no encontramos esta película.</h2>
+    <h2> No encontramos esta película.</h2>
     <a routerLink="/cartelera" class="btn-volver">Volver a la cartelera</a>
   </div>
 }
 
-<!-- Banner Inferior -->
-<section class="seccion-resenas">
-  
+
+<section class="seccion-resenas"> 
   <!-- Calificación con Estrellas -->
   <div class="calificacion-fila">
     <h3 class="titulo-resena">Calificación:</h3>
@@ -154,22 +142,17 @@
     </div>
   </div>
 
-  <!-- Botón Desplegable de Comentarios -->
+  <!-- Comentarios -->
   <div class="comentarios-toggle" (click)="toggleComentarios()">
     <h3 class="titulo-resena">Comentarios</h3>
     
     <svg 
-      class="icono-flecha" 
-      [class.rotado]="mostrarComentarios" 
-      xmlns="http://www.w3.org/2000/svg" 
-      width="24" height="24" viewBox="0 0 24 24" 
-      fill="none" stroke="currentColor" 
-      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      class="icono-flecha" [class.rotado]="mostrarComentarios" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="6 9 12 15 18 9"></polyline>
     </svg>
   </div>
 
-  <!-- Lista de Comentarios Oculta/Visible -->
+  <!-- Lista de Comentarios -->
   @if (mostrarComentarios) {
     <div class="lista-comentarios">
       @for (comentario of pelicula.comentarios; track comentario.id) {

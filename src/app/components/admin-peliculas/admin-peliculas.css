@@ -25,7 +25,6 @@
   border: 1px solid #333;
 }
 
-/* --- BOTONES DE LENGUAJE Y FORMATO --- */
 .seccion-opciones {
   margin-bottom: 25px;
 }
@@ -57,14 +56,12 @@
   background-color: #333;
 }
 
-/* Estado activo: Borde amarillo y texto amarillo */
 .btn-opcion.activo {
   border-color: #f3c220;
   background-color: rgba(243, 194, 32, 0.1);
   color: #f3c220;
 }
 
-/* --- ZONA DE HORARIOS --- */
 .seccion-horarios {
   margin-top: 30px;
   padding-top: 20px;
@@ -91,9 +88,8 @@
   background-color: #555; 
 }
 
-/* --- REPLICA DE LA IMAGEN NEGRA --- */
 .preview-funciones {
-  background-color: #0c0c0c; /* Fondo extra oscuro como en la imagen */
+  background-color: #0c0c0c; 
   padding: 20px;
   border-radius: 8px;
 }
@@ -125,16 +121,14 @@
   transition: background-color 0.2s;
 }
 
-/* Al pasar el mouse por un horario, se pone rojo para indicar que se puede borrar */
 .btn-horario:hover {
   background-color: #e74c3c; 
 }
 
 .icono-ticket {
-  color: #8da49c; /* Color verde agua suave similar al de la imagen */
+  color: #8da49c; 
 }
 
-/* --- BOTÓN FINAL --- */
 .btn-guardar-final {
   background-color: #f3c220;
   color: #1e1e1e;
@@ -150,4 +144,17 @@
 
 .btn-guardar-final:hover {
   background-color: #e0b11a;
+}
+
+.boton-eliminar {
+  background-color: #ff4444; 
+  color: white; 
+  padding: 15px; 
+  font-weight: bold; 
+  border: none; 
+  cursor: pointer; 
+  width: 100%; 
+  text-transform: uppercase; 
+  border-radius: 4px; 
+  margin-top: 15px;
 }

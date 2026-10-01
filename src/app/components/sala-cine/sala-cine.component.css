@@ -1,5 +1,5 @@
 .contenedor-sala {
-  background-color: #0f0f0f; /* Fondo oscuro[cite: 10] */
+  background-color: #0f0f0f;
   padding: 40px;
   color: white;
   display: flex;
@@ -29,7 +29,7 @@
 .fila-cine {
   display: flex;
   align-items: center;
-  gap: 30px; /* Pasillos entre bloques */
+  gap: 30px; 
 }
 
 .letra-fila {
@@ -43,9 +43,8 @@
   gap: 8px;
 }
 
-/* Espaciado especial para las filas J y K en el centro */
 .bloque-butacas.central.accesible-centro {
-  gap: 20px; 
+  gap: 30px; 
 }
 
 .butaca {
@@ -58,8 +57,6 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  
-  /* Agregamos esto para que los bordes se dibujen "hacia adentro" y no agranden la butaca */
   box-sizing: border-box; 
   border: 1px solid transparent; 
 }
@@ -68,7 +65,6 @@
   transform: scale(1.1);
 }
 
-/* ESTADOS */
 .butaca.ocupada {
   background-color: #e74c3c;
   cursor: not-allowed;
@@ -80,7 +76,6 @@
   border: 2px solid white;
 }
 
-/* TIPOS ESPECIALES */
 .butaca.vip {
   background-color: #2c3e50;
   border: 1px solid #f1c40f;
@@ -97,7 +92,6 @@
   font-size: 12px;
 }
 
-/* LEYENDA */
 .leyenda-cine {
   display: flex;
   gap: 20px;
@@ -146,29 +140,20 @@
   cursor: not-allowed;
 }
 
-/* --- SOLUCIÓN ALINEACIÓN FILAS CELESTES --- */
-/* Les damos el ancho matemático exacto a las columnas para que las butacas faltantes dejen el hueco perfecto */
+/* --- ALINEACIÓN FILAS CELESTES --- */
 .bloque-butacas.izquierdo {
-  width: 124px; /* (4 butacas x 25px) + (3 huecos x 8px) */
-  justify-content: flex-end; /* Empuja las 2 celestes hacia el centro de la sala */
+  width: 124px; 
+  justify-content: flex-end;
 }
-
 .bloque-butacas.central {
-  width: 652px; /* (20 butacas x 25px) + (19 huecos x 8px) */
-  justify-content: center; /* Mantiene las 10 celestes en el medio exacto */
+  width: 652px; 
+  justify-content: center; 
 }
-
 .bloque-butacas.derecho {
   width: 124px;
-  justify-content: flex-start; /* Empuja las 2 celestes hacia el centro de la sala */
+  justify-content: flex-start;
 }
 
-/* IMPORTANTE: Eliminá o borrá esta regla que teníamos antes porque rompe la nueva alineación */
-/* .bloque-butacas.central.accesible-centro { gap: 20px; } */
-
-
-/* --- SOLUCIÓN COLOR DE SELECCIÓN --- */
-/* Sumamos las clases específicas y el !important para que ninguna otra regla le gane al amarillo */
 .butaca.seleccionada,
 .butaca.accesible.seleccionada,
 .butaca.vip.seleccionada {

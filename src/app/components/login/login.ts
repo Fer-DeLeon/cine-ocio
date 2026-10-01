@@ -37,13 +37,11 @@ export class LoginComponent {
     const { email, password } = this.loginForm.value;
 
     try {
-      // Llamada real al servicio
       await this.supabase.iniciarSesion(email, password);
-      
-      console.log('Iniciando sesión con:', email);
+    
       this.router.navigate(['/']);
     } catch (error: any) {
-      this.mensajeError = 'Error al iniciar sesión. Verificá tus credenciales.';
+      this.mensajeError = 'Error al iniciar sesión. Verificá tu email y contraseña';
     } finally {
       this.cargando = false;
     }
