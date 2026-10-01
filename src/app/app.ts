@@ -3,11 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { RouterOutlet, RouterModule, Router } from '@angular/router';
 import { SupabaseService } from '../services/supabase'; 
 import { CommonModule, Location } from '@angular/common';
+import { ModalAlertaComponent } from './components/modal-alerta/modal-alerta';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterModule, CommonModule],
+  imports: [RouterOutlet, RouterModule, CommonModule, ModalAlertaComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -38,6 +39,7 @@ export class App implements OnInit {
   ngOnInit() {
     this.cargarProximoEstreno();
     this.verificarEstadoSesion();
+    this.supabase.cargarConfiguraciones();
 
     // Escuchamos en tiempo real si el usuario se loguea
     this.supabase.onAuthChanges((event, session) => {

@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SupabaseService } from '../../../services/supabase';
+import { AlertaService } from '../../../services/alerta.service'; // <-- Importamos el servicio
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
 
 @Component({
@@ -13,6 +14,7 @@ import { BotonVolverComponent } from '../boton-volver/boton-volver';
 })
 export class AdminPeliculasComponent implements OnInit {
   supabase = inject(SupabaseService);
+  alerta = inject(AlertaService); // <-- Inyectamos el servicio
 
   peliculasEnCartelera: any[] = [];
   peliculaAEditar: any = null;
@@ -42,9 +44,9 @@ export class AdminPeliculasComponent implements OnInit {
     this.horarios = this.horarios.filter(h => h !== horarioBorrar);
   }
 
-async guardarCambios() {
+  async guardarCambios() {
     if (this.horarios.length === 0) {
-      alert('Debes agregar al menos un horario para la función.');
+      this.alerta.mostrar('Debes agregar al menos un horario para la función.', 'info');
       return;
     }
     
@@ -62,24 +64,24 @@ async guardarCambios() {
     // 3. Enviamos todo a Supabase
     try {
       await this.supabase.actualizarFunciones(this.peliculaAEditar.id, funcionesActuales);
-      alert(`¡Funciones de ${this.peliculaAEditar.titulo} actualizadas con éxito!`);
+      this.alerta.mostrar(`¡Funciones de ${this.peliculaAEditar.titulo} actualizadas con éxito!`, 'exito');
       this.horarios = []; // Limpiamos para seguir agregando
     } catch (error) {
       console.error('Error al guardar:', error);
-      alert('Hubo un problema al guardar las funciones.');
+      this.alerta.mostrar('Hubo un problema al guardar las funciones.', 'error');
     }
   }
 
   async eliminarPelicula() {
     if (!this.peliculaAEditar) return;
     
-    // Doble confirmación por seguridad
-    const confirmacion = confirm(`¿Estás seguro de que querés borrar "${this.peliculaAEditar.titulo}" de la cartelera? Esta acción no se puede deshacer.`);
+    // Doble confirmación usando nuestro modal con await
+    const confirmacion = await this.alerta.confirmar(`¿Estás seguro de que querés borrar "${this.peliculaAEditar.titulo}" de la cartelera? Esta acción no se puede deshacer.`);
     
     if (confirmacion) {
       try {
         await this.supabase.eliminarPelicula(this.peliculaAEditar.id);
-        alert('¡Película eliminada de la cartelera correctamente!');
+        this.alerta.mostrar('¡Película eliminada de la cartelera correctamente!', 'exito');
         
         // Recargamos la lista de películas para que desaparezca del <select>
         this.peliculasEnCartelera = await this.supabase.getPeliculas();
@@ -89,7 +91,7 @@ async guardarCambios() {
         this.horarios = [];
       } catch (error) {
         console.error('Error al eliminar:', error);
-        alert('Hubo un problema al intentar borrar la película.');
+        this.alerta.mostrar('Hubo un problema al intentar borrar la película.', 'error');
       }
     }
   }

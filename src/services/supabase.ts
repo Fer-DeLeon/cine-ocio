@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../environments/environment'; // Asegurate de que esta ruta sea la correcta
-
+import { AlertaService } from '../services/alerta.service'; // <-- Importamos el servicio
 
 @Injectable({
   providedIn: 'root'
@@ -176,9 +176,20 @@ async getPerfilUsuario(userId: string) {
     return true;
   }
   
-  actualizarPrecioCombo(nuevoPrecio: number) {
+  async actualizarPrecioCombo(nuevoPrecio: number) {
+    // 1. Guardamos el nuevo precio en la base de datos (tabla configuraciones, id 1)
+    const { error } = await this.supabase
+      .from('configuraciones')
+      .update({ precio_combo_destacado: nuevoPrecio }) // Asegurate de que esta columna exista en tu tabla
+      .eq('id', 1);
+
+    if (error) {
+      console.error('Error al guardar el precio del combo en Supabase:', error);
+      throw error; // Lanzamos el error para que el panel lo atrape
+    }
+
+    // 2. Si se guardó bien en la BD, actualizamos la Signal local para que la UI reaccione
     this.precioComboDestacado.set(nuevoPrecio);
-    // 💡 FUTURO: Acá agregarás el código para hacer el UPDATE en la tabla de Supabase
   }
 
   async getProductosCandy() {
@@ -271,9 +282,10 @@ async getPerfilUsuario(userId: string) {
   }
 
 async cargarConfiguraciones() {
+    // Le agregamos <any> para que Typescript no llore por las columnas nuevas
     const { data, error } = await this.supabase
       .from('configuraciones')
-      .select('descuento_primera_compra, descuento_edad, edad_minima, precio_comun, puntos_comun, precio_vip, puntos_vip, precio_discapacitados, puntos_discapacitados') 
+      .select<any, any>('descuento_primera_compra, descuento_edad, edad_minima, precio_comun, puntos_comun, precio_vip, puntos_vip, precio_discapacitados, puntos_discapacitados, precio_combo_destacado') 
       .eq('id', 1)
       .single();
 
@@ -282,13 +294,15 @@ async cargarConfiguraciones() {
       this.descuentoEdad.set(data.descuento_edad || 0);
       this.edadMinima.set(data.edad_minima || 50);
       
-      // Cargamos precios si existen en la BD
       if (data.precio_comun) this.precioComun.set(data.precio_comun);
       if (data.puntos_comun) this.puntosComun.set(data.puntos_comun);
       if (data.precio_vip) this.precioVip.set(data.precio_vip);
       if (data.puntos_vip) this.puntosVip.set(data.puntos_vip);
       if (data.precio_discapacitados) this.precioDisca.set(data.precio_discapacitados);
       if (data.puntos_discapacitados) this.puntosDisca.set(data.puntos_discapacitados);
+      
+      // Con el "any" de arriba, esta línea ya no va a tirar error rojo en VS Code
+      if (data.precio_combo_destacado) this.precioComboDestacado.set(data.precio_combo_destacado);
     }
   }
 

@@ -4,8 +4,9 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { SupabaseService } from '../../../services/supabase';
+import { AlertaService } from '../../../services/alerta.service'; // <-- IMPORTAMOS EL SERVICIO
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
-import html2pdf from 'html2pdf.js'; // <-- Importamos la librería para el PDF
+import html2pdf from 'html2pdf.js'; 
 
 @Component({
   selector: 'app-panel-admin',
@@ -17,6 +18,7 @@ import html2pdf from 'html2pdf.js'; // <-- Importamos la librería para el PDF
 export class PanelAdminComponent implements OnInit {
   http = inject(HttpClient);
   supabase = inject(SupabaseService);
+  alerta = inject(AlertaService); // <-- LO INYECTAMOS ACÁ
   cdr = inject(ChangeDetectorRef);
 
   menuAbierto: string = '';
@@ -59,7 +61,6 @@ export class PanelAdminComponent implements OnInit {
       if (menu === 'puntos') {
         this.listaProductosCandyPuntos = await this.supabase.getProductosCandy();
       }
-      // Al abrir la pestaña de reportes, disparamos el cálculo
       if (menu === 'reportes') {
         await this.generarReporteDiario();
       }
@@ -77,11 +78,11 @@ export class PanelAdminComponent implements OnInit {
     this.puntosVip = this.supabase.puntosVip();
     this.precioDisca = this.supabase.precioDisca();
     this.puntosDisca = this.supabase.puntosDisca();
+    this.precioComboDestacado = this.supabase.precioComboDestacado();
     
     this.cargarListaCandy();
   }
 
-  // --- LÓGICA DE REPORTE MATEMÁTICO ---
   async generarReporteDiario() {
     const tickets = await this.supabase.getReporteFacturacion();
     const agrupado: { [fecha: string]: { total: number, cantidad: number } } = {};
@@ -90,7 +91,6 @@ export class PanelAdminComponent implements OnInit {
     this.entradasHistoricas = 0;
 
     tickets.forEach((t: any) => {
-      // Usamos fecha_compra (o created_at) y extraemos solo la parte del día (YYYY-MM-DD)
       const campoFecha = t.fecha_compra || t.created_at;
       const fecha = campoFecha ? campoFecha.split('T')[0] : 'Sin Fecha';
 
@@ -99,13 +99,12 @@ export class PanelAdminComponent implements OnInit {
       }
       
       agrupado[fecha].total += (t.total || 0);
-      agrupado[fecha].cantidad += 1; // Asumimos 1 ticket = 1 transacción de entrada
+      agrupado[fecha].cantidad += 1; 
 
       this.totalHistorico += (t.total || 0);
       this.entradasHistoricas += 1;
     });
 
-    // Convertimos el objeto a un arreglo y lo ordenamos de más reciente a más viejo
     this.reporteDiario = Object.keys(agrupado).map(fecha => ({
       fecha,
       cantidad: agrupado[fecha].cantidad,
@@ -115,13 +114,11 @@ export class PanelAdminComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  // --- EXPORTACIÓN DE REPORTES ---
   descargarReporte(formato: string) {
     if (formato === 'pdf') {
       const elemento = document.getElementById('tabla-reporte-pdf');
       if (!elemento) return;
 
-      // AGREGAMOS EL ": any" ACÁ PARA QUE TYPESCRIPT NO MOLESTE
       const opcionesPdf: any = {
         margin: 10,
         filename: 'Reporte_Facturacion_CineOcio.pdf',
@@ -132,8 +129,7 @@ export class PanelAdminComponent implements OnInit {
 
       html2pdf().set(opcionesPdf).from(elemento).save();
     } 
-  else if (formato === 'excel') {
-      // Usamos punto y coma (;) como separador para que Excel en Argentina lo lea bien
+    else if (formato === 'excel') {
       let csv = 'Fecha;Transacciones (Tickets);Facturacion Total ($)\n';
       
       this.reporteDiario.forEach(fila => {
@@ -141,7 +137,6 @@ export class PanelAdminComponent implements OnInit {
       });
       csv += `TOTAL HISTORICO;${this.entradasHistoricas};${this.totalHistorico}\n`;
 
-      // Agregamos el BOM (\uFEFF) para que Excel reconozca correctamente los acentos si los hubiera
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -159,20 +154,22 @@ export class PanelAdminComponent implements OnInit {
   async guardarDescuento() {
     try {
       await this.supabase.actualizarDescuentoGlobal(this.descuentoPrimeraCompra);
-      alert(`¡Descuento actualizado exitosamente al ${this.descuentoPrimeraCompra}% en la base de datos!`);
+      // REEMPLAZO 1
+      this.alerta.mostrar(`¡Descuento actualizado exitosamente al ${this.descuentoPrimeraCompra}%!`, 'exito');
     } catch (error) {
-      alert('Hubo un error al actualizar el descuento.');
+      this.alerta.mostrar('Hubo un error al actualizar el descuento.', 'error');
     }
   }
 
-  guardarPrecioCombo() {
-    // Le enviamos el nuevo precio al servicio
-    this.supabase.actualizarPrecioCombo(this.precioComboDestacado);
-    
-    alert(`¡Precio del combo destacado actualizado a $${this.precioComboDestacado}!`);
+  async guardarPrecioCombo() {
+    try {
+      await this.supabase.actualizarPrecioCombo(this.precioComboDestacado);
+      this.alerta.mostrar(`¡Precio del combo destacado actualizado a $${this.precioComboDestacado} en la base de datos!`, 'exito');
+    } catch (error) {
+      this.alerta.mostrar('Hubo un error al actualizar el precio del combo.', 'error');
+    }
   }
 
-  // --- FUNCIONES DE BÚSQUEDA Y GUARDADO DE PELÍCULAS ---
   buscarEnApiExterna() {
     const url = `https://api.themoviedb.org/3/search/movie?api_key=${this.apiKey}&query=${this.busqueda}&language=es-ES`;
     
@@ -187,7 +184,8 @@ export class PanelAdminComponent implements OnInit {
         });
       } else {
         this.peliculaEncontrada = null;
-        alert('No se encontraron películas con ese nombre.');
+        // REEMPLAZO 3
+        this.alerta.mostrar('No se encontraron películas con ese nombre.', 'info');
       }
     });
   }
@@ -203,46 +201,37 @@ export class PanelAdminComponent implements OnInit {
       10770: "Película de TV", 53: "Suspense", 10752: "Bélica", 37: "Western"
     };
 
-    // --- MAGIA MATEMÁTICA: FORZAR AL JUEVES ---
     let fechaEstrenoFinal = null;
     
     if (this.peliculaEncontrada.release_date) {
-      // Leemos la fecha de TMDB asegurando la zona horaria neutral
-      const fechaTMDB = new Date(this.peliculaEncontrada.release_date + 'T00:00:00');
-      
-      // getDay() devuelve de 0 (Domingo) a 6 (Sábado). El jueves es el 4.
+      const fechaTMDB = new Date(this.peliculaEncontrada.release_date+ 'T00:00:00');
       const diaSemana = fechaTMDB.getDay(); 
       
-      if (diaSemana !== 4) {
-        // Si no es jueves, calculamos la diferencia y la ajustamos.
-        // Ej: Si es miércoles (3), 4 - 3 = +1 día. Si es sábado (6), 4 - 6 = -2 días.
+      if (diaSemana!== 4) {
         const diferencia = 4 - diaSemana;
         fechaTMDB.setDate(fechaTMDB.getDate() + diferencia);
       }
-      
-      // Convertimos la fecha ajustada de vuelta a texto (YYYY-MM-DD) para Supabase
       fechaEstrenoFinal = fechaTMDB.toISOString().split('T')[0];
     }
-    // ------------------------------------------
 
     const nuevaPelicula = {
       titulo: this.peliculaEncontrada.title,
       sinopsis: this.peliculaEncontrada.overview,
       imagen: `https://image.tmdb.org/t/p/w500${this.peliculaEncontrada.poster_path}`,
-      banner: this.peliculaEncontrada.backdrop_path 
+      banner: this.peliculaEncontrada.backdrop_path
         ? `https://image.tmdb.org/t/p/w1280${this.peliculaEncontrada.backdrop_path}` 
         : `https://image.tmdb.org/t/p/w500${this.peliculaEncontrada.poster_path}`,
-      duracion: this.peliculaEncontrada.duracionReal, 
+      duracion: this.peliculaEncontrada.duracionReal,
       genero: this.peliculaEncontrada.genre_ids && this.peliculaEncontrada.genre_ids.length > 0
         ? this.peliculaEncontrada.genre_ids.map((id: number) => tmdbGeneros[id]).join(', ')
         : 'Sin especificar',
-      // Guardamos la fecha ya filtrada y obligada a ser jueves
       fecha_estreno: fechaEstrenoFinal
     };
 
     const exito = await this.supabase.insertarPelicula(nuevaPelicula);
     if (exito) {
-      alert('¡Película agregada exitosamente a la cartelera de Cine Ocio!');
+      // REEMPLAZO 4
+      this.alerta.mostrar('¡Película agregada exitosamente a la cartelera!', 'exito');
       this.peliculaEncontrada = null; 
       this.busqueda = '';
     }
@@ -250,15 +239,14 @@ export class PanelAdminComponent implements OnInit {
 
   async guardarConfiguracionEdad() {
     try {
-      // 1. Forzamos la conversión a números reales
       const descuento = Number(this.nuevoDescuentoEdad);
       const edad = Number(this.nuevaEdadMinima);
 
-      // 2. Los enviamos al servicio
       await this.supabase.actualizarDescuentoEdad(descuento, edad);
-      alert('¡Descuento automático por edad actualizado correctamente en la base de datos!');
+      // REEMPLAZO 5
+      this.alerta.mostrar('¡Descuento automático por edad actualizado correctamente!', 'exito');
     } catch (error) {
-      alert('Hubo un error al actualizar. Mirá la consola para más detalles.');
+      this.alerta.mostrar('Hubo un error al actualizar la edad. Mirá la consola para más detalles.', 'error');
     }
   }
 
@@ -280,11 +268,11 @@ export class PanelAdminComponent implements OnInit {
       };
       
       await this.supabase.actualizarPreciosEntradas(datos);
-      alert('¡Precios y puntos de entradas actualizados correctamente!');
+      // REEMPLAZO 6
+      this.alerta.mostrar('¡Precios y puntos de entradas actualizados correctamente!', 'exito');
     } catch (error) {
       console.error(error);
-      alert('Hubo un error al guardar la configuración.');
+      this.alerta.mostrar('Hubo un error al guardar la configuración de entradas.', 'error');
     }
   }
-
 }

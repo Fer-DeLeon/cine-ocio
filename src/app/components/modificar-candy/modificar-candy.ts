@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SupabaseService } from '../../../services/supabase';
+import { AlertaService } from '../../../services/alerta.service'; // <-- Importamos el servicio
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
 
 @Component({
@@ -14,6 +15,7 @@ import { BotonVolverComponent } from '../boton-volver/boton-volver';
 export class ModificarCandyComponent implements OnInit {
   supabase = inject(SupabaseService);
   fb = inject(FormBuilder);
+  alerta = inject(AlertaService); // <-- Inyectamos el servicio
 
   // Control de la pestaña activa (Agregar, Modificar, Eliminar)
   pestanaActiva: 'agregar' | 'modificar' | 'eliminar' = 'agregar';
@@ -23,14 +25,14 @@ export class ModificarCandyComponent implements OnInit {
   procesando: boolean = false;
   productoSeleccionadoId: string = '';
 
-  // Formulario Reactivo con las características del boceto[cite: 13]
-candyForm: FormGroup = this.fb.group({
+  // Formulario Reactivo
+  candyForm: FormGroup = this.fb.group({
     id: [null],
     nombre: ['', Validators.required],
     categoria: ['', Validators.required],
     tamano: ['', Validators.required],
     precio: [null, [Validators.required, Validators.min(1)]],
-    puntos: [null, [Validators.required, Validators.min(0)]], // <-- NUEVO
+    puntos: [null, [Validators.required, Validators.min(0)]], 
     imagen: [''] 
   });
 
@@ -70,7 +72,7 @@ candyForm: FormGroup = this.fb.group({
         categoria: producto.categoria,
         tamano: producto.tamano,
         precio: producto.precio,
-        puntos: producto.puntos || 0, // <-- NUEVO
+        puntos: producto.puntos || 0,
         imagen: producto.imagen
       });
     }
@@ -85,7 +87,7 @@ candyForm: FormGroup = this.fb.group({
 
   async guardarProducto() {
     if (this.candyForm.invalid) {
-      alert('Por favor completá todos los campos obligatorios correctamente.');
+      this.alerta.mostrar('Por favor completá todos los campos obligatorios correctamente.', 'info');
       return;
     }
 
@@ -102,16 +104,16 @@ candyForm: FormGroup = this.fb.group({
       if (this.pestanaActiva === 'agregar') {
         delete datos.id;
         await this.supabase.agregarProductoCandy(datos);
-        alert('¡Producto agregado al Candy!');
+        this.alerta.mostrar('¡Producto agregado al Candy!', 'exito');
       } else if (this.pestanaActiva === 'modificar') {
         await this.supabase.actualizarProductoCandy(datos.id, datos);
-        alert('¡Producto modificado con éxito!');
+        this.alerta.mostrar('¡Producto modificado con éxito!', 'exito');
       }
       
       await this.cargarProductos();
       this.resetearFormulario();
     } catch (error) {
-      alert('Error al guardar el producto.');
+      this.alerta.mostrar('Error al guardar el producto.', 'error');
     } finally {
       this.procesando = false;
     }
@@ -120,16 +122,18 @@ candyForm: FormGroup = this.fb.group({
   async eliminarProducto() {
     if (!this.productoSeleccionadoId) return;
 
-    const confirmar = confirm('¿Estás seguro de eliminar este producto definitivamente?');
+    // Usamos el confirm personalizado
+    const confirmar = await this.alerta.confirmar('¿Estás seguro de eliminar este producto definitivamente?');
+    
     if (confirmar) {
       this.procesando = true;
       try {
         await this.supabase.eliminarProductoCandy(Number(this.productoSeleccionadoId));
-        alert('Producto eliminado.');
+        this.alerta.mostrar('Producto eliminado.', 'exito');
         await this.cargarProductos();
         this.resetearFormulario();
       } catch (error) {
-        alert('Error al eliminar.');
+        this.alerta.mostrar('Error al eliminar.', 'error');
       } finally {
         this.procesando = false;
       }

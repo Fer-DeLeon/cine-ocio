@@ -1,0 +1,20 @@
+@if (alerta.visible()) {
+  <div class="modal-overlay">
+    <div class="modal-caja">
+      <h3 class="modal-titulo" [ngClass]="alerta.tipo()">
+        {{ alerta.tipo() === 'exito' ? '¡Éxito!' : (alerta.tipo() === 'error' ? 'Error' : 'Atención') }}
+      </h3>
+      
+      <p class="modal-mensaje">{{ alerta.mensaje() }}</p>
+      
+      <div class="modal-botones">
+        @if (alerta.tipo() === 'confirmacion') {
+          <button class="btn-secundario" (click)="alerta.responder(false)">Cancelar</button>
+          <button class="btn-primario" (click)="alerta.responder(true)">Confirmar</button>
+        } @else {
+          <button class="btn-primario" (click)="alerta.responder(true)">Aceptar</button>
+        }
+      </div>
+    </div>
+  </div>
+}

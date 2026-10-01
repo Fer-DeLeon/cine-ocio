@@ -61,6 +61,7 @@
 
     <!-- Centro: Contenido Dinámico (Home o Catálogo) -->
     <main class="content-area">
+      <!-- ESTE ES EL ÚNICO ROUTER-OUTLET QUE DEBE EXISTIR -->
       <router-outlet></router-outlet>
     </main>
 
@@ -90,5 +91,9 @@
         }
       </div>
     </aside>
-  </div>
-</div>
+
+  </div> <!-- Cierre de main-container -->
+</div> <!-- Cierre de app-layout -->
+
+<!-- EL MODAL SUELTO ABAJO DE TODO (Borramos el router-outlet que sobraba acá) -->
+<app-modal-alerta></app-modal-alerta>

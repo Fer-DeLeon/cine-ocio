@@ -3,6 +3,7 @@ import { CommonModule, DatePipe } from '@angular/common'; // Agregamos DatePipe 
 import { SupabaseService } from '../../../services/supabase'; 
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
 import { FormsModule } from '@angular/forms'; //
+import { AlertaService } from '../../../services/alerta.service';
 
 @Component({
   selector: 'app-perfil',
@@ -16,6 +17,7 @@ export class PerfilComponent implements OnInit {
   supabase = inject(SupabaseService);
   cdr = inject(ChangeDetectorRef); 
   datePipe = inject(DatePipe);
+  alerta = inject(AlertaService);
 
   puntosTotales: number = 0;
   creditoTotal: number = 0;
@@ -171,19 +173,28 @@ export class PerfilComponent implements OnInit {
   }
 
   async cancelarEntrada(ticket: any) {
-    if (!confirm(`¿Estás seguro de cancelar la entrada de ${ticket.pelicula}? Recibirás $${ticket.total} en crédito.`)) {
-      return;
+    // 1. Reemplazamos el confirm() nativo por nuestra alerta asíncrona
+    const estaSeguro = await this.alerta.confirmar(`¿Estás seguro de cancelar la entrada de ${ticket.pelicula}? Recibirás $${ticket.total} en crédito.`);
+    
+    // Si tocó "Cancelar" en el modal, salimos de la función
+    if (!estaSeguro) {
+      return; 
     }
 
+    // 2. Si tocó "Confirmar", sigue el flujo normal
     this.ticketsActivos = this.ticketsActivos.filter(t => t.id !== ticket.id);
 
     try {
       await this.supabase.cancelarTicketYDevolverCredito(ticket.id, this.usuarioId, ticket.total);
-      alert('¡Entrada cancelada! El crédito ya está disponible en tu cuenta.');
+      
+      this.alerta.mostrar('¡Entrada cancelada! El crédito ya está disponible en tu cuenta.', 'exito');
+      
       this.cargarDatosUsuario();
     } catch (error: any) {
       console.error('Error al cancelar en Supabase:', error);
-      alert('Hubo un error al cancelar la entrada. Mirá la consola para más detalles.');
+      
+      this.alerta.mostrar('Hubo un error al cancelar la entrada. Mirá la consola para más detalles.', 'error');
+      
       this.cargarDatosUsuario();
     }
   } 
@@ -227,7 +238,7 @@ export class PerfilComponent implements OnInit {
 
   async guardarResena(ticket: any) {
     if (this.comentarioResena.trim().length < 5) {
-      alert('Por favor, dejá un comentario de al menos 5 letras.');
+      this.alerta.mostrar('Por favor, dejá un comentario de al menos 5 letras.', 'error');
       return;
     }
 
@@ -243,15 +254,15 @@ export class PerfilComponent implements OnInit {
 
     try {
       await this.supabase.insertarResena(nuevaResena);
-      alert('¡Gracias por dejar tu reseña! Tu opinión ayuda a otros usuarios.');
-      this.ticketResenaSeleccionado = null; 
       
-      // NUEVO: Recargamos el historial para que aparezcan sus estrellas inmediatamente
+      this.alerta.mostrar('¡Gracias por dejar tu reseña! Tu opinión ayuda a otros usuarios.', 'exito');
+      
+      this.ticketResenaSeleccionado = null; 
       await this.cargarHistorialPeliculas(this.usuarioId);
       this.cdr.detectChanges();
     } catch (error) {
       console.error(error);
-      alert('Hubo un error al guardar tu reseña.');
+      this.alerta.mostrar('Hubo un error al guardar tu reseña.', 'error');
     }
   }
 }
