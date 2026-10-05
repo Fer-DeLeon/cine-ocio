@@ -24,23 +24,119 @@ export class AdminPeliculasComponent implements OnInit {
   formatoSeleccionado: string = '2D';
   
   nuevoHorario: string = '';
-  horarios: string[] = [];
+  horarios: any[] = []; // <-- AHORA GUARDA OBJETOS { hora, sala }
 
   async ngOnInit() {
     this.peliculasEnCartelera = await this.supabase.getPeliculas();
     this.cdr.detectChanges();
   }
 
-  agregarHorario() {
-    if (this.nuevoHorario && !this.horarios.includes(this.nuevoHorario)) {
-      this.horarios.push(this.nuevoHorario);
-      this.horarios.sort();
-      this.nuevoHorario = '';
+// --- CEREBRO: ALGORITMO DE ASIGNACIÓN AUTOMÁTICA DE SALAS ---
+  // Le agregamos el parámetro "formato" a la función
+  encontrarSalaLibre(horaAperturaStr: string, duracionMinutos: number, formato: string): string | null {
+    const horaToMinutos = (hora: string) => {
+      const [h, m] = hora.split(':').map(Number);
+      return h * 60 + m;
+    };
+
+    const nuevoInicio = horaToMinutos(horaAperturaStr);
+    const nuevoFin = nuevoInicio + duracionMinutos + 30; // 30 min de limpieza
+
+    // 1. Creamos la agenda de las 8 salas
+    const ocupacionesPorSala: { [sala: string]: {inicio: number, fin: number}[] } = {};
+    for(let i = 1; i <= 8; i++) ocupacionesPorSala[`Sala ${i}`] = [];
+
+    // 2. Revisamos TODA la base de datos para ver qué salas están ocupadas
+    for (const peli of this.peliculasEnCartelera) {
+      const duracionPeli = parseInt(peli.duracion) || 120; 
+      
+      if (peli.funciones) {
+        for (const funcion of peli.funciones) {
+          for (const horario of funcion.horarios) {
+            const horaStr = typeof horario === 'string' ? horario : horario.hora;
+            const salaStr = typeof horario === 'string' ? 'Sala 1' : horario.sala;
+            
+            if (ocupacionesPorSala[salaStr]) {
+              const inicio = horaToMinutos(horaStr);
+              const fin = inicio + duracionPeli + 30;
+              ocupacionesPorSala[salaStr].push({inicio, fin});
+            }
+          }
+        }
+      }
     }
+
+    // Sumamos a la agenda los horarios que el admin está agregando en este momento
+    for (const h of this.horarios) {
+       const inicio = horaToMinutos(h.hora);
+       const fin = inicio + duracionMinutos + 30;
+       ocupacionesPorSala[h.sala].push({inicio, fin});
+    }
+
+    // --- NUEVA LÓGICA DE HARDWARE POR FORMATO ---
+    let salaInicio = 1;
+    let salaFin = 8;
+
+    if (formato === '2D') {
+      salaInicio = 1;
+      salaFin = 4;   // Salas 1, 2, 3, 4
+    } else if (formato === '3D') {
+      salaInicio = 5;
+      salaFin = 6;   // Salas 5, 6
+    } else if (formato === '4D') {
+      salaInicio = 7;
+      salaFin = 8;   // Salas 7, 8
+    }
+
+    // 3. Buscamos la primera sala libre, pero SOLO dentro del rango permitido para ese formato
+    for (let i = salaInicio; i <= salaFin; i++) {
+      const sala = `Sala ${i}`;
+      const ocupaciones = ocupacionesPorSala[sala];
+      
+      let tieneChoque = false;
+      for (const o of ocupaciones) {
+        if (Math.max(nuevoInicio, o.inicio) < Math.min(nuevoFin, o.fin)) {
+          tieneChoque = true;
+          break; 
+        }
+      }
+
+      if (!tieneChoque) {
+        return sala; 
+      }
+    }
+
+    return null; // Ninguna sala del hardware requerido está libre
+  }
+  // -------------------------------------------------------------
+
+  agregarHorario() {
+    if (!this.nuevoHorario) return;
+
+    const yaExiste = this.horarios.find(h => h.hora === this.nuevoHorario);
+    if (yaExiste) {
+      this.alerta.mostrar('Este horario ya está agregado en la lista actual.', 'info');
+      return;
+    }
+
+    const duracion = parseInt(this.peliculaAEditar.duracion) || 120;
+    
+    // Le pasamos this.formatoSeleccionado al algoritmo
+    const salaAsignada = this.encontrarSalaLibre(this.nuevoHorario, duracion, this.formatoSeleccionado);
+
+    if (!salaAsignada) {
+      this.alerta.mostrar(`No hay salas ${this.formatoSeleccionado} disponibles a las ${this.nuevoHorario}. Todas tienen funciones superpuestas.`, 'error');
+      return;
+    }
+
+    this.horarios.push({ hora: this.nuevoHorario, sala: salaAsignada });
+    this.horarios.sort((a, b) => a.hora.localeCompare(b.hora));
+    this.nuevoHorario = '';
   }
 
-  eliminarHorario(horarioBorrar: string) {
-    this.horarios = this.horarios.filter(h => h !== horarioBorrar);//al hacer el click lo borra
+  eliminarHorario(horarioBorrar: any) {
+    // Eliminamos filtrando por la hora
+    this.horarios = this.horarios.filter(h => h.hora !== horarioBorrar.hora);
   }
 
   async guardarCambios() {

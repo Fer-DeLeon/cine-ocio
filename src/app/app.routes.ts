@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { roleGuard } from '../services/role';
 
 export const routes: Routes = [
   {
@@ -11,11 +12,15 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
-    loadComponent: () => import('./components/panel-admin/panel-admin').then(m => m.PanelAdminComponent)
+    loadComponent: () => import('./components/panel-admin/panel-admin').then(m => m.PanelAdminComponent),
+    canActivate: [roleGuard],
+    data: { roles: ['admin'] }
   },
   {
     path: 'admin/modificar-peliculas',
-    loadComponent: () => import('./components/admin-peliculas/admin-peliculas').then(m => m.AdminPeliculasComponent)
+    loadComponent: () => import('./components/admin-peliculas/admin-peliculas').then(m => m.AdminPeliculasComponent),
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'supervisor'] }
   },
   {
     path: 'peliculas/:id',
@@ -43,7 +48,15 @@ export const routes: Routes = [
   },
   {
     path: 'admin/modificar-candy',
-    loadComponent: () => import('./components/modificar-candy/modificar-candy').then(m => m.ModificarCandyComponent)
+    loadComponent: () => import('./components/modificar-candy/modificar-candy').then(m => m.ModificarCandyComponent),
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'supervisor'] }
+  },
+  {
+    path: 'supervisor',
+    loadComponent: () => import('./components/panel-supervisor/panel-supervisor').then(m => m.PanelSupervisorComponent),
+    canActivate: [roleGuard],
+    data: { roles: ['supervisor'] } 
   },
   {
     path: 'resumen',
@@ -56,6 +69,12 @@ export const routes: Routes = [
     {
     path: 'graficos/ventas',
     loadComponent: () => import('./components/graficos-admin/graficos-admin').then(m => m.GraficosAdminComponent)
+  },
+  {
+    path: 'empleado/validar',
+    loadComponent: () => import('./components/validador-entradas/validador-entradas').then(m => m.ValidadorEntradasComponent),
+    canActivate: [roleGuard],
+    data: { roles: ['admin', , 'empleado'] }
   },
   {
     path: '',

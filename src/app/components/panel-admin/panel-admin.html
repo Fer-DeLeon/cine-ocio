@@ -21,6 +21,9 @@
             <img [src]="'https://image.tmdb.org/t/p/w500' + peliculaEncontrada.poster_path" alt="Poster" style="width: 150px; border-radius: 4px;">
             <div class="info-preview">
               <h3 style="color: white; margin-top: 0;">{{ peliculaEncontrada.title }}</h3>
+              <span style="background: #cda434; color: black; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; margin-bottom: 10px; display: inline-block;">
+                {{ peliculaEncontrada.restriccion_edad }}
+              </span>
               <p style="font-size: 16px; color: #ccc;">{{ peliculaEncontrada.overview }}</p>
               <button class="btn-guardar" style="margin-top: 15px;" (click)="guardarEnCineOcio()">Agregar a nuestra Cartelera</button>
             </div>

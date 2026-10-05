@@ -42,10 +42,12 @@
           <h4 class="titulo-funcion">{{ formatoSeleccionado }} · {{ idiomaSeleccionado | uppercase }}</h4>
           
           <div class="lista-horarios">
-            @for (horario of horarios; track horario) {
+            <!-- Cambiamos el track a horario.hora -->
+            @for (horario of horarios; track horario.hora) {
               
               <div class="btn-horario" (click)="eliminarHorario(horario)" title="Click para borrar">
-                {{ horario }} hs
+                <!-- Mostramos la hora y la sala asignada por el sistema -->
+                {{ horario.hora }} hs ({{ horario.sala }})
               </div>
             }
             @if (horarios.length === 0) {

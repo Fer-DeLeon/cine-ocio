@@ -1,0 +1,160 @@
+.validador-container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: 70vh;
+}
+
+.header-validador {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header-validador h2 {
+  color: var(--ochre-light, #d8af0c);
+  font-size: 2rem;
+  margin-bottom: 5px;
+}
+
+.caja-escaneo {
+  background-color: #1a1a1a;
+  border: 1px solid var(--brown-dark, #333);
+  padding: 30px;
+  border-radius: 8px;
+  margin-bottom: 30px;
+}
+
+.input-grupo {
+  display: flex;
+  gap: 15px;
+}
+
+.input-grupo input {
+  flex: 1;
+  padding: 15px;
+  background-color: #0d0d0d;
+  border: 1px solid #444;
+  color: white;
+  border-radius: 4px;
+  font-size: 1.1rem;
+}
+
+.input-grupo input:focus {
+  outline: none;
+  border-color: var(--ochre-light, #d8af0c);
+}
+
+.btn-validar {
+  background-color: var(--ochre-light, #d8af0c);
+  color: black;
+  font-weight: bold;
+  border: none;
+  padding: 0 30px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: 0.2s;
+  text-transform: uppercase;
+}
+
+.btn-validar:disabled {
+  background-color: #555;
+  color: #888;
+  cursor: not-allowed;
+}
+
+.resultado-tarjeta {
+  padding: 30px;
+  border-radius: 8px;
+  text-align: center;
+  animation: aparecer 0.3s ease-out;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.resultado-tarjeta.exito {
+  background-color: rgba(46, 204, 113, 0.1);
+  border: 2px solid #2ecc71;
+}
+
+.resultado-tarjeta.error {
+  background-color: rgba(231, 76, 60, 0.1);
+  border: 2px solid #e74c3c;
+}
+
+.icono-resultado {
+  font-size: 4rem;
+  margin-bottom: 15px;
+}
+
+.exito .icono-resultado { color: #2ecc71; }
+.error .icono-resultado { color: #e74c3c; }
+
+.mensaje-texto {
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+  color: white;
+}
+
+.ticket-detalles {
+  background-color: rgba(0, 0, 0, 0.5);
+  padding: 20px;
+  border-radius: 6px;
+  text-align: left;
+  display: inline-block;
+  min-width: 60%;
+}
+
+.ticket-detalles p {
+  margin: 10px 0;
+  font-size: 1.1rem;
+}
+
+.candy-incluido {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px dashed #666;
+}
+
+.candy-incluido ul {
+  list-style: none;
+  padding-left: 0;
+  color: var(--ochre-light, #d8af0c);
+  font-weight: bold;
+}
+
+/* ESTILOS DE LA CÁMARA */
+.btn-camara {
+  background-color: #d8af0c;
+  color: black;
+  border: 2px solid var(--ochre-light, #d8af0c);
+  padding: 12px 25px;
+  font-size: 1.1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  width: 600px;
+}
+
+.btn-camara:hover {
+  background-color: rgba(216, 175, 12, 0.2);
+  color: var(--ochre-light, #d8af0c);
+}
+
+.contenedor-camara {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto 20px auto;
+  border: 3px dashed var(--ochre-light, black);
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

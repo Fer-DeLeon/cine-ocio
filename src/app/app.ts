@@ -22,6 +22,7 @@ export class App implements OnInit {
 
   precioCombo = this.supabase.precioComboDestacado; 
   apiKey = 'fc9f4929df522ea4cc0981cc54a29b1e';
+  fechaEstrenoVisual = '';
 
   sesionActiva = false;
   nombreUsuario = '';
@@ -82,6 +83,10 @@ export class App implements OnInit {
         imagen: peliPreventa.imagen,
         peliculaCompleta: peliPreventa
       };
+      if (peliPreventa.fecha_estreno) {
+        const fecha = new Date(peliPreventa.fecha_estreno + 'T00:00:00');
+        this.fechaEstrenoVisual = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long' }).format(fecha);
+      }
     } else {
       this.estrenoProximo = { 
         titulo: 'Próximamente', 

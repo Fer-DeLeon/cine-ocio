@@ -36,7 +36,8 @@ export class SupabaseService {
     entradasVip: 0,
     precioVip: 7000,
     candy: [] as any[],
-    esPreventa: false
+    esPreventa: false,
+    asientosSeleccionados: [] as string[]
   });
 
   constructor() {
@@ -178,21 +179,30 @@ export class SupabaseService {
     return true;
   }
 
-  async getPeliculaEnPreventaLocal() {
-    const { data: peliculas, error } = await this.supabase.from('peliculas').select('*').not('fecha_estreno', 'is', null);
+async getPeliculaEnPreventaLocal() {
+    const { data: peliculas, error } = await this.supabase
+      .from('peliculas')
+      .select('*')
+      .not('fecha_estreno', 'is', null);
+
     if (error || !peliculas) return null;
 
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
+    const manana = new Date();
+    manana.setDate(manana.getDate() + 1);
+    manana.setHours(0, 0, 0, 0);
+
     const limite = new Date();
-    limite.setDate(hoy.getDate() + 7);
+    limite.setDate(limite.getDate() + 7);
     limite.setHours(23, 59, 59, 999);
 
     const peliculaPreventa = peliculas.find(peli => {
       if (!peli.fecha_estreno) return false;
+      
       const fechaEstreno = new Date(peli.fecha_estreno + 'T00:00:00'); 
-      return fechaEstreno >= hoy && fechaEstreno <= limite;
+      
+      return fechaEstreno >= manana && fechaEstreno <= limite;
     });
+
     return peliculaPreventa || null; 
   }
 
@@ -341,6 +351,130 @@ export class SupabaseService {
   async insertarResena(resena: any) {
     const { error } = await this.supabase.from('resenas').insert([resena]);
     if (error) throw error;
+    return true;
+  }
+
+  // ==========================================
+  // METODOS DE SALAS Y ASIENTOS EN VIVO (Realtime)
+  // ==========================================
+
+  // 1. Trae los asientos que ya están ocupados cuando entramos a la página
+  async getAsientosOcupados(pelicula: string, dia: string, horario: string, sala: string) {
+    const { data, error } = await this.supabase
+      .from('asientos_ocupados')
+      .select('butaca_id')
+      .eq('pelicula', pelicula)
+      .eq('dia', dia)
+      .eq('horario', horario)
+      .eq('sala', sala);
+
+    if (error) {
+      console.error('Error obteniendo asientos:', error);
+      return [];
+    }
+    
+    // Desarmamos los textos agrupados ("A1, A2") en elementos individuales ['A1', 'A2']
+    let asientosLimpios: string[] = [];
+    data.forEach(fila => {
+      if (fila.butaca_id) {
+        // Separamos por la coma y le quitamos los espacios en blanco a cada uno
+        const separados = fila.butaca_id.split(',').map((b: string) => b.trim());
+        asientosLimpios.push(...separados);
+      }
+    });
+    
+    return asientosLimpios; 
+  } 
+
+  // 2. Guarda los asientos cuando el usuario confirma la compra
+  async ocuparAsientos(asientos: any[]) {
+    const { error } = await this.supabase.from('asientos_ocupados').insert(asientos);
+    if (error) throw error;
+    return true;
+  }
+
+  // 3. (CLASE 6) Nos suscribimos a la base de datos para escuchar cuando alguien compra un asiento
+  suscribirseAsientosEnVivo(callback: (nuevoAsiento: any) => void) {
+    return this.supabase
+      .channel('cambios-asientos')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'asientos_ocupados' },
+        (payload) => {
+          // Cuando detecta un insert en la tabla, avisa a nuestro componente
+          callback(payload.new);
+        }
+      )
+      .subscribe();
+  }
+
+  removerSuscripcionRealtime(canal: any) {
+    if (this.supabase) {
+      this.supabase.removeChannel(canal);
+    }
+  }
+
+  async validarTicket(ticketId: string): Promise<{ exito: boolean, mensaje: string, ticket?: any }> {
+    try {
+      // 1. Buscamos el ticket en la BD
+      const { data: ticket, error: errorBusqueda } = await this.supabase
+        .from('tickets')
+        .select('*')
+        .eq('id', ticketId)
+        .single();
+
+      if (errorBusqueda || !ticket) {
+        return { exito: false, mensaje: 'Entrada no encontrada o código inválido.' };
+      }
+
+      // 2. Verificamos el estado
+      if (ticket.estado === 'cancelado') {
+        return { exito: false, mensaje: 'Esta entrada fue CANCELADA y se devolvió el dinero.' };
+      }
+
+      if (ticket.usado === true) {
+        return { exito: false, mensaje: '¡ALERTA! Esta entrada YA FUE USADA anteriormente.' };
+      }
+
+      // 3. Si está todo OK, la marcamos como usada para que nadie más la pueda usar
+      const { error: errorUpdate } = await this.supabase
+        .from('tickets')
+        .update({ usado: true })
+        .eq('id', ticketId);
+
+      if (errorUpdate) throw errorUpdate;
+
+      return { exito: true, mensaje: 'Entrada validada correctamente. ¡Puede ingresar!', ticket: ticket };
+    } catch (error) {
+      console.error('Error validando ticket:', error);
+      return { exito: false, mensaje: 'Error de conexión al validar.' };
+    }
+  }
+
+  async obtenerConfiguracionSala(salaId: number = 1) {
+    const { data, error } = await this.supabase
+      .from('salas')
+      .select('*')
+      .eq('id', salaId)
+      .single();
+    
+    if (error) {
+      console.error('Error al obtener sala:', error);
+      return null;
+    }
+    return data;
+  }
+
+  async actualizarConfiguracionSala(salaId: number, config: any) {
+    const { error } = await this.supabase
+      .from('salas')
+      .update(config)
+      .eq('id', salaId);
+    
+    if (error) {
+      console.error('Error actualizando sala:', error);
+      return false;
+    }
     return true;
   }
 }

@@ -1,0 +1,142 @@
+.panel-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.header-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin-bottom: 40px;
+}
+
+.btn-volver {
+  position: absolute;
+  left: 0;
+  background-color: var(--ochre-light, #d8af0c);
+  color: black;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-panel h2 {
+  color: white;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.menu-lista {
+  background-color: #161616;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25px 30px;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 1.1rem;
+  border-bottom: 1px solid #333;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  text-transform: uppercase;
+}
+
+.menu-item:hover {
+  background-color: #222;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+/* -- ESTILOS DEL FORMULARIO DESPLEGABLE -- */
+.contenido-desplegable {
+  background-color: #0d0d0d;
+  padding: 30px;
+  border-bottom: 1px solid #333;
+}
+
+.fila-campos {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 15px;
+}
+
+.campo-grupo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.campo-grupo label {
+  color: #888;
+  font-size: 0.85rem;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+.campo-grupo input {
+  background-color: #1a1a1a;
+  border: 1px solid #444;
+  color: white;
+  padding: 12px;
+  border-radius: 4px;
+}
+
+.campo-grupo input:focus {
+  border-color: var(--ochre-light, #d8af0c);
+  outline: none;
+}
+
+.mini-titulo {
+  color: var(--ochre-light, #d8af0c);
+  font-size: 1rem;
+  margin: 25px 0 15px 0;
+  text-transform: uppercase;
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.msj-verde { color: #2ecc71; font-weight: bold; }
+
+.btn-guardar {
+  background-color: var(--ochre-light, #d8af0c);
+  color: black;
+  font-weight: bold;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.icono-flecha {
+  font-size: 0.9rem;
+  transition: transform 0.3s;
+}
+.icono-flecha.rotada {
+  transform: rotate(180deg);
+}

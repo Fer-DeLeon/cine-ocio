@@ -49,7 +49,10 @@
     </div>
   }
 
-  <div class="accion-continuar">
+ <div class="accion-continuar">
+    <button class="btn-volver" (click)="volver()">
+      Volver
+    </button>
     <button class="btn-continuar" [disabled]="butacasSeleccionadas().length === 0" (click)="continuarCompra()">
       Continuar
     </button>

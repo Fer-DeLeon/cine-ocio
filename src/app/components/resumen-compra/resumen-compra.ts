@@ -155,7 +155,7 @@ export class ResumenCompraComponent implements OnInit {
   cancelarCompra() {
     this.supabase.carrito.set({
       pelicula: null, dia: '', formato: '', idioma: '', horario: '', sala: 'Sala 1',
-      entradasComunes: 0, precioComun: 5000, entradasVip: 0, precioVip: 7000, candy: [], esPreventa: false
+      entradasComunes: 0, precioComun: 5000, entradasVip: 0, precioVip: 7000, candy: [], esPreventa: false, asientosSeleccionados: []
     });
     this.router.navigate(['/home']);
   }
@@ -174,7 +174,6 @@ export class ResumenCompraComponent implements OnInit {
 
     html2pdf().set(opcionesPdf).from(elementoParaConvertir).save().then(() => {
       this.alerta.mostrar('¡Compra finalizada! Tu entrada se descargó en PDF.', 'exito');
-      this.cancelarCompra(); 
     });
   }
 
@@ -208,6 +207,18 @@ export class ResumenCompraComponent implements OnInit {
   }
 
   async finalizarCompra() {
+    const pelicula = this.carrito().pelicula;
+    
+    if (pelicula && (pelicula.restriccion_edad === '+13' || pelicula.restriccion_edad === '+18')) {
+      const edadAviso = pelicula.restriccion_edad.replace('+', ''); 
+      const confirmacion = await this.alerta.confirmar(`Esta película es apta para mayores de ${edadAviso} años. En caso de ser menor de esa edad, no podrás ingresar sin un adulto. ¿Deseás continuar con la compra?`);
+      
+      if (!confirmacion) {
+        return; 
+      }
+    }
+    // -------------------------------------------
+
     this.procesandoCompra.set(true);
 
     const datosBD = {
@@ -222,6 +233,25 @@ export class ResumenCompraComponent implements OnInit {
     };
 
     const idGenerado = await this.supabase.generarTicketBd(datosBD);
+
+    // --- NUEVO: GUARDAR LOS ASIENTOS EN LA BASE DE DATOS ---
+    if (idGenerado && this.carrito().asientosSeleccionados && this.carrito().asientosSeleccionados.length > 0) {
+      try {
+        // Armamos UN SOLO paquete juntando las butacas con comas
+        const compraAgrupada = {
+          pelicula: this.carrito().pelicula?.titulo || 'Desconocida',
+          dia: this.carrito().dia,
+          horario: this.carrito().horario,
+          sala: this.carrito().sala || 'Sala 1',
+          butaca_id: this.carrito().asientosSeleccionados.join(', ') // Resultado: "Q14, Q13, P13"
+        };
+
+        // Lo mandamos como un array de 1 solo elemento
+        await this.supabase.ocuparAsientos([compraAgrupada]);
+      } catch (error) {
+        console.error('Error al guardar las butacas:', error);
+      }
+    }
 
     if (idGenerado) {
       this.ticketGeneradoId.set(idGenerado);
@@ -247,12 +277,12 @@ export class ResumenCompraComponent implements OnInit {
         }
       }
 
-      setTimeout(() => {
-        this.descargarPDF();
-      }, 1000);
+      this.procesandoCompra.set(false);
+
     } else {
       this.alerta.mostrar('Hubo un error al procesar el pago.', 'error');
       this.procesandoCompra.set(false);
     }
   }
+
 }

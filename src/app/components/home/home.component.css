@@ -1,6 +1,7 @@
 .carrusel-section {
   width: 100%;
   position: relative; 
+  margin-top: 75px;
 }
 
 .carrusel-contenedor {

@@ -27,11 +27,15 @@ export class PeliculaDetalleComponent implements OnInit {
 
   idiomasDisponibles: string[] = [];
   formatosDisponibles: string[] = [];
-  horariosDisponibles: string[] = [];
-
+  
+  // AHORA GUARDAMOS OBJETOS, NO STRINGS
+  horariosDisponibles: {hora: string, sala: string}[] = []; 
+  
   idiomaSeleccionado: string = '';
   formatoSeleccionado: string = '';
-  horarioSeleccionado: string = '';
+  
+  // AHORA GUARDAMOS EL OBJETO SELECCIONADO
+  horarioSeleccionado: any = null; 
 
   diasDisponibles: { valor: Date, formatoTexto: string }[] = [];
   diaSeleccionado: Date | null = null;
@@ -48,7 +52,6 @@ export class PeliculaDetalleComponent implements OnInit {
         this.pelicula.calificacionPromedio = 4;
         this.pelicula.comentarios = [];
 
-        if (this.pelicula) {
         const resenasDB = await this.supabase.getResenasPorPelicula(this.pelicula.titulo);
         
         if (resenasDB && resenasDB.length > 0) {
@@ -64,9 +67,8 @@ export class PeliculaDetalleComponent implements OnInit {
           this.pelicula.calificacionPromedio = 0; 
           this.pelicula.comentarios = [];
         }
-        // --------------------------------
 
-        //vemos si es preventa
+        // Vemos si es preventa
         if (this.pelicula.fecha_estreno) {
           const fechaEstreno = new Date(this.pelicula.fecha_estreno + 'T00:00:00');
           const hoy = new Date();
@@ -80,9 +82,6 @@ export class PeliculaDetalleComponent implements OnInit {
 
         this.procesarFunciones();
       }
-
-        this.procesarFunciones();
-      }
     }
     
     this.generarDiasSemanaCine(); 
@@ -90,11 +89,11 @@ export class PeliculaDetalleComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-generarDiasSemanaCine() {
+  generarDiasSemanaCine() {
     let fechaInicio = new Date();
     fechaInicio.setHours(0, 0, 0, 0);
 
-    if (this.pelicula && this.pelicula.fecha_estreno) {  // Si la película tiene fecha de estreno en el futuro, los días arrancan desde ahí
+    if (this.pelicula && this.pelicula.fecha_estreno) {  
       const fechaEstreno = new Date(this.pelicula.fecha_estreno + 'T00:00:00');
       if (fechaEstreno > fechaInicio) {
         fechaInicio = fechaEstreno; 
@@ -111,7 +110,6 @@ generarDiasSemanaCine() {
     let diaIterador = new Date(fechaInicio);
     let opciones = [];
 
-    // Corta siempre el miércoles de esa semana (día 3)
     while (true) {
       opciones.push({
         valor: new Date(diaIterador),
@@ -127,7 +125,7 @@ generarDiasSemanaCine() {
     this.diasDisponibles = opciones;
   }
 
-procesarFunciones() {
+  procesarFunciones() {
     if (this.pelicula && this.pelicula.funciones) {
       this.idiomasDisponibles = [...new Set<string>(this.pelicula.funciones.map((f: any) => f.idioma))];
     }
@@ -136,7 +134,7 @@ procesarFunciones() {
   seleccionarIdioma(idioma: string) {
     this.idiomaSeleccionado = idioma;
     this.formatoSeleccionado = '';
-    this.horarioSeleccionado = '';
+    this.horarioSeleccionado = null; // LIMPIAMOS
     
     const funcionesFiltradas = this.pelicula.funciones.filter((f: any) => f.idioma === idioma);
     
@@ -146,14 +144,56 @@ procesarFunciones() {
 
   seleccionarFormato(formato: string) {
     this.formatoSeleccionado = formato;
-    this.horarioSeleccionado = '';
+    this.horarioSeleccionado = null; // Limpiamos selección anterior
 
     const funcion = this.pelicula.funciones.find((f: any) => f.idioma === this.idiomaSeleccionado && f.formato === formato);
-    this.horariosDisponibles = funcion ? funcion.horarios : [];
+    
+    if (funcion && funcion.horarios) {
+      // 1. Convertimos los horarios al formato objeto
+      let horariosValidos = funcion.horarios.map((h: any) => {
+        if (typeof h === 'string') {
+          return { hora: h, sala: 'Sala 1' };
+        }
+        return h;
+      });
+
+      // 2. FILTRO DE TIEMPO REAL: Si el día elegido es HOY, filtramos las horas que ya pasaron
+      if (this.diaSeleccionado) {
+        const ahora = new Date();
+        const esHoy = this.diaSeleccionado.getDate() === ahora.getDate() &&
+                      this.diaSeleccionado.getMonth() === ahora.getMonth() &&
+                      this.diaSeleccionado.getFullYear() === ahora.getFullYear();
+
+        if (esHoy) {
+          const horaActual = ahora.getHours();
+          const minutoActual = ahora.getMinutes();
+
+          horariosValidos = horariosValidos.filter((h: any) => {
+            const partes = h.hora.split(':');
+            const horaFuncion = parseInt(partes[0], 10);
+            const minutoFuncion = parseInt(partes[1], 10);
+
+            // Solo conservamos la función si su hora es mayor a la actual, 
+            // o si es la misma hora pero faltan minutos para que empiece.
+            if (horaFuncion > horaActual) {
+              return true;
+            } else if (horaFuncion === horaActual && minutoFuncion > minutoActual) {
+              return true;
+            }
+            return false; 
+          });
+        }
+      }
+
+      this.horariosDisponibles = horariosValidos;
+    } else {
+      this.horariosDisponibles = [];
+    }
   }
 
-  seleccionarHorario(horario: string) {
-    this.horarioSeleccionado = horario;
+  // Ahora recibimos un OBJETO
+  seleccionarHorario(horarioObjeto: any) {
+    this.horarioSeleccionado = horarioObjeto;
   }
 
   seleccionarDia(dia: Date, texto: string) {
@@ -161,7 +201,7 @@ procesarFunciones() {
     this.diaTextoSeleccionado = texto;
     this.idiomaSeleccionado = '';
     this.formatoSeleccionado = '';
-    this.horarioSeleccionado = '';
+    this.horarioSeleccionado = null; // LIMPIAMOS
   }
 
   continuarCompra() {
@@ -172,12 +212,15 @@ procesarFunciones() {
         dia: this.diaTextoSeleccionado,
         idioma: this.idiomaSeleccionado,
         formato: this.formatoSeleccionado,
-        horario: this.horarioSeleccionado
+        // DESARMAMOS EL OBJETO: Pasamos la hora y la sala al carrito
+        horario: this.horarioSeleccionado.hora,
+        sala: this.horarioSeleccionado.sala
       }));
 
       this.router.navigate(['/sala-cine']);
     }
   }
+  
   toggleComentarios() {
     this.mostrarComentarios = !this.mostrarComentarios;
   }

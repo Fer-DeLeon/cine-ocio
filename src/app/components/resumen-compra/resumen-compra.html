@@ -6,14 +6,15 @@
     <!-- Datos de la Película -->
     <section class="info-pelicula">
       <div class="columna-info">
-        <p><strong>Pelicula:</strong> {{ carrito().pelicula?.titulo }}</p>
-        <p><strong>Día:</strong> {{ carrito().dia }}</p>
-        <p><strong>Horario:</strong> {{ carrito().horario }}</p>
+        <p><strong>Pelicula: </strong> {{ carrito().pelicula?.titulo }}</p>
+        <p><strong>Día: </strong> {{ carrito().dia }}</p>
+        <p><strong>Horario: </strong> {{ carrito().horario }}</p>
+        <p><strong>Sala: </strong> {{ carrito().sala }}</p>
+        <p><strong>Butacas: </strong> <span>{{ carrito().asientosSeleccionados.join(', ') }}</span></p>
       </div>
       <div class="columna-tipo">
         <p><strong>Tipo:</strong> {{ carrito().formato }}</p>
         <p><strong>Lenguaje:</strong> {{ carrito().idioma }}</p>
-        <p><strong>Sala:</strong> {{ carrito().sala }}</p>
       </div>
     </section>
 
@@ -96,8 +97,8 @@
         <p style="text-align: center; margin-bottom: 15px; font-size: 16px;">¿Quiere utilizar sus puntos o créditos para realizar la compra?</p>
         
         <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 20px;">
-          <span style="cursor: pointer; font-weight: bold;" [style.color]="!usarBilletera() ? '#cda434' : '#fff'" (click)="usarBilletera.set(false)">NO</span>
-          <span style="cursor: pointer; font-weight: bold;" [style.color]="usarBilletera() ? '#cda434' : '#fff'" (click)="usarBilletera.set(true)">SI</span>
+          <span style="cursor: pointer; font-weight: bold;" [style.color]="!usarBilletera() ? '#d8af0c' : '#fff'" (click)="usarBilletera.set(false)">NO</span>
+          <span style="cursor: pointer; font-weight: bold;" [style.color]="usarBilletera() ? '#d8af0c' : '#fff'" (click)="usarBilletera.set(true)">SI</span>
         </div>
 
         @if (usarBilletera()) {
@@ -107,7 +108,7 @@
               <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;">
                 <div>
                   <label style="display: block; margin-bottom: 5px;">¿Qué producto quiere pagar con puntos?</label>
-                  <label style="color: #cda434; font-size: 14px">Puntos disponibles: <strong>{{ puntosUsuario() - puntosUsadosTotal() }}</strong></label>
+                  <label style="color: #d8af0c; font-size: 14px">Puntos disponibles: <strong>{{ puntosUsuario() - puntosUsadosTotal() }}</strong></label>
                 </div>
                 
                 <div style="display: flex; flex-direction: column; align-items: flex-end;">
@@ -138,14 +139,14 @@
                 <label>¿Cuántos créditos quiere usar?</label>
                 <div style="display: flex; flex-direction: column; align-items: flex-end;">
                   <input type="number" [max]="creditoUsuario()" min="0" placeholder="0" (input)="actualizarCredito($event)" style="padding: 5px; width: 100px; text-align: right; background: #333; color: white; border: 1px solid #666;">
-                  <label style="color: #cda434; margin-top: 5px; text-align: left">Crédito total: ${{ creditoUsuario() }}</label>
+                  <label style="color: #d8af0c; margin-top: 5px; text-align: left">Crédito total: ${{ creditoUsuario() }}</label>
                 </div>
               </div>
             }
             
             <div style="text-align: right; margin-top: 10px; border-top: 1px dashed #555; padding-top: 10px; font-size: 14px;">
-              <p>Descuento por Puntos: <span style="color: #cda434;">- $ {{ descuentoPorPuntos() }}</span></p>
-              <p>Crédito aplicado: <span style="color: #cda434;">- $ {{ creditoAplicado() }}</span></p>
+              <p>Descuento por Puntos: <span style="color: #d8af0c;">- $ {{ descuentoPorPuntos() }}</span></p>
+              <p>Crédito aplicado: <span style="color: #d8af0c;">- $ {{ creditoAplicado() }}</span></p>
             </div>
           </div>
         }
@@ -171,20 +172,23 @@
 } 
 <!-- ESTADO 2: MOSTRAR TICKET PARA EL PDF (Solo cuando ya se generó el ID) -->
 @else {
-  <div class="mensaje-exito">
-    <h2>¡Pago Exitoso! Generando tu entrada...</h2>
+  <!-- NUEVOS TEXTOS SOLICITADOS -->
+  <div class="mensaje-exito" style="text-align: center; margin-bottom: 20px;">
+    <h2 style="color: #d8af0c; font-size: 28px; text-transform: uppercase;">COMPRA REALIZADA CON EXITO</h2>
+    <p style="color: white; font-size: 16px;">A continuación tenes la entrada que tenes que presentar para ingresar a la sala.</p>
   </div>
 
   <div class="ticket-imprimible" style="padding: 20px; background: white; color: black; border: 2px dashed #ccc; max-width: 600px; margin: 0 auto;">
-    <h1 style="text-align: center; color: #cda434;">CINE OCIO</h1>
-    <h3 style="text-align: center;">TICKET OFICIAL</h3>
+    <h1 style="text-align: center; color: #d8af0c; margin-bottom: 5px;">CINE OCIO</h1>
+    <h3 style="text-align: center; margin-top: 0;">TICKET OFICIAL</h3>
     <hr>
     <p><strong>Película:</strong> {{ carrito().pelicula?.titulo }}</p>
     <p><strong>Día:</strong> {{ carrito().dia }}</p>
-    <p><strong>Día y Horario:</strong> {{ carrito().horario }}</p>
+    <p><strong>Horario:</strong> {{ carrito().horario }}</p>
     <p><strong>Sala:</strong> {{ carrito().sala }}</p>
+    <!-- NUEVO: Butacas en el ticket final -->
+    <p><strong>Butacas:</strong> {{ carrito().asientosSeleccionados.join(', ') }}</p>
     
-    <!-- NUEVO: Detalle del Candy Bar para el empleado -->
     @if (carrito().candy.length > 0) {
       <p><strong>Candy Bar incluido:</strong></p>
       <ul style="margin-top: 0; padding-left: 20px; font-size: 14px;">
@@ -194,7 +198,6 @@
       </ul>
     }
 
-    <!-- Actualizado para mostrar el Total Final Real abonado -->
     <p><strong>Total Abonado:</strong> $ {{ totalAPagarFinal() }}</p>
     <hr>
     
@@ -208,7 +211,19 @@
         [allowEmptyString]="true">
       </qrcode>
       
-      <p style="font-size: 10px; color: #999;">ID: {{ ticketGeneradoId() }}</p>
+      <p style="font-size: 14px; color: #000;">ID: {{ ticketGeneradoId() }}</p>
     </div>
+  </div>
+
+  <!-- NUEVO: BOTONES DE ACCIÓN PARA EL TICKET -->
+  <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px;">    
+    <!-- Botón Salir (usa cancelarCompra para limpiar el carrito y volver al home) -->
+    <button (click)="cancelarCompra()" style="background-color: #333; color: white; border: 1px solid #666; padding: 15px 30px; font-size: 16px; font-weight: bold; cursor: pointer; border-radius: 5px; text-transform: uppercase;">
+      SALIR
+    </button>
+    <!-- Botón Descargar -->
+    <button (click)="descargarPDF()" style="background-color: #d8af0c; color: black; border: none; padding: 15px 30px; font-size: 16px; font-weight: bold; cursor: pointer; border-radius: 5px; text-transform: uppercase;">
+      DESCARGAR PDF
+    </button>
   </div>
 }

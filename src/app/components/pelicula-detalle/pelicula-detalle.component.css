@@ -9,6 +9,8 @@
   background-color: #1a1a1a;
   border-radius: 8px;
   overflow: hidden;
+  object-fit: contain; 
+  object-position: center;
 }
 
 .vertical-text {
@@ -125,7 +127,7 @@
 }
 
 .btn-continuar {
-  background-color: white;
+  background-color: #d8af0c;
   color: black;
   font-weight: bold;
   font-size: 1.1rem;

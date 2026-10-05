@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Location, CommonModule } from '@angular/common';
 import { SupabaseService } from '../../../services/supabase';
 import { Router } from '@angular/router'; 
 
@@ -24,6 +24,7 @@ export class CandyBarComponent implements OnInit {
   supabase = inject(SupabaseService);
   router = inject(Router);
   cdr = inject(ChangeDetectorRef);
+  location = inject(Location);
   
   productos: ProductoCandy[] = [];
   categoriaActiva: string = 'GENERAL'; 
@@ -98,6 +99,10 @@ export class CandyBarComponent implements OnInit {
     }));
 
     this.router.navigate(['/resumen']); 
+  }
+
+  volver() {
+    this.location.back();
   }
 
 }

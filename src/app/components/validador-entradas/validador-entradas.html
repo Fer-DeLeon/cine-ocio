@@ -1,0 +1,96 @@
+<div class="validador-container">
+  
+  <div class="header-validador">
+    <h2>VALIDAR ENTRADA</h2>
+    <p>Escaneá el código QR o ingresá el ID manualmente</p>
+  </div>
+
+  <div class="caja-escaneo">
+    
+    <div style="text-align: center; margin-bottom: 20px;">
+      <button class="btn-camara" (click)="toggleCamara()" style="background-color: #d8af0c; color: black;">
+        {{ camaraActiva() ? 'CERRAR CÁMARA ✖' : 'ESCANEAR QR CON CÁMARA' }}
+      </button>
+    </div>
+
+    <!-- El visor de la cámara web -->
+    @if (camaraActiva()) {
+      
+      <!-- Menú desplegable: Solo aparece si encuentra MÁS DE UNA cámara -->
+      @if (camarasDisponibles.length > 1) {
+        <div style="text-align: center; margin-bottom: 15px;">
+          <select (change)="cambiarCamara($event)" style="padding: 8px; background: #333; color: white; border: 1px solid #d8af0c; border-radius: 4px;">
+            @for (camara of camarasDisponibles; track camara.deviceId) {
+              <option [value]="camara.deviceId">{{ camara.label || 'Cámara ' + ($index + 1) }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      <div class="contenedor-camara">
+        <!-- LE SACAMOS EL [enable] PARA EVITAR EL DOBLE ENCENDIDO -->
+        <zxing-scanner
+          [device]="dispositivoActual" 
+          (scanSuccess)="manejarEscaneo($event)"
+          (scanError)="manejarErrorEscaneo($event)" 
+          (camerasFound)="manejarCamarasEncontradas($event)"
+          (camerasNotFound)="manejarErrorCamara('No se encontraron cámaras conectadas.')"
+        ></zxing-scanner>
+        
+        @if (errorCamara()) {
+          <div style="position: absolute; color: white; background: rgba(255,0,0,0.8); padding: 10px; text-align: center; border-radius: 4px; margin: 10px;">
+            ⚠️ {{ errorCamara() }}
+          </div>
+        }
+      </div>
+    }
+
+    <hr style="border-color: #333; margin-bottom: 20px; margin-top: 20px;">
+
+    <!-- El input manual -->
+    <div class="input-grupo">
+      <input 
+        #inputCodigo
+        type="text" 
+        [ngModel]="codigoInput()" 
+        (ngModelChange)="codigoInput.set($event)"
+        (keyup.enter)="procesarCodigo()"
+        placeholder="O ingresá el ID manualmente..."
+        [disabled]="procesando()">
+      <button class="btn-validar" (click)="procesarCodigo()" [disabled]="procesando() || !codigoInput()">
+        VALIDAR
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULTADO DE LA VALIDACIÓN -->
+  @if (estadoValidacion() !== null) {
+    <div class="resultado-tarjeta" [ngClass]="estadoValidacion()">
+      
+      <div class="icono-resultado">
+        @if (estadoValidacion() === 'exito') { <span>✓</span> } 
+        @else { <span>✕</span> }
+      </div>
+
+      <h3 class="mensaje-texto">{{ mensajeValidacion() }}</h3>
+
+      @if (estadoValidacion() === 'exito' && ticketValidado()) {
+        <div class="ticket-detalles">
+          <p><strong>Película:</strong> {{ ticketValidado().pelicula }}</p>
+          <p><strong>Función:</strong> {{ ticketValidado().fecha_funcion }} - {{ ticketValidado().horario }}</p>
+          
+          @if (ticketValidado().candy && ticketValidado().candy.length > 0) {
+            <div class="candy-incluido">
+              <p><strong>🍭 Candy Bar para entregar:</strong></p>
+              <ul>
+                @for (item of ticketValidado().candy; track item.id) {
+                  <li>{{ item.cantidad }}x {{ item.nombre }}</li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

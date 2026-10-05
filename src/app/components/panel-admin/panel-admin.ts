@@ -89,18 +89,63 @@ export class PanelAdminComponent implements OnInit {
       if (respuesta.results && respuesta.results.length > 0) {
         this.peliculaEncontrada = respuesta.results[0];
         
-        const detallesUrl = `https://api.themoviedb.org/3/movie/${this.peliculaEncontrada.id}?api_key=${this.apiKey}&language=es-ES`;
+        const detallesUrl = `https://api.themoviedb.org/3/movie/${this.peliculaEncontrada.id}?api_key=${this.apiKey}&language=es-ES&append_to_response=release_dates`;
         
         this.http.get<any>(detallesUrl).subscribe((detalles: any) => {
           this.peliculaEncontrada.duracionReal = detalles.runtime;
+
+          // --- RESTRICCIÓN DE EDAD (VERSIÓN FINAL) ---
+          let certificacionFinal = 'ATP';
+          
+          if (detalles.release_dates && detalles.release_dates.results) {
+            let certString = '';
+            
+            const encontrarCertValida = (paisData: any) => {
+              if (!paisData || !paisData.release_dates) return '';
+              const releaseValido = paisData.release_dates.find((d: any) => d.certification && d.certification.trim() !== '');
+              return releaseValido ? releaseValido.certification.trim() : '';
+            };
+
+            const certAR = detalles.release_dates.results.find((r: any) => r.iso_3166_1 === 'AR');
+            certString = encontrarCertValida(certAR);
+
+            if (!certString) {
+              const certUS = detalles.release_dates.results.find((r: any) => r.iso_3166_1 === 'US');
+              certString = encontrarCertValida(certUS);
+            }
+
+            if (!certString) {
+              for (const pais of detalles.release_dates.results) {
+                certString = encontrarCertValida(pais);
+                if (certString) break; 
+              }
+            }
+
+            if (certString) {
+              certString = certString.toUpperCase();
+              
+              // Agregamos las variantes con el signo "+" que devuelve la API
+              const clasificaciones13 = ['13', '+13', '16', '+16', 'PG-13', '12', '14', '12A', '15', 'B', 'B15', 'M', 'T'];
+              const clasificaciones18 = ['18', '+18', 'R', 'NC-17', '18A', 'C', 'D', 'MA15+', 'A', 'R18'];
+
+              if (clasificaciones13.includes(certString)) {
+                certificacionFinal = '+13';
+              } else if (clasificaciones18.includes(certString)) {
+                certificacionFinal = '+18';
+              }
+            }
+          }
+          
+          this.peliculaEncontrada.restriccion_edad = certificacionFinal;
         });
+
       } else {
         this.peliculaEncontrada = null;
-        // REEMPLAZO 3
         this.alerta.mostrar('No se encontraron películas con ese nombre.', 'info');
       }
     });
-  }
+  } 
+
 
   async guardarEnCineOcio() {
     if (!this.peliculaEncontrada) return;
@@ -137,7 +182,8 @@ export class PanelAdminComponent implements OnInit {
       genero: this.peliculaEncontrada.genre_ids && this.peliculaEncontrada.genre_ids.length > 0
         ? this.peliculaEncontrada.genre_ids.map((id: number) => tmdbGeneros[id]).join(', ')
         : 'Sin especificar',
-      fecha_estreno: fechaEstrenoFinal
+      fecha_estreno: fechaEstrenoFinal,
+      restriccion_edad: this.peliculaEncontrada.restriccion_edad
     };
 
     const exito = await this.supabase.insertarPelicula(nuevaPelicula);

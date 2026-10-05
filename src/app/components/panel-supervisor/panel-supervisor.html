@@ -1,0 +1,84 @@
+<div class="panel-container">
+  
+  <div class="header-panel">
+    <button class="btn-volver" (click)="volver()">&#10094;</button>
+    <h2>PANEL DE SUPERVISIÓN</h2>
+  </div>
+
+  <div class="menu-lista">
+    
+    <!-- Redirigen a las pantallas que ya existen -->
+    <a routerLink="/admin/modificar-peliculas" class="menu-item">
+      MODIFICAR PELÍCULA
+    </a>
+    
+    <a routerLink="/admin/modificar-candy" class="menu-item">
+      CONTROL DE CANDY
+    </a>
+
+    <!-- Esta opción es DESPLEGABLE -->
+    <div class="menu-item" (click)="toggleSeccion('butacas')">
+      DISTRIBUCIÓN DE BUTACAS
+      <span class="icono-flecha" [class.rotada]="seccionAbierta() === 'butacas'">▼</span>
+    </div>
+
+    <!-- EL FORMULARIO DE BUTACAS (Solo se ve si la sección está abierta) -->
+    @if (seccionAbierta() === 'butacas') {
+      <div class="contenido-desplegable">
+        <div class="formulario-matriz">
+          <div class="fila-campos">
+            <div class="campo-grupo">
+              <label>Nombre de Sala</label>
+              <input type="text" [(ngModel)]="configSala().nombre">
+            </div>
+            <div class="campo-grupo">
+              <label>Filas Totales</label>
+              <input type="number" [(ngModel)]="configSala().filas_totales">
+            </div>
+          </div>
+
+          <h3 class="mini-titulo">Bloques de Asientos</h3>
+          <div class="fila-campos">
+            <div class="campo-grupo">
+              <label>Izquierda</label>
+              <input type="number" [(ngModel)]="configSala().butacas_izq">
+            </div>
+            <div class="campo-grupo">
+              <label>Centro</label>
+              <input type="number" [(ngModel)]="configSala().butacas_centro">
+            </div>
+            <div class="campo-grupo">
+              <label>Derecha</label>
+              <input type="number" [(ngModel)]="configSala().butacas_der">
+            </div>
+          </div>
+
+          <h3 class="mini-titulo">Zonas</h3>
+          <div class="fila-campos">
+            <div class="campo-grupo">
+              <label>Filas VIP (Ej: A,B)</label>
+              <input type="text" [(ngModel)]="configSala().filas_vip">
+            </div>
+            <div class="campo-grupo">
+              <label>Accesibles ♿ (Ej: J)</label>
+              <input type="text" [(ngModel)]="configSala().filas_accesibles">
+            </div>
+          </div>
+
+          <div class="acciones">
+            @if (mensajeExito()) { <span class="msj-verde">¡Guardado!</span> }
+            <button class="btn-guardar" (click)="guardarMatriz()" [disabled]="guardando()">
+              {{ guardando() ? 'GUARDANDO...' : 'GUARDAR MATRIZ' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Próximo paso -->
+    <div class="menu-item">
+      GESTIÓN DE FUNCIONES (PRÓXIMAMENTE)
+    </div>
+
+  </div>
+</div>
