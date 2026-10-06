@@ -2,7 +2,7 @@
   
   <div class="header-panel">
     <button class="btn-volver" (click)="volver()">&#10094;</button>
-    <h2>PANEL DE SUPERVISIÓN</h2>
+    <h2>PANEL DE SUPERVISOR</h2>
   </div>
 
   <div class="menu-lista">
@@ -26,49 +26,27 @@
     @if (seccionAbierta() === 'butacas') {
       <div class="contenido-desplegable">
         <div class="formulario-matriz">
-          <div class="fila-campos">
-            <div class="campo-grupo">
-              <label>Nombre de Sala</label>
-              <input type="text" [(ngModel)]="configSala().nombre">
-            </div>
-            <div class="campo-grupo">
-              <label>Filas Totales</label>
-              <input type="number" [(ngModel)]="configSala().filas_totales">
-            </div>
-          </div>
+          
+          <h3 class="mini-titulo" style="margin-bottom: 20px; color: #cda434;">Configuración de Zonas Especiales</h3>
+          <p style="color: #ccc; margin-bottom: 20px; font-size: 14px;">
+            Definí cuáles son las filas exclusivas para entradas VIP y asientos Accesibles para sillas de ruedas.
+          </p>
 
-          <h3 class="mini-titulo">Bloques de Asientos</h3>
-          <div class="fila-campos">
-            <div class="campo-grupo">
-              <label>Izquierda</label>
-              <input type="number" [(ngModel)]="configSala().butacas_izq">
-            </div>
-            <div class="campo-grupo">
-              <label>Centro</label>
-              <input type="number" [(ngModel)]="configSala().butacas_centro">
-            </div>
-            <div class="campo-grupo">
-              <label>Derecha</label>
-              <input type="number" [(ngModel)]="configSala().butacas_der">
-            </div>
-          </div>
-
-          <h3 class="mini-titulo">Zonas</h3>
           <div class="fila-campos">
             <div class="campo-grupo">
               <label>Filas VIP (Ej: A,B)</label>
-              <input type="text" [(ngModel)]="configSala().filas_vip">
+              <input type="text" [(ngModel)]="configSala().filas_vip" placeholder="Ej: A, B">
             </div>
             <div class="campo-grupo">
               <label>Accesibles ♿ (Ej: J)</label>
-              <input type="text" [(ngModel)]="configSala().filas_accesibles">
+              <input type="text" [(ngModel)]="configSala().filas_accesibles" placeholder="Ej: J, K">
             </div>
           </div>
 
           <div class="acciones">
             @if (mensajeExito()) { <span class="msj-verde">¡Guardado!</span> }
             <button class="btn-guardar" (click)="guardarMatriz()" [disabled]="guardando()">
-              {{ guardando() ? 'GUARDANDO...' : 'GUARDAR MATRIZ' }}
+              {{ guardando() ? 'GUARDANDO...' : 'GUARDAR CONFIGURACIÓN' }}
             </button>
           </div>
         </div>
@@ -90,7 +68,12 @@
           <select [(ngModel)]="salaSeleccionada" class="input-oscuro">
             <option value="Sala 1">Sala 1</option>
             <option value="Sala 2">Sala 2</option>
-            <option value="Sala VIP">Sala VIP</option>
+            <option value="Sala 3">Sala 3</option>
+            <option value="Sala 4">Sala 4</option>
+            <option value="Sala 5">Sala 5</option>
+            <option value="Sala 6">Sala 6</option>
+            <option value="Sala 7">Sala 7</option>
+            <option value="Sala 8">Sala 8</option>
           </select>
         </div>
 

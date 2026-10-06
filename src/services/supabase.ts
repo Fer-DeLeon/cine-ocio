@@ -70,12 +70,14 @@ export class SupabaseService {
   async actualizarDescuentoGlobal(nuevoDescuento: number) {
     const { error } = await this.supabase.from('configuraciones').update({ descuento_primera_compra: nuevoDescuento }).eq('id', 1);
     if (error) throw error;
+    await this.registrarActividad(`Cambió el descuento de 1ra compra a ${nuevoDescuento}%`);
     this.descuentoGlobal.set(nuevoDescuento);
   }
 
   async actualizarDescuentoEdad(porcentaje: number, edad: number) {
     const { error } = await this.supabase.from('configuraciones').update({ descuento_edad: porcentaje, edad_minima: edad }).eq('id', 1);
     if (error) throw error;
+    await this.registrarActividad(`Cambió el descuento por edad a ${porcentaje}% para mayores de ${edad}`);
     this.descuentoEdad.set(porcentaje);
     this.edadMinima.set(edad);
   }
@@ -83,6 +85,7 @@ export class SupabaseService {
   async actualizarPreciosEntradas(datos: any) {
     const { error } = await this.supabase.from('configuraciones').update(datos).eq('id', 1);
     if (error) throw error;
+    await this.registrarActividad(`Actualizó los precios generales de las entradas`);
     this.precioComun.set(datos.precio_comun);
     this.puntosComun.set(datos.puntos_comun);
     this.precioVip.set(datos.precio_vip);
@@ -95,7 +98,7 @@ export class SupabaseService {
     const { error } = await this.supabase.from('configuraciones').update({ precio_combo_destacado: nuevoPrecio }).eq('id', 1);
     if (error) throw error;
     this.precioComboDestacado.set(nuevoPrecio);
-    await this.registrarActividad(`Modificó el precio del combo a $${nuevoPrecio}`);
+    await this.registrarActividad(`Modificó el precio del combo destacado a $${nuevoPrecio}`);
   }
 
   // USUARIOS Y AUTENTICACIÓN
@@ -165,18 +168,25 @@ export class SupabaseService {
 
   async insertarPelicula(pelicula: any) {
     const { error } = await this.supabase.from('peliculas').insert([pelicula]);
+    if (!error) {
+      await this.registrarActividad(`Agregó la película "${pelicula.titulo}" a la cartelera`);
+    }
+    
     return !error;
   }
+  
 
   async eliminarPelicula(id: number) {
     const { error } = await this.supabase.from('peliculas').delete().eq('id', id);
     if (error) throw error;
+    await this.registrarActividad(`Eliminó la película ID: ${id}`);
     return true;
   }
 
   async actualizarFunciones(peliculaId: string, funciones: any[]) {
     const { error } = await this.supabase.from('peliculas').update({ funciones: funciones }).eq('id', peliculaId);
     if (error) throw error;
+    await this.registrarActividad(`Modificó los horarios/funciones de la película ID: ${peliculaId}`);
     return true;
   }
 
@@ -217,18 +227,21 @@ async getPeliculaEnPreventaLocal() {
   async agregarProductoCandy(producto: any) {
     const { error } = await this.supabase.from('productos_candy').insert([producto]);
     if (error) throw error;
+    await this.registrarActividad(`Agregó un nuevo producto al Candy: ${producto.nombre}`);
     return true;
   }
 
   async actualizarProductoCandy(id: number, producto: any) {
     const { error } = await this.supabase.from('productos_candy').update(producto).eq('id', id);
     if (error) throw error;
+    await this.registrarActividad(`Modificó el producto del Candy ID: ${id}`);
     return true;
   }
 
   async eliminarProductoCandy(id: number) {
     const { error } = await this.supabase.from('productos_candy').delete().eq('id', id);
     if (error) throw error;
+    await this.registrarActividad(`Eliminó un producto del Candy ID: ${id}`);
     return true;
   }
 
@@ -417,7 +430,6 @@ async getPeliculaEnPreventaLocal() {
 
   async validarTicket(ticketId: string): Promise<{ exito: boolean, mensaje: string, ticket?: any }> {
     try {
-      // 1. Buscamos el ticket en la BD
       const { data: ticket, error: errorBusqueda } = await this.supabase
         .from('tickets')
         .select('*')
@@ -437,13 +449,13 @@ async getPeliculaEnPreventaLocal() {
         return { exito: false, mensaje: '¡ALERTA! Esta entrada YA FUE USADA anteriormente.' };
       }
 
-      // 3. Si está todo OK, la marcamos como usada para que nadie más la pueda usar
       const { error: errorUpdate } = await this.supabase
         .from('tickets')
         .update({ usado: true })
         .eq('id', ticketId);
 
       if (errorUpdate) throw errorUpdate;
+      await this.registrarActividad(`Validó el QR de la entrada #${ticketId}`);
 
       return { exito: true, mensaje: 'Entrada validada correctamente. ¡Puede ingresar!', ticket: ticket };
     } catch (error) {
@@ -476,8 +488,12 @@ async getPeliculaEnPreventaLocal() {
       console.error('Error actualizando sala:', error);
       return false;
     }
+    await this.registrarActividad(`Modificó la distribución de butacas de la Sala ${salaId}`);
+
     return true;
+
   }
+  
 
   // ==========================================
   // GESTIÓN DE FUNCIONES (SUPERVISOR)
@@ -501,6 +517,7 @@ async getPeliculaEnPreventaLocal() {
       console.error('Error actualizando funciones:', error);
       return false;
     }
+    await this.registrarActividad(`Modificó los horarios/funciones de la película ID: ${peliculaId}`);
     return true;
   }
 
@@ -529,6 +546,13 @@ async getPeliculaEnPreventaLocal() {
       
     if (error) return [];
     return data;
+  }
+
+  async actualizarPrecioPreventa(peliculaId: string, precio: number) {
+    const { error } = await this.supabase.from('peliculas').update({ precio_preventa: precio }).eq('id', peliculaId);
+    if (error) throw error;
+    await this.registrarActividad(`Fijó el precio de preventa a $${precio} para una película`);
+    return true;
   }
 }
 

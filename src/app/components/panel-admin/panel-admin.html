@@ -1,7 +1,7 @@
 <div class="admin-dashboard-container">
   <div class="header-panel">
     <app-boton-volver></app-boton-volver>
-    <h2 class="titulo-panel">PANEL DE ADMINISTRACIÓN</h2>
+    <h2 class="titulo-panel">PANEL DE ADMINISTRADOR</h2>
   </div>
   <div class="menu-list">
 
@@ -47,6 +47,40 @@
           <!-- Vinculado a su propia variable y función -->
           <span>$</span><input type="number" [(ngModel)]="precioComboDestacado" class="input-oscuro"> 
           <button class="btn-guardar" (click)="guardarPrecioCombo()">Actualizar</button>
+        </div>
+      </div>
+    }
+
+    <!-- NUEVO: PRECIO DE PREVENTA -->
+    <div class="menu-item" (click)="toggleAcordeon('precioPreventa')">
+      PRECIO DE PREVENTA POR PELÍCULA
+    </div>
+    
+    @if (menuAbierto === 'precioPreventa') {
+      <div class="submenu">
+        <!-- Contenedor principal en fila (side-by-side) -->
+        <div class="input-grupo" style="display: flex; gap: 30px; align-items: flex-end; flex-wrap: wrap;">
+          
+          <!-- Bloque Izquierdo: Selector -->
+          <div style="flex: 1; min-width: 250px;">
+            <label style="color: #ccc; margin-bottom: 5px; display: block;">Seleccioná la película:</label>
+            <select class="input-oscuro" style="width: 100%; padding: 10px;" (change)="seleccionarPeliculaPreventa($event)">
+              <option value="">Seleccionar...</option>
+              @for (peli of peliculasEnCartelera; track peli.id) {
+                <option [value]="peli.id">{{ peli.titulo }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Bloque Derecho: Input de Precio y Botón -->
+          @if (peliculaPreventaSeleccionada) {
+            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+              <label style="color: #ccc; white-space: nowrap;">Precio Preventa: $</label>
+              <input type="number" [(ngModel)]="precioPreventaAsignado" class="input-oscuro" style="width: 120px; padding: 10px;">
+              <button class="btn-guardar" (click)="guardarPrecioPreventa()">Guardar</button>
+            </div>
+          }
+          
         </div>
       </div>
     }

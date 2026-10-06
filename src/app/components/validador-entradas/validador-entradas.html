@@ -79,6 +79,10 @@
           <p><strong>Película:</strong> {{ ticketValidado().pelicula }}</p>
           <p><strong>Función:</strong> {{ ticketValidado().fecha_funcion }} - {{ ticketValidado().horario }}</p>
           
+          <!-- LÍNEAS AGREGADAS: Sala y Butacas -->
+          <p><strong>Sala:</strong> {{ ticketValidado().sala }}</p>
+          <p><strong>Butacas:</strong> {{ ticketValidado().asientos || ticketValidado().butacas }}</p>
+          
           @if (ticketValidado().candy && ticketValidado().candy.length > 0) {
             <div class="candy-incluido">
               <p><strong>🍭 Candy Bar para entregar:</strong></p>

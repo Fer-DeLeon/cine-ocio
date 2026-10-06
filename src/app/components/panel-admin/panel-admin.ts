@@ -51,6 +51,10 @@ export class PanelAdminComponent implements OnInit {
   totalHistorico: number = 0;
   entradasHistoricas: number = 0;
 
+  peliculasEnCartelera: any[] = [];
+  peliculaPreventaSeleccionada: any = null;
+  precioPreventaAsignado: number = 0;
+
   logsActividad: any[] = [];
   cargandoLogs = false;
 
@@ -69,6 +73,25 @@ export class PanelAdminComponent implements OnInit {
       // AGREGADO PARA LOS LOGS DE ACTIVIDAD
       if (menu === 'actividades') {
         await this.cargarLogs();
+      }
+      if (menu === 'precioPreventa') {
+        const todasLasPeliculas = await this.supabase.getPeliculas();
+
+        // Obtenemos la fecha de hoy a la medianoche (para comparar solo el día)
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        
+
+        // Filtramos para quedarnos SOLO con las que se estrenan en el futuro
+        this.peliculasEnCartelera = todasLasPeliculas.filter((p: any) => {
+          if (!p.fecha_estreno) return false;
+          
+          const fechaEstreno = new Date(p.fecha_estreno + 'T00:00:00');
+          
+          return fechaEstreno > hoy;
+          
+        });
+        this.cdr.detectChanges();
       }
     }
   } 
@@ -330,5 +353,30 @@ export class PanelAdminComponent implements OnInit {
     this.logsActividad = await this.supabase.getLogsActividad();
     this.cargandoLogs = false;
     this.cdr.detectChanges();
+  }
+
+  seleccionarPeliculaPreventa(event: any) {
+    const id = event.target.value;
+    this.peliculaPreventaSeleccionada = this.peliculasEnCartelera.find((p: any) => p.id == id);
+    
+    if (this.peliculaPreventaSeleccionada) {
+      if (this.peliculaPreventaSeleccionada.precio_preventa) {
+        // Si ya tiene un precio guardado, lo mostramos
+        this.precioPreventaAsignado = this.peliculaPreventaSeleccionada.precio_preventa;
+      } else {
+        // Por defecto: 75% del precio de la entrada común
+        this.precioPreventaAsignado = this.precioComun * 0.75;
+      }
+    }
+    
+  }
+
+  async guardarPrecioPreventa() {
+    try {
+      await this.supabase.actualizarPrecioPreventa(this.peliculaPreventaSeleccionada.id, this.precioPreventaAsignado);
+      this.alerta.mostrar(`¡Precio de preventa actualizado a $${this.precioPreventaAsignado}!`, 'exito');
+    } catch (error) {
+      this.alerta.mostrar('Error al guardar el precio de preventa.', 'error');
+    }
   }
 }

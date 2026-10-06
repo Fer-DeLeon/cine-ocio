@@ -27,8 +27,8 @@ export class PanelSupervisorComponent implements OnInit {
 
   // Variables para la Distribución de Butacas
   configSala = signal<any>({
-    nombre: '', filas_totales: 0, butacas_izq: 0, 
-    butacas_centro: 0, butacas_der: 0, filas_vip: '', filas_accesibles: ''
+    filas_vip: '', 
+    filas_accesibles: ''
   });
   guardando = signal<boolean>(false);
   mensajeExito = signal<boolean>(false);
@@ -71,7 +71,20 @@ export class PanelSupervisorComponent implements OnInit {
       if (!peli.funciones) continue;
 
       for (let func of peli.funciones) {
-        for (let hor of func.horarios) {
+        
+        // Usamos un índice tradicional (for con 'i') para poder modificar el dato si es viejo
+        for (let i = 0; i < func.horarios.length; i++) {
+          let hor = func.horarios[i];
+
+          // --- PARCHE DE COMPATIBILIDAD ---
+          // Si el dato viejo es un string (ej: "20:00"), lo transformamos al formato nuevo
+          if (typeof hor === 'string') {
+            hor = { hora: hor, sala: 'Sala 1' };
+            func.horarios[i] = hor; // Reemplazamos el string viejo por el objeto nuevo en la memoria
+          }
+          // --------------------------------
+
+          // Ahora sí, filtramos con seguridad
           if (hor.sala === salaFiltro) {
             lista.push({
               peliculaId: peli.id,

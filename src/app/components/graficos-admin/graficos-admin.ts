@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, inject, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { SupabaseService } from '../../../services/supabase';
@@ -15,6 +15,8 @@ import Chart from 'chart.js/auto';
 export class GraficosAdminComponent implements OnInit {
   route = inject(ActivatedRoute);
   supabase = inject(SupabaseService);
+  cdr = inject(ChangeDetectorRef);
+
   tipoReporte: string = 'vistas'; 
   filtroTiempo: string = 'semana';   
   datosTablaCandy: { nombre: string, cantidad: number }[] = [];
@@ -91,6 +93,7 @@ export class GraficosAdminComponent implements OnInit {
       nombre: nombre,
       cantidad: conteoCandy[nombre]
     })).sort((a, b) => b.cantidad - a.cantidad);
+          this.cdr.detectChanges();
   }
 
   dibujarGrafico(labels: string[], data: number[]) {

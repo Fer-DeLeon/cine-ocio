@@ -56,8 +56,17 @@ export class ResumenCompraComponent implements OnInit {
       const fechaEstreno = new Date(peli.fecha_estreno + 'T00:00:00');
       const hoy = new Date();
       hoy.setHours(0, 0, 0, 0);
+      
       if (fechaEstreno > hoy) {
-        return (this.subtotalComunes() + this.subtotalVip()) * 0.30; 
+        // Lee el precio guardado, o calcula el 75% de forma automática si nunca le configuraste uno
+        const precioPrev = peli.precio_preventa || (this.supabase.precioComun() * 0.75);
+        
+        // Compara el costo sin descuento vs el costo aplicando la preventa a todas las entradas
+        const costoNormal = this.subtotalComunes() + this.subtotalVip();
+        const costoConPreventa = (this.carrito().entradasComunes + this.carrito().entradasVip) * precioPrev;
+        
+        // Devuelve la diferencia para que tu variable "totalEntradas" reste exactamente lo que sobra
+        return costoNormal - costoConPreventa; 
       }
     }
     return 0;
@@ -229,7 +238,11 @@ export class ResumenCompraComponent implements OnInit {
       usuario_id: this.usuarioLogueadoId(),
       fecha_funcion: this.carrito().dia,  
       horario: this.carrito().horario,
-      candy: this.carrito().candy    
+      candy: this.carrito().candy,
+      
+      // LÍNEAS NUEVAS PARA EL TICKET:
+      sala: this.carrito().sala || 'Sala 1',
+      butacas: this.carrito().asientosSeleccionados.join(', ')
     };
 
     const idGenerado = await this.supabase.generarTicketBd(datosBD);

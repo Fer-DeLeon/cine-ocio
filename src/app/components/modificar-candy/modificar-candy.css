@@ -19,13 +19,6 @@
   font-family: sans-serif;
 }
 
-.titulo-caja {
-  margin-top: 0;
-  margin-bottom: 25px;
-  font-size: 1.5rem;
-  text-align: center;
-}
-
 .tabs-container {
   display: flex;
   gap: 10px;
@@ -122,4 +115,24 @@
   border: none;
   border-top: 1px solid #333;
   margin-bottom: 20px;
+}
+
+.header-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Centra el título en el medio de la pantalla */
+  width: 100%;
+  position: relative; /* Nos permite anclar el botón a la izquierda independientemente del texto */
+  margin-bottom: 30px;
+}
+
+/* Clava el botón a la izquierda sin importar dónde esté el título */
+.header-panel app-boton-volver {
+  position: absolute;
+  left: 0;
+}
+
+.titulo-caja {
+  margin: 0; 
+  text-transform: uppercase; /* Opcional: lo pone en mayúsculas para que quede igual a "PANEL DE ADMINISTRACIÓN" */
 }
