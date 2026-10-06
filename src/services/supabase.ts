@@ -95,6 +95,7 @@ export class SupabaseService {
     const { error } = await this.supabase.from('configuraciones').update({ precio_combo_destacado: nuevoPrecio }).eq('id', 1);
     if (error) throw error;
     this.precioComboDestacado.set(nuevoPrecio);
+    await this.registrarActividad(`Modificó el precio del combo a $${nuevoPrecio}`);
   }
 
   // USUARIOS Y AUTENTICACIÓN
@@ -476,6 +477,58 @@ async getPeliculaEnPreventaLocal() {
       return false;
     }
     return true;
+  }
+
+  // ==========================================
+  // GESTIÓN DE FUNCIONES (SUPERVISOR)
+  // ==========================================
+  async obtenerTodasLasPeliculas() {
+    const { data, error } = await this.supabase.from('peliculas').select('*');
+    if (error) {
+      console.error('Error al obtener películas:', error);
+      return [];
+    }
+    return data;
+  }
+
+  async actualizarFuncionesPelicula(peliculaId: number | string, funcionesActualizadas: any) {
+    const { error } = await this.supabase
+      .from('peliculas')
+      .update({ funciones: funcionesActualizadas })
+      .eq('id', peliculaId);
+    
+    if (error) {
+      console.error('Error actualizando funciones:', error);
+      return false;
+    }
+    return true;
+  }
+
+  async registrarActividad(accion: string) {
+    // Verificamos que haya un usuario logueado en el sistema
+    if (!this.usuarioActual) return;
+    
+    // Armamos el nombre completo del usuario que está haciendo la acción
+    const nombreUsuario = `${this.usuarioActual.nombre} ${this.usuarioActual.apellido}`;
+
+    const { error } = await this.supabase.from('log_actividad').insert([{
+      accion: accion,
+      usuario: nombreUsuario
+    }]);
+
+    if (error) {
+      console.error('Error guardando el log de actividad:', error);
+    }
+  }
+
+  async getLogsActividad() {
+    const { data, error } = await this.supabase
+      .from('log_actividad')
+      .select('*')
+      .order('created_at', { ascending: false }); // Trae los más recientes primero
+      
+    if (error) return [];
+    return data;
   }
 }
 

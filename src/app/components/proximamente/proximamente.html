@@ -1,0 +1,88 @@
+<div class="proximamente-container">
+  
+  <!-- CABECERA: PESTAÑAS -->
+  <div class="pestanas-header">
+    <button 
+      class="btn-pestana" 
+      [class.activa]="pestanaActiva === 'preventa'" 
+      (click)="cambiarPestana('preventa')">
+      PREVENTA ACTIVA
+    </button>
+    <button 
+      class="btn-pestana" 
+      [class.activa]="pestanaActiva === 'alertas'" 
+      (click)="cambiarPestana('alertas')">
+      PRÓXIMOS ESTRENOS
+    </button>
+  </div>
+
+  <div class="lista-peliculas">
+    
+    <!-- VISTA 1: PREVENTA (Botón Amarillo de Comprar) -->
+    @if (pestanaActiva === 'preventa') {
+      @for (pelicula of peliculasPreventa; track pelicula.id) {
+        <div class="tarjeta-horizontal">
+          
+          <!-- Contenedor nuevo para darle margen a la foto -->
+          <div class="contenedor-poster">
+            <img [src]="pelicula.imagen" [alt]="pelicula.titulo" class="poster-peli">
+          </div>
+
+          <div class="info-peli">
+            <h2>{{ pelicula.titulo }}</h2>
+            <div class="badges">
+              <span class="badge-edad">{{ pelicula.clasificacion || '+13' }}</span>
+              <span class="badge-info">{{ pelicula.duracion }} MIN</span>
+              <span class="badge-info">{{ pelicula.genero }}</span>
+              <span class="badge-fecha">ESTRENA EL {{ pelicula.fecha_estreno | date:'dd/MM' }}</span>
+            </div>
+            
+            <!-- Sinopsis agregada -->
+            <p class="sinopsis">{{ pelicula.sinopsis }}</p>
+            
+            <!-- Texto del botón corregido -->
+            <button class="btn-accion btn-comprar" [routerLink]="['/peliculas', pelicula.id]">
+              COMPRAR ENTRADA ANTICIPADA
+            </button>
+          </div>
+        </div>
+      }
+      @if (peliculasPreventa.length === 0) {
+        <p class="mensaje-vacio">No hay entradas en etapa de preventa en este momento.</p>
+      }
+    }
+
+    <!-- VISTA 2: ALERTAS (Botón Rojo de Notificación) -->
+    @if (pestanaActiva === 'alertas') {
+      @for (pelicula of peliculasFuturas; track pelicula.id) {
+        <div class="tarjeta-horizontal">
+          
+          <div class="contenedor-poster">
+            <img [src]="pelicula.imagen" [alt]="pelicula.titulo" class="poster-peli">
+          </div>
+
+          <div class="info-peli">
+            <h2>{{ pelicula.titulo }}</h2>
+            <div class="badges">
+              <span class="badge-edad">{{ pelicula.clasificacion || '+13' }}</span>
+              <span class="badge-info">{{ pelicula.duracion }} MIN</span>
+              <span class="badge-info">{{ pelicula.genero }}</span>
+              <span class="badge-fecha">ESTRENA EL {{ pelicula.fecha_estreno | date:'dd/MM' }}</span>
+            </div>
+            
+            <!-- Sinopsis agregada -->
+            <p class="sinopsis">{{ pelicula.sinopsis }}</p>
+            
+            <!-- Botón rojo sin fondo -->
+            <button class="btn-accion btn-comprar" (click)="activarNotificacion(pelicula.titulo)">
+              ACTIVAR AVISO DE PREVENTA
+            </button>
+          </div>
+        </div>
+      }
+      @if (peliculasFuturas.length === 0) {
+        <p class="mensaje-vacio">No hay estrenos programados para las próximas semanas.</p>
+      }
+    }
+
+  </div>

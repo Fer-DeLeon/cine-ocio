@@ -22,19 +22,21 @@ export class App implements OnInit {
 
   precioCombo = this.supabase.precioComboDestacado; 
   apiKey = 'fc9f4929df522ea4cc0981cc54a29b1e';
+
+  estrenoProximo = { titulo: 'Buscando...', imagen: '', peliculaCompleta: null as any };
   fechaEstrenoVisual = '';
+  estrenoLejano1: any = null;
 
   sesionActiva = false;
   nombreUsuario = '';
   menuAbierto = false;
-
-  estrenoProximo = { titulo: 'Buscando...', imagen: '', peliculaCompleta: null as any };
 
   volverAtras() {
     this.location.back();
   }
 
   ngOnInit() {
+    this.cargarEstrenosLejanos();
     this.cargarProximoEstreno();
     this.verificarEstadoSesion();
     this.supabase.cargarConfiguraciones();
@@ -76,30 +78,45 @@ export class App implements OnInit {
 
   async cargarProximoEstreno() {
     const peliPreventa = await this.supabase.getPeliculaEnPreventaLocal();
-    
     if (peliPreventa) {
-      this.estrenoProximo = {
-        titulo: peliPreventa.titulo,
-        imagen: peliPreventa.imagen,
-        peliculaCompleta: peliPreventa
-      };
+      this.estrenoProximo = { titulo: peliPreventa.titulo, imagen: peliPreventa.imagen, peliculaCompleta: peliPreventa };
       if (peliPreventa.fecha_estreno) {
         const fecha = new Date(peliPreventa.fecha_estreno + 'T00:00:00');
         this.fechaEstrenoVisual = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long' }).format(fecha);
       }
     } else {
-      this.estrenoProximo = { 
-        titulo: 'Próximamente', 
-        imagen: 'assets/no-poster.png', 
-        peliculaCompleta: null 
-      };
+      this.estrenoProximo = { titulo: 'Próximamente', imagen: 'assets/no-poster.png', peliculaCompleta: null };
     }
     this.cdr.detectChanges();
   }
 
-  comprarPreventa() {
-    if (this.estrenoProximo.peliculaCompleta) {
-      this.router.navigate(['/peliculas/:id', this.estrenoProximo.peliculaCompleta.id]); 
+  // --- LÓGICA COLUMNA IZQUIERDA (NOTIFICACIONES) ---
+  async cargarEstrenosLejanos() {
+    const peliculas = await this.supabase.getPeliculas();
+    if (!peliculas) return;
+
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+
+    const estrenosFuturos = peliculas.filter((p: any) => {
+      if (!p.fecha_estreno) return false;
+      const fechaEstreno = new Date(p.fecha_estreno + 'T00:00:00');
+      const diasFaltantes = (fechaEstreno.getTime() - hoy.getTime()) / (1000 * 3600 * 24);
+      return diasFaltantes > 7; // Más de 7 días
+    });
+
+    estrenosFuturos.sort((a: any, b: any) => new Date(a.fecha_estreno).getTime() - new Date(b.fecha_estreno).getTime());
+
+    if (estrenosFuturos.length > 0) this.estrenoLejano1 = estrenosFuturos[0];
+    this.cdr.detectChanges();
+  }
+
+  activarNotificacion(titulo: string) {
+    const alerta = document.querySelector('app-modal-alerta') as any;
+    if (alerta && alerta.componentInstance) {
+      alerta.componentInstance.mostrar(`¡Aviso activado! Te notificaremos cuando comience la preventa de ${titulo}.`, 'exito');
+    } else {
+      alert(`¡Aviso activado! Te notificaremos cuando comience la preventa de ${titulo}.`);
     }
   }
 

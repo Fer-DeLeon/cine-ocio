@@ -151,15 +151,24 @@
 }
 
 .banner-proximamente {
+  position: relative;
   width: 100%;
   height: 100%;
-  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  background-color: #000;
 }
 
 .img-proximamente {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  margin: 0;
 }
 
 .texto-proximamente {
@@ -240,8 +249,8 @@
 
 .img-proximamente {
   width: 100%;
-  height: 100%;
-  object-fit: fill;
+  height: 70%;
+  object-fit:contain; /*ver esto*/
 }
 
 .contenedor-usuario {
@@ -322,4 +331,85 @@
 .btn-login.activo {
   background-color: #fff;
   color: var(--bg-black);
+}
+
+/* Estilos Sidebars Nuevos */
+.cinta-notificacion {
+  position: absolute;
+  top: 0; left: 0; width: 100%;
+  background-color: var(--ochre-light, #d8af0c);
+  color: black;
+  text-align: center;
+  padding: 8px 0;
+  font-weight: bold;
+  font-size: 14px;
+  text-transform: uppercase;
+  z-index: 2;
+}
+
+.texto-vacio {
+  position: absolute;
+  bottom: 0; left: 0; width: 100%;
+  background-color: var(--ochre-light, #d8af0c);
+  color: black;
+  text-align: center;
+  padding: 12px 0;
+  font-weight: bold;
+}
+
+.cinta-notificacion-superior {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #d8af0c;
+  color: black;
+  text-align: center;
+  padding: 6px 0;
+  font-weight: bold;
+  font-size: 16px;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+
+.cinta-notificacion-superior p {
+  margin: 0;
+}
+
+.btn-notificacion-inferior {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-color: #d8af0c;
+  color: black;
+  padding: 6px 0;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  text-transform: uppercase;
+  font-size: 16px;
+  transition: opacity 0.2s;
+  line-height: 1.6;
+}
+
+.btn-notificacion-inferior p {
+  margin: 0;
+}
+
+.btn-notificacion-inferior:hover {
+  opacity: 0.9;
+}
+
+.texto-vacio {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-color: #d8af0c;
+  color: black;
+  text-align: center;
+  padding: 12px 0;
+  font-weight: bold;
+  text-transform: uppercase;
 }

@@ -1,20 +1,19 @@
 .panel-container {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 40px 20px;
+  max-width: 1400px;
+  margin: 40px auto;
+  font-family: Arial, sans-serif;
+  padding: 0 20px;
 }
 
 .header-panel {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  margin-bottom: 40px;
+  align-items: center; 
+  position: relative; 
+  margin-bottom: 30px; 
+  width: 100%;
 }
 
 .btn-volver {
-  position: absolute;
-  left: 0;
   background-color: var(--ochre-light, #d8af0c);
   color: black;
   border: none;
@@ -27,51 +26,60 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Lo ubicamos a la izquierda como en el Admin */
+  position: absolute;
+  left: 0;
 }
 
 .header-panel h2 {
   color: white;
   font-size: 1.5rem;
   text-transform: uppercase;
-  margin: 0;
+  margin: 0; 
+  /* Lo centramos perfectamente en relación a la pantalla */
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .menu-lista {
-  background-color: #161616;
-  border-radius: 6px;
+  background-color: #1e1e1e; /* El gris oscuro del Admin */
+  border-radius: 12px;       /* Bordes más redondeados */
   overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5); /* Sombra de profundidad */
   display: flex;
   flex-direction: column;
+  margin-top: 80px;
 }
 
 .menu-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 25px 30px;
-  color: white;
+  padding: 24px 20px;
+  color: #ffffff;
   text-decoration: none;
   font-weight: bold;
-  font-size: 1.1rem;
-  border-bottom: 1px solid #333;
+  font-size: 16px;
+  border-bottom: 1px solid #333333;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s ease;
   text-transform: uppercase;
 }
 
 .menu-item:hover {
-  background-color: #222;
+  background-color: #2a2a2a; /* El hover del Admin */
 }
 
 .menu-item:last-child {
   border-bottom: none;
 }
 
-/* -- ESTILOS DEL FORMULARIO DESPLEGABLE -- */
+/* -- ESTILOS DEL FORMULARIO DESPLEGABLE (Adaptado al Admin) -- */
 .contenido-desplegable {
-  background-color: #0d0d0d;
+  background-color: #141414; /* El fondo más oscuro para submenús */
   padding: 30px;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid #333333;
 }
 
 .fila-campos {
@@ -87,30 +95,35 @@
 }
 
 .campo-grupo label {
-  color: #888;
+  color: #cccccc; /* Gris claro del Admin */
   font-size: 0.85rem;
-  margin-bottom: 5px;
+  margin-bottom: 8px;
   text-transform: uppercase;
+  font-weight: bold;
 }
 
 .campo-grupo input {
-  background-color: #1a1a1a;
+  background-color: #2a2a2a; /* El input oscuro del Admin */
   border: 1px solid #444;
   color: white;
-  padding: 12px;
+  padding: 10px 12px;
   border-radius: 4px;
+  font-size: 16px;
+  transition: border-color 0.2s;
 }
 
 .campo-grupo input:focus {
-  border-color: var(--ochre-light, #d8af0c);
   outline: none;
+  border-color: var(--ochre-light, #d8af0c); /* Anillo amarillo al hacer click */
 }
 
 .mini-titulo {
   color: var(--ochre-light, #d8af0c);
-  font-size: 1rem;
+  font-size: 1.1rem;
   margin: 25px 0 15px 0;
   text-transform: uppercase;
+  border-bottom: 1px solid #333;
+  padding-bottom: 8px;
 }
 
 .acciones {
@@ -121,16 +134,30 @@
   margin-top: 30px;
 }
 
-.msj-verde { color: #2ecc71; font-weight: bold; }
+.msj-verde { 
+  color: #2ecc71; 
+  font-weight: bold; 
+}
 
 .btn-guardar {
   background-color: var(--ochre-light, #d8af0c);
-  color: black;
+  color: #1e1e1e; /* El texto oscuro del botón Admin */
   font-weight: bold;
-  padding: 12px 25px;
+  padding: 9px 15px; /* Altura de botón del Admin */
   border: none;
   border-radius: 4px;
   cursor: pointer;
+  font-size: 16px;
+  transition: opacity 0.2s;
+}
+
+.btn-guardar:hover {
+  opacity: 0.9;
+}
+
+.btn-guardar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .icono-flecha {
@@ -139,4 +166,154 @@
 }
 .icono-flecha.rotada {
   transform: rotate(180deg);
+}
+
+/* --- GRILLA DE FUNCIONES (SALA-CÉNTRICO) --- */
+.grilla-funciones {
+  display: grid;
+  /* Agregamos una 5ta columna de 40px para la cruz */
+  grid-template-columns: 2fr 1.5fr 1fr 1fr 40px; 
+  gap: 15px;
+  align-items: center;
+}
+
+.header-grilla {
+  color: var(--ochre-light, #d8af0c);
+  font-size: 0.85rem;
+  font-weight: bold;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #333;
+  margin-bottom: 10px;
+}
+
+.fila-cronograma {
+  background-color: #1a1a1a;
+  border: 1px solid #333;
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.info-pelicula {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-pelicula strong {
+  color: white;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.badge-formato {
+  color: #888;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.info-horario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-sala {
+  background-color: #333;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.hora {
+  color: white;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.fila-cronograma input[type="date"] {
+  width: 100%;
+}
+
+/* --- BOTÓN CRUZ Y MODAL --- */
+.btn-borrar-cruz {
+  background: transparent;
+  color: #e74c3c;
+  border: none;
+  font-size: 1.3rem;
+  cursor: pointer;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.btn-borrar-cruz:hover {
+  color: #c0392b;
+  transform: scale(1.2);
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-contenido {
+  background-color: #1a1a1a;
+  border: 1px solid #333;
+  padding: 35px;
+  border-radius: 8px;
+  max-width: 450px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+}
+
+.modal-contenido h3 {
+  color: #e74c3c;
+  margin-top: 0;
+  font-size: 1.4rem;
+}
+
+.modal-contenido p {
+  color: white;
+  line-height: 1.5;
+}
+
+.texto-peligro {
+  color: #888 !important;
+  font-size: 0.9rem;
+  margin-bottom: 25px;
+}
+
+.modal-botones {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.btn-cancelar {
+  background-color: #333;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn-confirmar-rojo {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-confirmar-rojo:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

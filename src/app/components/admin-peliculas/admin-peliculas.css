@@ -158,3 +158,69 @@
   border-radius: 4px; 
   margin-top: 15px;
 }
+
+/* --- GRILLA DE FUNCIONES (SALA-CÉNTRICO) --- */
+.grilla-funciones {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr 1fr;
+  gap: 15px;
+  align-items: center;
+}
+
+.header-grilla {
+  color: var(--ochre-light, #d8af0c);
+  font-size: 0.85rem;
+  font-weight: bold;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #333;
+  margin-bottom: 10px;
+}
+
+.fila-cronograma {
+  background-color: #1a1a1a;
+  border: 1px solid #333;
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.info-pelicula {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-pelicula strong {
+  color: white;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.badge-formato {
+  color: #888;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.info-horario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-sala {
+  background-color: #333;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.hora {
+  color: white;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.fila-cronograma input[type="date"] {
+  width: 100%;
+}

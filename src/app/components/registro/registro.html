@@ -8,52 +8,94 @@
     
     <div class="grilla-inputs">
 
-      <!-- Datos Personales -->
+      <!-- Nombre -->
       <div class="grupo-control">
         <input type="text" formControlName="nombre" placeholder="NOMBRE" class="input-estilo">
+        @if (registroForm.get('nombre')?.invalid && registroForm.get('nombre')?.touched) {
+          <span class="error-texto">El nombre es obligatorio.</span>
+        }
       </div>
 
+      <!-- Apellido -->
       <div class="grupo-control">
         <input type="text" formControlName="apellido" placeholder="APELLIDO" class="input-estilo">
+        @if (registroForm.get('apellido')?.invalid && registroForm.get('apellido')?.touched) {
+          <span class="error-texto">El apellido es obligatorio.</span>
+        }
       </div>
 
-      <div class="grupo-control">
-        <input type="date" formControlName="fechaNacimiento" class="input-estilo" title="Fecha de Nacimiento">
+      <!-- Fecha de Nacimiento (NUEVO SIN SCROLL) -->
+      <div class="grupo-control grupo-fecha">
+        <label class="label-fecha">FECHA DE NACIMIENTO</label>
+        <div class="inputs-fecha-fila">
+          <input type="number" formControlName="diaNac" placeholder="DD" class="input-estilo input-tercio">
+          <input type="number" formControlName="mesNac" placeholder="MM" class="input-estilo input-tercio">
+          <input type="number" formControlName="anioNac" placeholder="AAAA" class="input-estilo input-tercio">
+        </div>
+        
+        <!-- Mostramos error si alguno de los 3 está mal -->
+        @if ((registroForm.get('diaNac')?.invalid && registroForm.get('diaNac')?.touched) ||
+             (registroForm.get('mesNac')?.invalid && registroForm.get('mesNac')?.touched) ||
+             (registroForm.get('anioNac')?.invalid && registroForm.get('anioNac')?.touched)) {
+          <span class="error-texto">Ingresá un día, mes y año válidos.</span>
+        }
       </div>
 
+      <!-- Tipo de Sangre -->
       <div class="grupo-control">
         <input type="text" formControlName="tipoSangre" placeholder="TIPO DE SANGRE" class="input-estilo">
+        @if (registroForm.get('tipoSangre')?.invalid && registroForm.get('tipoSangre')?.touched) {
+          <span class="error-texto">El tipo de sangre es obligatorio.</span>
+        }
       </div>
 
+      <!-- Color de Ojos -->
       <div class="grupo-control">
         <input type="text" formControlName="colorOjos" placeholder="COLOR DE OJOS" class="input-estilo">
+        @if (registroForm.get('colorOjos')?.invalid && registroForm.get('colorOjos')?.touched) {
+          <span class="error-texto">El color de ojos es obligatorio.</span>
+        }
       </div>
 
+      <!-- Días de Vacaciones -->
       <div class="grupo-control">
         <input type="number" formControlName="diasVacaciones" placeholder="DÍAS DE VACACIONES/AÑO" class="input-estilo">
+        @if (registroForm.get('diasVacaciones')?.invalid && registroForm.get('diasVacaciones')?.touched) {
+          <span class="error-texto">
+            {{ registroForm.get('diasVacaciones')?.hasError('min') ? 'No pueden ser números negativos.' : 'Los días son obligatorios.' }}
+          </span>
+        }
       </div>
   
+      <!-- Email -->
       <div class="grupo-control">
         <input type="email" formControlName="email" placeholder="CORREO ELECTRÓNICO" class="input-estilo">
+        @if (registroForm.get('email')?.invalid && registroForm.get('email')?.touched) {
+          <span class="error-texto">Ingresá un correo válido.</span>
+        }
       </div>
 
+      <!-- Contraseña -->
       <div class="grupo-control">
         <input type="password" formControlName="password" placeholder="CONTRASEÑA" class="input-estilo">
+        @if (registroForm.get('password')?.invalid && registroForm.get('password')?.touched) {
+          <span class="error-texto">La contraseña es obligatoria (mínimo de 6 caracteres).</span>
+        }
       </div>
+      
     </div>
 
-    @if (registroForm.invalid && registroForm.touched) {
-      <span class="error-texto text-center">Por favor, completá todos los campos correctamente.</span>
-    }
-
+    <!-- Error devuelto por Supabase (ej: "Email ya registrado") -->
     @if (mensajeError) {
       <div class="alerta-error">{{ mensajeError }}</div>
     }
 
     <div class="grupo-botones">
+      <!-- El botón sigue desactivado hasta que todo sea válido -->
       <button type="submit" class="btn-principal" [disabled]="registroForm.invalid || cargando">
         {{ cargando ? 'REGISTRANDO...' : 'REGISTRARSE' }}
       </button>
+      
       <button type="button" class="btn-secundario" (click)="volverAlLogin()">
         VOLVER A INICIAR SESIÓN
       </button>

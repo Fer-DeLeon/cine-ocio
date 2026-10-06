@@ -211,8 +211,46 @@
     }
     
     <!-- 8. Panel de actividades -->
-    <div class="menu-item" routerLink="/admin/actividades">
+    <div class="menu-item" (click)="toggleAcordeon('actividades')">
       PANEL DE ACTIVIDADES
     </div>
+    
+    @if (menuAbierto === 'actividades') {
+      <div class="submenu">
+        <div class="contenido-desplegable-logs">
+          
+          @if (cargandoLogs) {
+            <p class="texto-cargando" style="color: white; padding: 10px;">Cargando registros de actividad...</p>
+          } @else {
+            <table class="tabla-admin" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+              <thead>
+                <tr style="border-bottom: 2px solid #555; text-align: left;">
+                  <th style="padding: 10px; color: #ccc;">FECHA</th>
+                  <th style="padding: 10px; color: #ccc;">HORA</th>
+                  <th style="padding: 10px; color: #ccc;">ACCIÓN REALIZADA</th>
+                  <th style="padding: 10px; color: #ccc;">USUARIO</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (log of logsActividad; track log.id) {
+                  <tr style="border-bottom: 1px solid #333;">
+                    <td style="padding: 10px; color: white;">{{ log.created_at | date:'dd/MM/yyyy' }}</td>
+                    <td style="padding: 10px; color: white;">{{ log.created_at | date:'HH:mm' }}</td>
+                    <td style="padding: 10px; color: white;">{{ log.accion }}</td>
+                    <td style="padding: 10px; color: white;">{{ log.usuario }}</td>
+                  </tr>
+                }
+                @if (logsActividad.length === 0) {
+                  <tr>
+                    <td colspan="4" style="text-align: center; padding: 20px; color: #888; font-style: italic;">No hay actividad registrada aún.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+
+        </div>
+      </div>
+    }
   </div>
 </div>

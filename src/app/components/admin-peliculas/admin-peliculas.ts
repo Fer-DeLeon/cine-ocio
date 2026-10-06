@@ -44,7 +44,7 @@ export class AdminPeliculasComponent implements OnInit {
 
     // 1. Creamos la agenda de las 8 salas
     const ocupacionesPorSala: { [sala: string]: {inicio: number, fin: number}[] } = {};
-    for(let i = 1; i <= 8; i++) ocupacionesPorSala[`Sala ${i}`] = [];
+    for(let i = 1; i <= 10; i++) ocupacionesPorSala[`Sala ${i}`] = [];
 
     // 2. Revisamos TODA la base de datos para ver qué salas están ocupadas
     for (const peli of this.peliculasEnCartelera) {
@@ -75,7 +75,7 @@ export class AdminPeliculasComponent implements OnInit {
 
     // --- NUEVA LÓGICA DE HARDWARE POR FORMATO ---
     let salaInicio = 1;
-    let salaFin = 8;
+    let salaFin = 10;
 
     if (formato === '2D') {
       salaInicio = 1;
@@ -86,6 +86,9 @@ export class AdminPeliculasComponent implements OnInit {
     } else if (formato === '4D') {
       salaInicio = 7;
       salaFin = 8;   // Salas 7, 8
+    } else if (formato === '5D') {
+      salaInicio = 9;
+      salaFin = 10;   // Salas 9, 10
     }
 
     // 3. Buscamos la primera sala libre, pero SOLO dentro del rango permitido para ese formato

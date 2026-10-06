@@ -75,10 +75,100 @@
       </div>
     }
 
-    <!-- Próximo paso -->
-    <div class="menu-item">
-      GESTIÓN DE FUNCIONES (PRÓXIMAMENTE)
+    <!-- SECCIÓN DE GESTIÓN DE FUNCIONES POR SALA -->
+    <div class="menu-item" (click)="toggleSeccion('funciones')">
+      CONTROL DE FECHAS Y FUNCIONES
+      <span class="icono-flecha" [class.rotada]="seccionAbierta() === 'funciones'">▼</span>
     </div>
+
+    @if (seccionAbierta() === 'funciones') {
+      <div class="contenido-desplegable">
+        
+        <!-- Elegir la Sala -->
+        <div class="campo-grupo" style="margin-bottom: 20px; width: 250px;">
+          <label>Filtrar por Sala</label>
+          <select [(ngModel)]="salaSeleccionada" class="input-oscuro">
+            <option value="Sala 1">Sala 1</option>
+            <option value="Sala 2">Sala 2</option>
+            <option value="Sala VIP">Sala VIP</option>
+          </select>
+        </div>
+
+        <h3 class="mini-titulo">Cronograma de {{ salaSeleccionada() }}</h3>
+
+        <div class="grilla-funciones header-grilla">
+          <div>PELÍCULA</div>
+          <div>SALA / HORARIO</div>
+          <div>DÍA COMIENZO</div>
+          <div>DÍA FINAL</div>
+        </div>
+
+        <!-- Lista de Funciones -->
+        <div class="lista-cronograma">
+          @for (item of funcionesDeLaSala; track item.peliculaId + item.horarioRef.hora) {
+            <div class="grilla-funciones fila-cronograma">
+              
+              <!-- Info Fija -->
+              <div class="info-pelicula">
+                <strong>{{ item.titulo }}</strong>
+                <span class="badge-formato">{{ item.formato }} {{ item.idioma }}</span>
+              </div>
+              
+              <!-- Sala y Horario Fijo -->
+              <div class="info-horario">
+                <span class="badge-sala">{{ item.horarioRef.sala }}</span>
+                <span class="hora">{{ item.horarioRef.hora }} hs</span>
+              </div>
+
+              <!-- Fechas Editables -->
+              <div>
+                <input type="date" class="input-oscuro" [(ngModel)]="item.horarioRef.fecha_inicio">
+              </div>
+              
+              <div>
+                <input type="date" class="input-oscuro" [(ngModel)]="item.horarioRef.fecha_fin">
+              </div>
+
+              <!-- NUEVO: Botón de borrar -->
+              <div style="text-align: center;">
+                <button class="btn-borrar-cruz" (click)="abrirModalBorrar(item)">✖</button>
+              </div>
+
+            </div>
+          }
+          
+          @if (funcionesDeLaSala.length === 0) {
+            <p style="color: #666; text-align: center; margin: 20px 0;">No hay funciones auto-asignadas a esta sala.</p>
+          }
+        </div>
+
+        <div class="acciones">
+          @if (mensajeFechas()) { <span class="msj-verde">¡Fechas actualizadas!</span> }
+          <button class="btn-guardar" (click)="guardarFechas()" [disabled]="guardandoFechas() || funcionesDeLaSala.length === 0">
+            {{ guardandoFechas() ? 'GUARDANDO...' : 'GUARDAR CRONOGRAMA' }}
+          </button>
+        </div>
+
+      </div>
+    }
 
   </div>
 </div>
+
+<!-- NUEVO: MODAL DE CONFIRMACIÓN DE BORRADO -->
+@if (mostrarModalBorrar()) {
+  <div class="modal-overlay">
+    <div class="modal-contenido">
+      <h3>¿ELIMINAR FUNCIÓN?</h3>
+      <p>Vas a eliminar la función de <strong>{{ itemABorrar()?.titulo }}</strong> de las <strong>{{ itemABorrar()?.horarioRef.hora }} hs</strong> en la <strong>{{ itemABorrar()?.horarioRef.sala }}</strong>.</p>
+      <p class="texto-peligro">Esta acción no se puede deshacer.</p>
+      
+      <div class="modal-botones">
+        <button class="btn-cancelar" (click)="cerrarModalBorrar()">CANCELAR</button>
+        <button class="btn-confirmar-rojo" (click)="confirmarBorrado()" [disabled]="eliminando()">
+          {{ eliminando() ? 'BORRANDO...' : 'SÍ, ELIMINAR' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

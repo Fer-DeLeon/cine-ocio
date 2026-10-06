@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -16,6 +16,7 @@ export class LoginComponent {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private supabase = inject(SupabaseService); 
+  private cdr = inject(ChangeDetectorRef); // <-- NUEVO: Para despertar a Angular
 
   loginForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -23,7 +24,7 @@ export class LoginComponent {
   });
 
   cargando = false;
-  mensajeError = '';
+  mostrarModalError = false;
 
   async onSubmit() {
     if (this.loginForm.invalid) {
@@ -32,19 +33,36 @@ export class LoginComponent {
     }
 
     this.cargando = true;
-    this.mensajeError = '';
     
     const { email, password } = this.loginForm.value;
 
     try {
-      await this.supabase.iniciarSesion(email, password);
-    
-      this.router.navigate(['/']);
+      const respuesta = await this.supabase.iniciarSesion(email, password);
+      console.log("Respuesta de Supabase:", respuesta); // <-- Para ver qué pasa en consola (F12)
+      
+      // CHEQUEO A PRUEBA DE BALAS: 
+      // Si el servicio no explotó, pero no nos trajo un usuario válido...
+      if (!respuesta || !respuesta.user) {
+        this.mostrarModalError = true;
+      } else {
+        // Todo salió perfecto, navegamos
+        this.router.navigate(['/']);
+      }
+      
     } catch (error: any) {
-      this.mensajeError = 'Error al iniciar sesión. Verificá tu email y contraseña';
+      console.error("Error capturado:", error);
+      // Si el servicio sí explotó, cae acá
+      this.mostrarModalError = true;
+      
     } finally {
       this.cargando = false;
+      this.cdr.detectChanges(); // Despertamos a Angular para que dibuje el modal
     }
+  }
+  
+  cerrarModalError() {
+    this.mostrarModalError = false; 
+    this.loginForm.reset(); 
   }
 
   irARegistro() {

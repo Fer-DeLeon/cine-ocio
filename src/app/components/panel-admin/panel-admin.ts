@@ -51,6 +51,9 @@ export class PanelAdminComponent implements OnInit {
   totalHistorico: number = 0;
   entradasHistoricas: number = 0;
 
+  logsActividad: any[] = [];
+  cargandoLogs = false;
+
   async toggleAcordeon(menu: string) {
     if (this.menuAbierto === menu) {
       this.menuAbierto = '';
@@ -63,8 +66,12 @@ export class PanelAdminComponent implements OnInit {
       if (menu === 'reportes') {
         await this.generarReporteDiario();
       }
+      // AGREGADO PARA LOS LOGS DE ACTIVIDAD
+      if (menu === 'actividades') {
+        await this.cargarLogs();
+      }
     }
-  }
+  } 
 
   async ngOnInit() {
     await this.supabase.cargarConfiguraciones();
@@ -316,5 +323,12 @@ export class PanelAdminComponent implements OnInit {
       a.click();
       window.URL.revokeObjectURL(url);
     }
+  }
+
+  async cargarLogs() {
+    this.cargandoLogs = true;
+    this.logsActividad = await this.supabase.getLogsActividad();
+    this.cargandoLogs = false;
+    this.cdr.detectChanges();
   }
 }

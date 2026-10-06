@@ -1,0 +1,149 @@
+.proximamente-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px 0;
+}
+
+/* --- ESTILO DE LAS PESTAÑAS --- */
+.pestanas-header {
+  display: flex;
+  gap: 30px;
+  margin-bottom: 30px;
+  border-bottom: 2px solid #333;
+}
+
+.btn-pestana {
+  background: transparent;
+  color: #888;
+  border: none;
+  font-size: 1.2rem;
+  font-weight: bold;
+  padding: 10px 0;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px; /* Superpone la línea amarilla a la gris */
+}
+
+.btn-pestana:hover {
+  color: white;
+}
+
+.btn-pestana.activa {
+  color: var(--ochre-light, #d8af0c);
+  border-bottom: 3px solid var(--ochre-light, #d8af0c);
+}
+
+/* --- TARJETAS DE PELÍCULAS --- */
+.lista-peliculas {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.tarjeta-horizontal {
+  display: flex;
+  background-color: #222; 
+  border-radius: 8px;
+  overflow: hidden;
+  height: 280px; /* Le di un pelito más de altura para que entre bien la sinopsis */
+}
+
+.poster-peli {
+  width: 170px;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px; /* Las puntas de la foto apenas redondeadas */
+}
+
+.info-peli {
+  padding: 25px 25px 25px 5px; /* Le sacamos un poco de margen izquierdo porque ya se lo dio la foto */
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.info-peli h2 {
+  color: white;
+  margin: 0 0 15px 0;
+  font-size: 1.8rem;
+}
+
+/* --- ETIQUETAS (BADGES) --- */
+.badges {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.badge-edad {
+  background-color: var(--ochre-light, #d8af0c);
+  color: black;
+  font-weight: bold;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.badge-info {
+  color: #ccc;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.badge-fecha {
+  color: var(--ochre-light, #d8af0c);
+  font-weight: bold;
+  font-size: 0.9rem;
+  margin-left: auto; /* Tira la fecha hacia el borde derecho */
+}
+
+/* --- SINOPSIS Y BOTONES --- */
+.sinopsis {
+  color: #aaa;
+  line-height: 1.4;
+  font-size: 1rem;
+  margin-bottom: auto; /* Empuja el botón siempre hacia abajo */
+  display: -webkit-box;
+  -webkit-line-clamp: 3; /* Limita el texto a 3 líneas y pone "..." si es más largo */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.btn-accion {
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  align-self: flex-start; /* Evita que el botón se estire de punta a punta */
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.btn-comprar {
+  background-color: var(--ochre-light, #d8af0c);
+  color: black;
+}
+
+.btn-comprar:hover, .btn-notificar:hover {
+  transform: scale(1.03);
+  opacity: 0.9;
+}
+
+.mensaje-vacio {
+  color: #888;
+  font-size: 1.2rem;
+  text-align: center;
+  padding: 50px;
+  font-style: italic;
+}
+
+.contenedor-poster {
+  padding: 15px; /* Este es el margen gris que va a quedar alrededor de la foto */
+  display: flex; 
+  border-radius: 8px;
+  padding-bottom: 15px;
+}

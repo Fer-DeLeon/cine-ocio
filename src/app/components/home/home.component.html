@@ -20,10 +20,38 @@
     <button class="flecha flecha-der" (click)="desplazar(1)">&#10095;</button>
   </section>
 
-  <!-- Cartelera y Candy -->
-  <div class="accion-cartelera" style="display: flex; flex-direction: column; gap: 15px; align-items: center; margin-bottom: 20px;">
-      <button class="btn-ver-cartelera" routerLink="/cartelera">Ver Cartelera Completa</button>
-      <button class="btn-ver-cartelera" routerLink="/candy-bar">Comprar Candy</button>
+<!-- BANNERS DE PROMOCIÓN HORIZONTALES -->
+  <div class="banners-promocionales">
+    <div class="banner-promo banner-combo">
+      
+      <!-- Imagen de fondo ocupando todo el ancho -->
+      <img src="/Promocion2.png" alt="Combo Destacado" class="img-promo-bg">
+      
+      <!-- Sombra en degradado para que el texto se lea bien -->
+      <div class="sombra-gradiente"></div>
+
+      <!-- Contenido por encima del fondo -->
+      <div class="contenido-promo">
+        
+        <!-- Izquierda: Textos -->
+        <div class="info-promo">
+          <h3>¡COMBO DESTACADO!</h3>
+          <p>Entradas + Pochoclos + Bebidas</p>
+        </div>
+
+        <!-- Centro: Precio -->
+        <div class="contenedor-precio">
+          <div class="precio-etiqueta-horizontal">
+            TODO POR ${{ precioCombo() }}
+          </div>
+        </div>
+
+        <!-- Derecha: Espacio vacío para que se vean los pochoclos de la imagen -->
+        <div class="espacio-vacio"></div>
+
+      </div>
+
+    </div>
   </div>
 
 </div>

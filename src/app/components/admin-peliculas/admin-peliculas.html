@@ -1,4 +1,4 @@
-  <app-boton-volver></app-boton-volver>
+<app-boton-volver></app-boton-volver>
 <div class="admin-panel">
   <h2>Modificar Películas en Cartelera</h2>
   <p>Seleccioná la película:</p>
@@ -28,12 +28,14 @@
           <button class="btn-opcion" [class.activo]="formatoSeleccionado === '2D'" (click)="formatoSeleccionado = '2D'">2D</button>
           <button class="btn-opcion" [class.activo]="formatoSeleccionado === '3D'" (click)="formatoSeleccionado = '3D'">3D</button>
           <button class="btn-opcion" [class.activo]="formatoSeleccionado === '4D'" (click)="formatoSeleccionado = '4D'">4D</button>
+          <button class="btn-opcion" [class.activo]="formatoSeleccionado === '5D'" (click)="formatoSeleccionado = '5D'">5D</button>
         </div>
       </div>
 
       <div class="seccion-horarios">
         <label>Agregar Horario:</label>
         <div class="input-grupo">
+          <!-- Vuelve a ser tu input de string normal -->
           <input type="time" [(ngModel)]="nuevoHorario" class="input-oscuro">
           <button class="btn-agregar" (click)="agregarHorario()">Añadir</button>
         </div>
@@ -42,11 +44,8 @@
           <h4 class="titulo-funcion">{{ formatoSeleccionado }} · {{ idiomaSeleccionado | uppercase }}</h4>
           
           <div class="lista-horarios">
-            <!-- Cambiamos el track a horario.hora -->
             @for (horario of horarios; track horario.hora) {
-              
               <div class="btn-horario" (click)="eliminarHorario(horario)" title="Click para borrar">
-                <!-- Mostramos la hora y la sala asignada por el sistema -->
                 {{ horario.hora }} hs ({{ horario.sala }})
               </div>
             }
@@ -58,13 +57,7 @@
       </div>
 
       <button class="btn-guardar-final" (click)="guardarCambios()">Guardar Cambios de la Película</button>
-      
-      <button 
-        (click)="eliminarPelicula()" 
-        class = "boton-eliminar">
-        Borrar película de la cartelera
-      </button>
-      
+      <button (click)="eliminarPelicula()" class="boton-eliminar">Borrar película de la cartelera</button>
     </div>
   }
-</div>  
+</div>

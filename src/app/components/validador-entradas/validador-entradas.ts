@@ -75,6 +75,8 @@ export class ValidadorEntradasComponent implements AfterViewInit {
     this.procesando.set(false);
     this.enfocarInput();
   }
+
+  
  manejarPermisos(tienePermiso: boolean) {
     this.tienePermiso.set(tienePermiso);
     if (!tienePermiso) {

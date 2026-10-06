@@ -16,6 +16,7 @@
       <!-- ENLACES PRINCIPALES -->
       <a routerLink="/cartelera" routerLinkActive="activo" class="nav-link">CARTELERA</a>
       <a routerLink="/candy-bar" routerLinkActive="activo" class="nav-link">CANDY</a>
+      <a routerLink="/proximamente" routerLinkActive="activo" class="nav-link">PRÓXIMAMENTE</a>
       
       <!-- ACCIONES DE USUARIO -->
       @if (sesionActiva) {
@@ -52,64 +53,64 @@
       }
       @else {
         <!-- Modo Deslogueado -->
-        <a routerLink="/registro" routerLinkActive="activo" class="nav-link no-uppercase">¿Aún no estas registrado?</a>
+        <a routerLink="/registro" routerLinkActive="activo" class="nav-link no-uppercase">REGISTRARSE</a>
         <button class="btn-login" routerLink="/login" routerLinkActive="activo">INICIAR SESIÓN</button>
       }
       
     </div>
   </header>
 
-  <!-- 3 Columnas -->
+<!-- 3 Columnas -->
   <div class="main-container">
-    <!-- Columna Izquierda -->
+    
+    <!-- Columna Izquierda: Estreno Lejano (Más de 7 días) -->
     <aside class="sidebar left-sidebar">
-      <div class="banner-promocion">
-      <img src="/Promocion.png" alt="Promoción Combo" class="img-promocion">
-        <div class="overlay-promocion">
-          <h3>¡COMBO DESTACADO!</h3>
-          <p>Entradas + Pochoclos + Bebidas</p>
+      <div class="banner-proximamente">
+        
+        @if (estrenoLejano1) {
+          <img [src]="estrenoLejano1.imagen" [alt]="estrenoLejano1.titulo" class="img-proximamente">
           
-          <!-- Precio dinámico -->
-          <div class="precio-etiqueta">
-            TODO POR ${{ precioCombo() }}
+          <div class="cinta-notificacion-superior">
+            <p>PRÓXIMO ESTRENO: <br> {{ estrenoLejano1.fecha_estreno | date:'d \'DE\' MMMM' | uppercase }} </p>
           </div>
-        </div>
+          
+          <button class="btn-notificacion-inferior" (click)="activarNotificacion(estrenoLejano1.titulo)">
+            <p>ACTIVAR AVISO DE <br> PREVENTA</p>
+          </button>
+        } @else {
+          <div class="texto-vacio">PRÓXIMAMENTE</div>
+        }
+        
       </div>
     </aside>
 
+    <!-- Columna Central: Router Outlet (Acá se carga el Home, Cartelera, etc.) -->
     <main class="content-area">
       <router-outlet></router-outlet>
     </main>
 
-<!-- Columna Derecha: Próximamente -->
+    <!-- Columna Derecha: Próximo Estreno (Preventa Activa) - RESTAURADO A TU VERSIÓN ORIGINAL -->
     <aside class="sidebar right-sidebar">
-      <div class="banner-proximamente" style="position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; border-radius: 8px; background-color: #000;">
+      <div class="banner-proximamente">
         
-        @if (estrenoProximo) {
-          <!-- IMAGEN ARREGLADA: object-fit: contain para que no se recorte nada -->
-          <img [src]="estrenoProximo.imagen" [alt]="estrenoProximo.titulo" class="img-proximamente" style="width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; margin: 0;">
+        @if (estrenoProximo && estrenoProximo.peliculaCompleta) {
+          <img [src]="estrenoProximo.imagen" [alt]="estrenoProximo.titulo" class="img-proximamente">
 
-          @if (estrenoProximo.peliculaCompleta) {
-            <!-- COLOR ARREGLADO: #d8af0c -->
-            <div style="position: absolute; top: 0; left: 0; width: 100%; background-color: #d8af0c; color: black; text-align: center; padding: 6px 0; font-weight: bold; font-size: 16px; text-transform: uppercase;">
-              <p>Próximo Estreno: <br> {{ fechaEstrenoVisual }} </p>
-            </div>
-            
-            <!-- COLOR ARREGLADO: #d8af0c -->
-            <button [routerLink]="['/peliculas', estrenoProximo.peliculaCompleta.id]" style="position: absolute; bottom: 0; left: 0; width: 100%; background-color: #d8af0c; color: black; padding: 6px 0; font-weight: bold; border: none; cursor: pointer; text-transform: uppercase; font-size: 16px;">
-              <p>Comprar entrada <br> anticipada </p>
-            </button>
-          }
-        } @else {
-          <!-- COLOR ARREGLADO: #d8af0c -->
-          <div style="position: absolute; bottom: 0; left: 0; width: 100%; background-color: #d8af0c; color: black; text-align: center; padding: 12px 0; font-weight: bold; text-transform: uppercase;">
-            PRÓXIMAMENTE
+          <div class="cinta-notificacion-superior">
+            <p>PRÓXIMO ESTRENO: <br> {{ fechaEstrenoVisual | uppercase }} </p>
           </div>
+          
+          <button class="btn-notificacion-inferior" [routerLink]="['/peliculas', estrenoProximo.peliculaCompleta.id]">
+            <p>COMPRAR ENTRADA <br> ANTICIPADA</p>
+          </button>
+        } @else {
+          <div class="texto-vacio">PRÓXIMAMENTE</div>
         }
+        
       </div>
     </aside>
 
-  </div> 
+  </div>
 </div>
 
 <app-modal-alerta></app-modal-alerta>

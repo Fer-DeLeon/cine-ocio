@@ -24,11 +24,6 @@
       }
     </div>
 
-    <!-- Mensaje de error general de Supabase -->
-    @if (mensajeError) {
-      <div class="alerta-error">{{ mensajeError }}</div>
-    }
-
     <!-- Botones -->
     <div class="grupo-botones">
       <button 
@@ -43,4 +38,18 @@
     </div>
 
   </form>
+
+  <!-- MODAL DE ERROR FUERA DEL FORMULARIO -->
+  @if (mostrarModalError) {
+    <div class="modal-overlay">
+      <div class="modal-contenido">
+        <h3>¡ATENCIÓN!</h3>
+        <p>Error en usuario o contraseña. Revise sus datos.</p>
+        
+        <button type="button" class="btn-principal" style="margin-top: 15px; width: 100%;" (click)="cerrarModalError()">
+          OK
+        </button>
+      </div>
+    </div>
+  }
 </div>

@@ -22,11 +22,14 @@ export class RegistroComponent {
     password: ['', [Validators.required, Validators.minLength(6)]],
     nombre: ['', Validators.required],
     apellido: ['', Validators.required],
-    fechaNacimiento: ['', Validators.required],
+    // Reemplazamos la fecha única por estos tres:
+    diaNac: ['', [Validators.required, Validators.min(1), Validators.max(31)]],
+    mesNac: ['', [Validators.required, Validators.min(1), Validators.max(12)]],
+    anioNac: ['', [Validators.required, Validators.min(1900), Validators.max(new Date().getFullYear())]],
     tipoSangre: ['', Validators.required],
     colorOjos: ['', Validators.required],
     diasVacaciones: ['', [Validators.required, Validators.min(0)]]
-  });
+  }); 
 
   cargando = false;
   mensajeError = '';
@@ -40,7 +43,13 @@ export class RegistroComponent {
     this.cargando = true;
     this.mensajeError = '';
     
-    const formValores = this.registroForm.value;
+    const formValores = { ...this.registroForm.value };
+    const fechaArmada = `${formValores.anioNac}-${formValores.mesNac.toString().padStart(2, '0')}-${formValores.diaNac.toString().padStart(2, '0')}`;
+
+    delete formValores.diaNac;
+    delete formValores.mesNac;
+    delete formValores.anioNac;
+    formValores.fechaNacimiento = fechaArmada;
 
     try {
       await this.supabase.registrarUsuario(

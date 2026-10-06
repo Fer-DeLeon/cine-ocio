@@ -42,7 +42,7 @@
 }
 
 .error-texto {
-  color: #ff6b6b;
+  color: #cda434;
   font-size: 0.85rem;
   margin-top: 5px;
 }
@@ -123,5 +123,35 @@
   letter-spacing: 1px;
   margin: 0; 
   text-align: center;
+}
+
+.grupo-fecha {
+  display: flex;
+  flex-direction: column;
+}
+
+.label-fecha {
+  color: #ccc;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+  margin-left: 5px;
+  font-weight: bold;
+}
+
+.inputs-fecha-fila {
+  display: flex;
+  gap: 10px;
+}
+
+.input-tercio {
+  flex: 1;
+  text-align: center; /* Centra los números */
+}
+
+/* Magia para ocultar las flechitas arriba/abajo de los inputs numéricos */
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+  -webkit-appearance: none; 
+  margin: 0; 
 }
 

@@ -55,8 +55,8 @@ export const routes: Routes = [
   {
     path: 'supervisor',
     loadComponent: () => import('./components/panel-supervisor/panel-supervisor').then(m => m.PanelSupervisorComponent),
-    canActivate: [roleGuard],
-    data: { roles: ['supervisor'] } 
+    /*canActivate: [roleGuard],
+    data: { roles: ['supervisor'] } */
   },
   {
     path: 'resumen',
@@ -75,6 +75,10 @@ export const routes: Routes = [
     loadComponent: () => import('./components/validador-entradas/validador-entradas').then(m => m.ValidadorEntradasComponent),
     canActivate: [roleGuard],
     data: { roles: ['admin', , 'empleado'] }
+  },
+  {
+    path: 'proximamente',
+    loadComponent: () => import('./components/proximamente/proximamente').then(m => m.ProximamenteComponent)
   },
   {
     path: '',

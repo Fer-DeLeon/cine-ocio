@@ -15,8 +15,9 @@ export class HomeComponent implements OnInit {
   @ViewChild('carrusel') carrusel!: ElementRef;
 
   topPeliculas: any[] = [];
-  
   supabase = inject(SupabaseService);
+  precioCombo = this.supabase.precioComboDestacado;
+  
 
   async ngOnInit() {
     const peliculas = await this.supabase.getPeliculas();
