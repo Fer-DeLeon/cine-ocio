@@ -22,7 +22,6 @@ export class RegistroComponent {
     password: ['', [Validators.required, Validators.minLength(6)]],
     nombre: ['', Validators.required],
     apellido: ['', Validators.required],
-    // Reemplazamos la fecha única por estos tres:
     diaNac: ['', [Validators.required, Validators.min(1), Validators.max(31)]],
     mesNac: ['', [Validators.required, Validators.min(1), Validators.max(12)]],
     anioNac: ['', [Validators.required, Validators.min(1900), Validators.max(new Date().getFullYear())]],

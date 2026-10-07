@@ -55,8 +55,8 @@ export const routes: Routes = [
   {
     path: 'supervisor',
     loadComponent: () => import('./components/panel-supervisor/panel-supervisor').then(m => m.PanelSupervisorComponent),
-    /*canActivate: [roleGuard],
-    data: { roles: ['supervisor'] } */
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'supervisor'] }
   },
   {
     path: 'resumen',

@@ -31,7 +31,6 @@ export class CarteleraComponent implements OnInit {
     'Misterio', 'Drama', 'Comedia', 'Terror', 'Ciencia Ficción', 'Crimen', 
     'Documental'];
 
-// Traemos TODAS las películas
   async ngOnInit() {
     const data = await this.supabase.getPeliculas();
     console.log('Respuesta de Supabase:', data);
@@ -45,7 +44,6 @@ export class CarteleraComponent implements OnInit {
  
   filtrarPeliculas() {
       this.peliculasFiltradas = this.peliculas.filter(pelicula => {
-        // Agregamos un operador ternario para asegurarnos de que 'pelicula.titulo' no sea null o undefined
         const tituloSeguro = pelicula.titulo ? pelicula.titulo.toLowerCase() : '';
         const busquedaSegura = this.textoBusqueda ? this.textoBusqueda.toLowerCase() : '';
         const coincideTexto = tituloSeguro.includes(busquedaSegura);

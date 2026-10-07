@@ -16,7 +16,7 @@
     <!-- El visor de la cámara web -->
     @if (camaraActiva()) {
       
-      <!-- Menú desplegable: Solo aparece si encuentra MÁS DE UNA cámara -->
+      <!-- Menú desplegable -->
       @if (camarasDisponibles.length > 1) {
         <div style="text-align: center; margin-bottom: 15px;">
           <select (change)="cambiarCamara($event)" style="padding: 8px; background: #333; color: white; border: 1px solid #d8af0c; border-radius: 4px;">
@@ -28,7 +28,7 @@
       }
 
       <div class="contenedor-camara">
-        <!-- LE SACAMOS EL [enable] PARA EVITAR EL DOBLE ENCENDIDO -->
+
         <zxing-scanner
           [device]="dispositivoActual" 
           (scanSuccess)="manejarEscaneo($event)"
@@ -78,8 +78,6 @@
         <div class="ticket-detalles">
           <p><strong>Película:</strong> {{ ticketValidado().pelicula }}</p>
           <p><strong>Función:</strong> {{ ticketValidado().fecha_funcion }} - {{ ticketValidado().horario }}</p>
-          
-          <!-- LÍNEAS AGREGADAS: Sala y Butacas -->
           <p><strong>Sala:</strong> {{ ticketValidado().sala }}</p>
           <p><strong>Butacas:</strong> {{ ticketValidado().asientos || ticketValidado().butacas }}</p>
           

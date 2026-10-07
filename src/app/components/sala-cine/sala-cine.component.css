@@ -140,7 +140,6 @@
   cursor: not-allowed;
 }
 
-/* --- ALINEACIÓN FILAS CELESTES --- */
 .bloque-butacas.izquierdo {
   width: 124px; 
   justify-content: flex-end;
@@ -164,8 +163,8 @@
 .accion-continuar {
   margin-top: 40px;
   display: flex;
-  justify-content: center; /* Los centra en la pantalla */
-  gap: 20px; /* Separación entre botones */
+  justify-content: center;
+  gap: 20px; 
 }
 
 .btn-volver {

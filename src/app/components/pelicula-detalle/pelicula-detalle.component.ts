@@ -28,13 +28,11 @@ export class PeliculaDetalleComponent implements OnInit {
   idiomasDisponibles: string[] = [];
   formatosDisponibles: string[] = [];
   
-  // AHORA GUARDAMOS OBJETOS, NO STRINGS
   horariosDisponibles: {hora: string, sala: string}[] = []; 
   
   idiomaSeleccionado: string = '';
   formatoSeleccionado: string = '';
   
-  // AHORA GUARDAMOS EL OBJETO SELECCIONADO
   horarioSeleccionado: any = null; 
 
   diasDisponibles: { valor: Date, formatoTexto: string }[] = [];
@@ -68,7 +66,6 @@ export class PeliculaDetalleComponent implements OnInit {
           this.pelicula.comentarios = [];
         }
 
-        // Vemos si es preventa
         if (this.pelicula.fecha_estreno) {
           const fechaEstreno = new Date(this.pelicula.fecha_estreno + 'T00:00:00');
           const hoy = new Date();
@@ -79,7 +76,6 @@ export class PeliculaDetalleComponent implements OnInit {
             this.fechaEstrenoVisual = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long' }).format(fechaEstreno);
           }
         }
-
         this.procesarFunciones();
       }
     }
@@ -134,7 +130,7 @@ export class PeliculaDetalleComponent implements OnInit {
   seleccionarIdioma(idioma: string) {
     this.idiomaSeleccionado = idioma;
     this.formatoSeleccionado = '';
-    this.horarioSeleccionado = null; // LIMPIAMOS
+    this.horarioSeleccionado = null;
     
     const funcionesFiltradas = this.pelicula.funciones.filter((f: any) => f.idioma === idioma);
     
@@ -144,21 +140,19 @@ export class PeliculaDetalleComponent implements OnInit {
 
   seleccionarFormato(formato: string) {
     this.formatoSeleccionado = formato;
-    this.horarioSeleccionado = null; // Limpiamos selección anterior
+    this.horarioSeleccionado = null;
 
     const funcion = this.pelicula.funciones.find((f: any) => f.idioma === this.idiomaSeleccionado && f.formato === formato);
     
     if (funcion && funcion.horarios) {
-      // 1. Convertimos los horarios al formato objeto
-      let horariosValidos = funcion.horarios.map((h: any) => {
+      let horariosValidos = funcion.horarios.map((h: any) => {       // Convertimos los horarios al formato objeto
         if (typeof h === 'string') {
           return { hora: h, sala: 'Sala 1' };
         }
         return h;
       });
 
-      // 2. FILTRO DE TIEMPO REAL: Si el día elegido es HOY, filtramos las horas que ya pasaron
-      if (this.diaSeleccionado) {
+      if (this.diaSeleccionado) { // Si el día elegido es HOY, filtramos las horas que ya pasaron
         const ahora = new Date();
         const esHoy = this.diaSeleccionado.getDate() === ahora.getDate() &&
                       this.diaSeleccionado.getMonth() === ahora.getMonth() &&
@@ -173,8 +167,6 @@ export class PeliculaDetalleComponent implements OnInit {
             const horaFuncion = parseInt(partes[0], 10);
             const minutoFuncion = parseInt(partes[1], 10);
 
-            // Solo conservamos la función si su hora es mayor a la actual, 
-            // o si es la misma hora pero faltan minutos para que empiece.
             if (horaFuncion > horaActual) {
               return true;
             } else if (horaFuncion === horaActual && minutoFuncion > minutoActual) {
@@ -184,14 +176,12 @@ export class PeliculaDetalleComponent implements OnInit {
           });
         }
       }
-
       this.horariosDisponibles = horariosValidos;
     } else {
       this.horariosDisponibles = [];
     }
   }
 
-  // Ahora recibimos un OBJETO
   seleccionarHorario(horarioObjeto: any) {
     this.horarioSeleccionado = horarioObjeto;
   }
@@ -201,7 +191,7 @@ export class PeliculaDetalleComponent implements OnInit {
     this.diaTextoSeleccionado = texto;
     this.idiomaSeleccionado = '';
     this.formatoSeleccionado = '';
-    this.horarioSeleccionado = null; // LIMPIAMOS
+    this.horarioSeleccionado = null; 
   }
 
   continuarCompra() {
@@ -212,7 +202,6 @@ export class PeliculaDetalleComponent implements OnInit {
         dia: this.diaTextoSeleccionado,
         idioma: this.idiomaSeleccionado,
         formato: this.formatoSeleccionado,
-        // DESARMAMOS EL OBJETO: Pasamos la hora y la sala al carrito
         horario: this.horarioSeleccionado.hora,
         sala: this.horarioSeleccionado.sala
       }));

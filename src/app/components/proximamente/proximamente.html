@@ -1,6 +1,6 @@
 <div class="proximamente-container">
   
-  <!-- CABECERA: PESTAÑAS -->
+  <!-- PESTAÑAS -->
   <div class="pestanas-header">
     <button 
       class="btn-pestana" 
@@ -18,12 +18,10 @@
 
   <div class="lista-peliculas">
     
-    <!-- VISTA 1: PREVENTA (Botón Amarillo de Comprar) -->
+    <!-- PREVENTA -->
     @if (pestanaActiva === 'preventa') {
       @for (pelicula of peliculasPreventa; track pelicula.id) {
         <div class="tarjeta-horizontal">
-          
-          <!-- Contenedor nuevo para darle margen a la foto -->
           <div class="contenedor-poster">
             <img [src]="pelicula.imagen" [alt]="pelicula.titulo" class="poster-peli">
           </div>
@@ -37,22 +35,21 @@
               <span class="badge-fecha">ESTRENA EL {{ pelicula.fecha_estreno | date:'dd/MM' }}</span>
             </div>
             
-            <!-- Sinopsis agregada -->
             <p class="sinopsis">{{ pelicula.sinopsis }}</p>
             
-            <!-- Texto del botón corregido -->
             <button class="btn-accion btn-comprar" [routerLink]="['/peliculas', pelicula.id]">
               COMPRAR ENTRADA ANTICIPADA
             </button>
           </div>
         </div>
       }
+
       @if (peliculasPreventa.length === 0) {
         <p class="mensaje-vacio">No hay entradas en etapa de preventa en este momento.</p>
       }
     }
 
-    <!-- VISTA 2: ALERTAS (Botón Rojo de Notificación) -->
+    <!-- ALERTAS DE PREVENTAS -->
     @if (pestanaActiva === 'alertas') {
       @for (pelicula of peliculasFuturas; track pelicula.id) {
         <div class="tarjeta-horizontal">
@@ -70,10 +67,8 @@
               <span class="badge-fecha">ESTRENA EL {{ pelicula.fecha_estreno | date:'dd/MM' }}</span>
             </div>
             
-            <!-- Sinopsis agregada -->
             <p class="sinopsis">{{ pelicula.sinopsis }}</p>
             
-            <!-- Botón rojo sin fondo -->
             <button class="btn-accion btn-comprar" (click)="activarNotificacion(pelicula.titulo)">
               ACTIVAR AVISO DE PREVENTA
             </button>

@@ -6,8 +6,7 @@
   </div>
 
   <div class="menu-lista">
-    
-    <!-- Redirigen a las pantallas que ya existen -->
+
     <a routerLink="/admin/modificar-peliculas" class="menu-item">
       MODIFICAR PELÍCULA
     </a>
@@ -16,13 +15,12 @@
       CONTROL DE CANDY
     </a>
 
-    <!-- Esta opción es DESPLEGABLE -->
+    <!-- Butacas -->
     <div class="menu-item" (click)="toggleSeccion('butacas')">
       DISTRIBUCIÓN DE BUTACAS
       <span class="icono-flecha" [class.rotada]="seccionAbierta() === 'butacas'">▼</span>
     </div>
 
-    <!-- EL FORMULARIO DE BUTACAS (Solo se ve si la sección está abierta) -->
     @if (seccionAbierta() === 'butacas') {
       <div class="contenido-desplegable">
         <div class="formulario-matriz">
@@ -62,7 +60,6 @@
     @if (seccionAbierta() === 'funciones') {
       <div class="contenido-desplegable">
         
-        <!-- Elegir la Sala -->
         <div class="campo-grupo" style="margin-bottom: 20px; width: 250px;">
           <label>Filtrar por Sala</label>
           <select [(ngModel)]="salaSeleccionada" class="input-oscuro">
@@ -91,19 +88,15 @@
           @for (item of funcionesDeLaSala; track item.peliculaId + item.horarioRef.hora) {
             <div class="grilla-funciones fila-cronograma">
               
-              <!-- Info Fija -->
+     
               <div class="info-pelicula">
                 <strong>{{ item.titulo }}</strong>
                 <span class="badge-formato">{{ item.formato }} {{ item.idioma }}</span>
               </div>
-              
-              <!-- Sala y Horario Fijo -->
               <div class="info-horario">
                 <span class="badge-sala">{{ item.horarioRef.sala }}</span>
                 <span class="hora">{{ item.horarioRef.hora }} hs</span>
               </div>
-
-              <!-- Fechas Editables -->
               <div>
                 <input type="date" class="input-oscuro" [(ngModel)]="item.horarioRef.fecha_inicio">
               </div>
@@ -111,15 +104,13 @@
               <div>
                 <input type="date" class="input-oscuro" [(ngModel)]="item.horarioRef.fecha_fin">
               </div>
-
-              <!-- NUEVO: Botón de borrar -->
               <div style="text-align: center;">
                 <button class="btn-borrar-cruz" (click)="abrirModalBorrar(item)">✖</button>
               </div>
 
             </div>
           }
-          
+  
           @if (funcionesDeLaSala.length === 0) {
             <p style="color: #666; text-align: center; margin: 20px 0;">No hay funciones auto-asignadas a esta sala.</p>
           }
@@ -134,11 +125,10 @@
 
       </div>
     }
-
   </div>
 </div>
 
-<!-- NUEVO: MODAL DE CONFIRMACIÓN DE BORRADO -->
+<!-- MODAL DE CONFIRMACIÓN DE BORRADO -->
 @if (mostrarModalBorrar()) {
   <div class="modal-overlay">
     <div class="modal-contenido">

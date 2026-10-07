@@ -90,7 +90,6 @@ export class App implements OnInit {
     this.cdr.detectChanges();
   }
 
-  // --- LÓGICA COLUMNA IZQUIERDA (NOTIFICACIONES) ---
   async cargarEstrenosLejanos() {
     const peliculas = await this.supabase.getPeliculas();
     if (!peliculas) return;

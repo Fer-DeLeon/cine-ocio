@@ -15,10 +15,9 @@
     cursor: pointer;
 }
 
-/* --- BARRA SUPERIOR NUEVA --- */
 .navbar {
   display: flex;
-  justify-content: center; /* Esto empuja todo al medio de la pantalla */
+  justify-content: center;
   align-items: center;
   padding: 1rem 2rem;
   background-color: var(--brown-dark);
@@ -29,36 +28,33 @@
 .navbar-centro {
   display: flex;
   align-items: center;
-  justify-content: space-evenly; /* Reparte el espacio matemático de forma idéntica entre cada elemento */
+  justify-content: space-evenly; 
   width: 100%;
-  max-width: 1900px; /* Este valor hace que se estire hasta alcanzar las columnas laterales */
+  max-width: 1900px; 
 }
 
-/* Los links (Cartelera, Candy, etc.) más grandes y parejos */
 .nav-link {
   color: #fff;
   text-decoration: none;
-  font-size: 1.3rem; /* Tamaño de fuente más grande */
+  font-size: 1.3rem; 
   font-weight: bold;
   text-transform: uppercase;
   padding: 5px 0;
   border-bottom: 3px solid transparent; 
   transition: all 0.3s ease;
   cursor: pointer;
-  white-space: nowrap; /* Evita que el texto se parta en dos renglones */
+  white-space: nowrap;
 }
 
 .nav-link:hover {
   color: var(--ochre-light, #cda434);
 }
 
-/* EFECTO AMARILLO ACTIVO */
 .nav-link.activo {
   color: var(--ochre-light, #cda434);
   border-bottom: 3px solid var(--ochre-light, #cda434);
 }
 
-/* Botón Iniciar Sesión activo (Opcional, si querés que cambie cuando estás en el login) */
 .btn-login.activo {
   background-color: #fff;
   color: var(--bg-black);
@@ -100,12 +96,10 @@
   gap: 20px;
   padding: 0 20px 20px 20px; 
   align-items: start; 
-  /* Oculta la barra de scroll visualmente en Firefox */
   scrollbar-width: none; 
   overflow: hidden;
 }
 
-/* Oculta la barra de scroll visualmente en Chrome, Edge y Safari */
 .main-container::-webkit-scrollbar {
   display: none;
 }
@@ -120,8 +114,8 @@
   overflow: hidden; 
   position: sticky;
   top: 10px; 
-  height: calc(100vh - 170px); /* Ajustá este número (140px) si todavía ves scroll. Mientras más grande el número, más corta es la columna. */
-  max-height: 1100px; /* Le ponemos un tope máximo para evitar que se estire demasiado en monitores gigantes */
+  height: calc(100vh - 170px); 
+  max-height: 1100px; 
   overflow: hidden;
 }
 
@@ -137,15 +131,11 @@
   background-color: transparent; 
   border-radius: 8px;
   padding: 0; 
-  /* Habilitamos el scroll solo para esta columna central */
   overflow-y: auto; 
-  height: calc(100vh - 140px); /* Misma altura que le diste a los sidebars */
-  
-  /* Oculta visualmente la barra en Firefox */
+  height: calc(100vh - 140px); 
   scrollbar-width: none; 
 }
 
-/* Oculta visualmente la barra en Chrome, Safari y Edge */
 .content-area::-webkit-scrollbar {
   display: none;
 }
@@ -250,7 +240,7 @@
 .img-proximamente {
   width: 100%;
   height: 70%;
-  object-fit:contain; /*ver esto*/
+  object-fit:contain;
 }
 
 .contenedor-usuario {
@@ -291,14 +281,12 @@
   color: var(--ochre-light, #cda434);
 }
 
-/* --- NUEVOS ESTILOS PARA EL MENÚ ESTILO CINEMARK --- */
 .nav-links {
   display: flex;
-  gap: 40px; /* Separación entre Cartelera y Candy */
+  gap: 40px; 
   align-items: center;
 }
 
-/* Diseño de los textos (Cartelera, Candy, Mi Perfil, Registrarse) */
 .nav-links a, .link-derecha {
   color: #fff;
   text-decoration: none;
@@ -311,29 +299,24 @@
   border-bottom: 3px solid transparent; 
 }
 
-/* Espacio extra para los links que están al lado del botón amarillo */
 .link-derecha {
   margin-right: 20px;
 }
 
-/* Al pasar el mouse por encima se ponen amarillos */
 .nav-links a:hover, .link-derecha:hover {
   color: var(--ochre-light, #cda434);
 }
 
-/* MAGIA DE ANGULAR: Cuando la URL coincide, se activa esta clase (Amarillo fijo y subrayado) */
 .nav-links a.activo, .link-derecha.activo {
   color: var(--ochre-light, #cda434);
   border-bottom: 3px solid var(--ochre-light, #cda434);
 }
 
-/* Por si el docente hace clic en Iniciar Sesión, que el botón principal cambie visualmente (opcional) */
 .btn-login.activo {
   background-color: #fff;
   color: var(--bg-black);
 }
 
-/* Estilos Sidebars Nuevos */
 .cinta-notificacion {
   position: absolute;
   top: 0; left: 0; width: 100%;

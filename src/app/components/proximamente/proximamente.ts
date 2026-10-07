@@ -14,7 +14,6 @@ export class ProximamenteComponent implements OnInit {
   supabase = inject(SupabaseService);
   cdr = inject(ChangeDetectorRef);
 
-  // Por defecto arranca en la pestaña de preventa
   pestanaActiva: 'preventa' | 'alertas' = 'preventa';
 
   peliculasPreventa: any[] = [];
@@ -33,19 +32,15 @@ export class ProximamenteComponent implements OnInit {
         const diffTime = fechaEstreno.getTime() - hoy.getTime();
         const diffDays = diffTime / (1000 * 3600 * 24); // Calculamos los días exactos
 
-        // Si faltan entre 1 y 7 días: ¡Hay Preventa Activa!
         if (diffDays > 0 && diffDays <= 7) {
           this.peliculasPreventa.push(p);
         } 
-        // Si faltan más de 7 días: ¡Aviso de notificación!
         else if (diffDays > 7) {
           this.peliculasFuturas.push(p);
         }
       }
       this.cdr.detectChanges();
     });
-
-    // Ordenamos ambas listas para que los estrenos más próximos salgan primero
     this.peliculasPreventa.sort((a, b) => new Date(a.fecha_estreno).getTime() - new Date(b.fecha_estreno).getTime());
     this.peliculasFuturas.sort((a, b) => new Date(a.fecha_estreno).getTime() - new Date(b.fecha_estreno).getTime());
   }

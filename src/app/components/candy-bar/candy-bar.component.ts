@@ -9,7 +9,7 @@ interface ProductoCandy {
   categoria: 'Bebidas' | 'Pochoclos' | 'Combos';
   tamano?: 'Chico' | 'Mediano' | 'Grande';
   precio: number;
-  imagen: string;
+  imagen_url: string;
   cantidad: number;
 }
 
@@ -42,7 +42,6 @@ export class CandyBarComponent implements OnInit {
         ...prod,
         cantidad: 0 
       }));
-
       this.filtrarPorCategoria('GENERAL');
     }
     this.cdr.detectChanges();
@@ -52,7 +51,7 @@ export class CandyBarComponent implements OnInit {
     this.categoriaActiva = categoria;
     this.paginaActual = 1; 
     
-    if (categoria === 'GENERAL') { //si es general traemos todos los productos.
+    if (categoria === 'GENERAL') { 
       this.productosFiltrados = [...this.productos];
     } else {
       this.productosFiltrados = this.productos.filter(

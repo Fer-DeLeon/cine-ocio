@@ -1,6 +1,6 @@
 <div class="cartelera-container">
   
-  <!-- Menú de Categorías -->
+  <!-- Categorías -->
   <div class="controles-superiores candy-menu">
     @for (cat of categorias; track cat) {
       <button 
@@ -14,10 +14,8 @@
   <div class="grilla-peliculas">
     @for (prod of productosPaginados; track prod.id) {
       <div class="tarjeta-producto">
-        
-        <!-- Contenedor blanco a la imagen -->
         <div class="img-contenedor">
-          <img [src]="prod.imagen" [alt]="prod.nombre" class="img-producto">
+          <img [src]="prod.imagen_url" [alt]="prod.nombre" class="img-producto">
         </div>
         
         <div class="info-producto">
@@ -56,7 +54,7 @@
     </button>
   </div>
 
-  <!-- Botón Continuar -->
+  <!-- Botones -->
   <div class="contenedor-continuar">
     <button class="btn-volver" (click)="volver()">
       Volver

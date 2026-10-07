@@ -24,7 +24,7 @@
         }
       </div>
 
-      <!-- Fecha de Nacimiento (NUEVO SIN SCROLL) -->
+      <!-- Fecha de Nacimiento -->
       <div class="grupo-control grupo-fecha">
         <label class="label-fecha">FECHA DE NACIMIENTO</label>
         <div class="inputs-fecha-fila">
@@ -33,7 +33,6 @@
           <input type="number" formControlName="anioNac" placeholder="AAAA" class="input-estilo input-tercio">
         </div>
         
-        <!-- Mostramos error si alguno de los 3 está mal -->
         @if ((registroForm.get('diaNac')?.invalid && registroForm.get('diaNac')?.touched) ||
              (registroForm.get('mesNac')?.invalid && registroForm.get('mesNac')?.touched) ||
              (registroForm.get('anioNac')?.invalid && registroForm.get('anioNac')?.touched)) {
@@ -85,13 +84,12 @@
       
     </div>
 
-    <!-- Error devuelto por Supabase (ej: "Email ya registrado") -->
+    <!-- Error -->
     @if (mensajeError) {
       <div class="alerta-error">{{ mensajeError }}</div>
     }
 
     <div class="grupo-botones">
-      <!-- El botón sigue desactivado hasta que todo sea válido -->
       <button type="submit" class="btn-principal" [disabled]="registroForm.invalid || cargando">
         {{ cargando ? 'REGISTRANDO...' : 'REGISTRARSE' }}
       </button>

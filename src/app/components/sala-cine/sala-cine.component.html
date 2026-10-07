@@ -18,7 +18,7 @@
         <div class="bloque-butacas central" [class.accesible-centro]="fila.letra === 'J' || fila.letra === 'K'">
           @for (butaca of fila.centro; track butaca.id) {
             <div class="butaca" [ngClass]="[butaca.estado, butaca.tipo]" (click)="toggleButaca(butaca)">
-              <!-- Icono opcional para butacas accesibles -->
+              
               @if (butaca.tipo === 'accesible') { <span class="icono-discapacidad">♿</span> }
             </div>
           }

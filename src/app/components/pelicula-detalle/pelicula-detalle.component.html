@@ -33,7 +33,6 @@
       <h2>ELECCIÓN DE DÍA, HORARIO, LENGUAJE Y TIPO DE PELÍCULA</h2>
       
       @if (esPreventaVisual) {
-        <!-- COLOR ARREGLADO: #d8af0c -->
         <div style="background-color: #d8af0c; color: black; padding: 12px; border-radius: 5px; margin-bottom: 20px; text-align: center; font-weight: bold; font-size: 14px;">
           ¡ESTÁS COMPRANDO EN PREVENTA! <br>
           Las funciones corresponden a su semana de estreno, a partir del {{ fechaEstrenoVisual }}.
@@ -41,7 +40,6 @@
       }
 
       @if (pelicula && (pelicula.restriccion_edad === '+13' || pelicula.restriccion_edad === '+18')) {
-        <!-- COLOR ARREGLADO: #d8af0c -->
         <div style="background-color: #d8af0c; color: #000; text-align: center; padding: 15px; font-weight: bold; border-radius: 5px; margin-bottom: 20px;">
           ¡ATENCIÓN! PELÍCULA PARA MAYORES DE {{ pelicula.restriccion_edad.replace('+', '') }} AÑOS
         <br>
@@ -51,7 +49,6 @@
       
       @if (pelicula.funciones && pelicula.funciones.length > 0) {
         <div class="contenedor-pasos">
-          
           <!-- DÍA -->
           <div class="fila-paso">
             <h3>Día</h3>
@@ -108,12 +105,13 @@
                   {{ horario.hora }} HS
                 </button>
               }
-              <!-- NUEVOS MENSAJES DE AYUDA -->
+
               @if (horariosDisponibles.length === 0 && formatoSeleccionado) {
                 <span class="texto-ayuda">Ya no quedan funciones disponibles para hoy en este formato.</span>
               } @else if (horariosDisponibles.length === 0 && idiomaSeleccionado) {
                 <span class="texto-ayuda">Seleccioná el tipo de sala primero.</span>
               }
+
             </div>
           </div>
         </div>
@@ -123,7 +121,7 @@
         </p>
       }
 
-      <!-- Botón Continuar bloqueado hasta cumplir condiciones -->
+      <!-- Botón Continuar  -->
       <div class="accion-continuar">
         <button 
           class="btn-continuar" [disabled]="!idiomaSeleccionado || !formatoSeleccionado || !horarioSeleccionado" (click)="continuarCompra()">

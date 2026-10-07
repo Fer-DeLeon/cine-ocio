@@ -14,8 +14,6 @@ export class SupabaseService {
   descuentoGlobal = signal<number>(20);
   descuentoEdad = signal<number>(0);
   edadMinima = signal<number>(50);
-  
-
   precioComun = signal<number>(16000);
   puntosComun = signal<number>(32000);
   precioVip = signal<number>(25000);
@@ -23,7 +21,6 @@ export class SupabaseService {
   precioDisca = signal<number>(8000);
   puntosDisca = signal<number>(16000);
   
-
   carrito = signal({
     pelicula: null as any,
     dia: '', 
@@ -32,9 +29,11 @@ export class SupabaseService {
     horario: '',
     sala: 'Sala 1',
     entradasComunes: 0,
-    precioComun: 5000,
+    precioComun: 0,
     entradasVip: 0,
-    precioVip: 7000,
+    precioVip: 0,
+    entradasDisca: 0, 
+    precioDisca: 0, 
     candy: [] as any[],
     esPreventa: false,
     asientosSeleccionados: [] as string[]
@@ -101,6 +100,7 @@ export class SupabaseService {
     await this.registrarActividad(`Modificó el precio del combo destacado a $${nuevoPrecio}`);
   }
 
+
   // USUARIOS Y AUTENTICACIÓN
   async iniciarSesion(email: string, password: string) {
     const { data, error } = await this.supabase.auth.signInWithPassword({ email, password });
@@ -153,6 +153,7 @@ export class SupabaseService {
     return this.usuarioActual?.rol || 'cliente';
   }
 
+
   // PELÍCULAS
   async getPeliculas() {
     const { data, error } = await this.supabase.from('peliculas').select('*');
@@ -171,11 +172,9 @@ export class SupabaseService {
     if (!error) {
       await this.registrarActividad(`Agregó la película "${pelicula.titulo}" a la cartelera`);
     }
-    
     return !error;
   }
   
-
   async eliminarPelicula(id: number) {
     const { error } = await this.supabase.from('peliculas').delete().eq('id', id);
     if (error) throw error;
@@ -190,7 +189,7 @@ export class SupabaseService {
     return true;
   }
 
-async getPeliculaEnPreventaLocal() {
+  async getPeliculaEnPreventaLocal() {
     const { data: peliculas, error } = await this.supabase
       .from('peliculas')
       .select('*')
@@ -208,14 +207,13 @@ async getPeliculaEnPreventaLocal() {
 
     const peliculaPreventa = peliculas.find(peli => {
       if (!peli.fecha_estreno) return false;
-      
       const fechaEstreno = new Date(peli.fecha_estreno + 'T00:00:00'); 
-      
       return fechaEstreno >= manana && fechaEstreno <= limite;
     });
 
     return peliculaPreventa || null; 
   }
+
 
   // PRODUCTOS CANDY
   async getProductosCandy() {
@@ -249,13 +247,16 @@ async getPeliculaEnPreventaLocal() {
     const fileExt = file.name.split('.').pop();
     const fileName = `${Math.random()}.${fileExt}`; 
     const filePath = `productos/${fileName}`;
+    const { error } = await this.supabase.storage.from('candy-imagenes').upload(filePath, file);
+    
+    if (error) {
+      console.error('Error detallado al subir la imagen al Bucket:', error);
+      return null;
+    }
 
-    const { error } = await this.supabase.storage.from('candy-images').upload(filePath, file);
-    if (error) return null;
-
-    const { data } = this.supabase.storage.from('candy-images').getPublicUrl(filePath);
+    const { data } = this.supabase.storage.from('candy-imagenes').getPublicUrl(filePath);
     return data.publicUrl;
-  }
+  } 
 
 
   // TICKETS Y FACTURACIÓN
@@ -317,7 +318,6 @@ async getPeliculaEnPreventaLocal() {
     const perfil = await this.getPerfilUsuario(usuarioId);
     const puntosActuales = perfil?.puntos || 0;
     const nuevoTotal = puntosActuales + puntosGanados;
-
     const { error } = await this.supabase.from('Usuarios').update({ puntos: nuevoTotal }).eq('id', usuarioId);
     return !error;
   }
@@ -349,7 +349,6 @@ async getPeliculaEnPreventaLocal() {
 
 
   // RESEÑAS
-
   async getResenasPorPelicula(titulo: string) {
     const { data, error } = await this.supabase.from('resenas').select('*').eq('pelicula', titulo).order('created_at', { ascending: false });
     if (error) return [];
@@ -368,11 +367,8 @@ async getPeliculaEnPreventaLocal() {
     return true;
   }
 
-  // ==========================================
-  // METODOS DE SALAS Y ASIENTOS EN VIVO (Realtime)
-  // ==========================================
 
-  // 1. Trae los asientos que ya están ocupados cuando entramos a la página
+  // METODOS DE SALAS Y ASIENTOS EN VIVO (Realtime)
   async getAsientosOcupados(pelicula: string, dia: string, horario: string, sala: string) {
     const { data, error } = await this.supabase
       .from('asientos_ocupados')
@@ -387,27 +383,22 @@ async getPeliculaEnPreventaLocal() {
       return [];
     }
     
-    // Desarmamos los textos agrupados ("A1, A2") en elementos individuales ['A1', 'A2']
-    let asientosLimpios: string[] = [];
+    let asientosLimpios: string[] = [];   // Desarmamos los textos agrupados ("A1, A2") en elementos individuales ['A1', 'A2']
     data.forEach(fila => {
       if (fila.butaca_id) {
-        // Separamos por la coma y le quitamos los espacios en blanco a cada uno
         const separados = fila.butaca_id.split(',').map((b: string) => b.trim());
         asientosLimpios.push(...separados);
       }
     });
-    
     return asientosLimpios; 
   } 
 
-  // 2. Guarda los asientos cuando el usuario confirma la compra
   async ocuparAsientos(asientos: any[]) {
     const { error } = await this.supabase.from('asientos_ocupados').insert(asientos);
     if (error) throw error;
     return true;
   }
 
-  // 3. (CLASE 6) Nos suscribimos a la base de datos para escuchar cuando alguien compra un asiento
   suscribirseAsientosEnVivo(callback: (nuevoAsiento: any) => void) {
     return this.supabase
       .channel('cambios-asientos')
@@ -415,7 +406,6 @@ async getPeliculaEnPreventaLocal() {
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'asientos_ocupados' },
         (payload) => {
-          // Cuando detecta un insert en la tabla, avisa a nuestro componente
           callback(payload.new);
         }
       )
@@ -440,7 +430,6 @@ async getPeliculaEnPreventaLocal() {
         return { exito: false, mensaje: 'Entrada no encontrada o código inválido.' };
       }
 
-      // 2. Verificamos el estado
       if (ticket.estado === 'cancelado') {
         return { exito: false, mensaje: 'Esta entrada fue CANCELADA y se devolvió el dinero.' };
       }
@@ -489,15 +478,12 @@ async getPeliculaEnPreventaLocal() {
       return false;
     }
     await this.registrarActividad(`Modificó la distribución de butacas de la Sala ${salaId}`);
-
     return true;
-
   }
   
 
-  // ==========================================
+
   // GESTIÓN DE FUNCIONES (SUPERVISOR)
-  // ==========================================
   async obtenerTodasLasPeliculas() {
     const { data, error } = await this.supabase.from('peliculas').select('*');
     if (error) {
@@ -522,10 +508,8 @@ async getPeliculaEnPreventaLocal() {
   }
 
   async registrarActividad(accion: string) {
-    // Verificamos que haya un usuario logueado en el sistema
     if (!this.usuarioActual) return;
     
-    // Armamos el nombre completo del usuario que está haciendo la acción
     const nombreUsuario = `${this.usuarioActual.nombre} ${this.usuarioActual.apellido}`;
 
     const { error } = await this.supabase.from('log_actividad').insert([{
@@ -543,7 +527,6 @@ async getPeliculaEnPreventaLocal() {
       .from('log_actividad')
       .select('*')
       .order('created_at', { ascending: false }); // Trae los más recientes primero
-      
     if (error) return [];
     return data;
   }

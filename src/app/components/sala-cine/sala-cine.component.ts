@@ -33,8 +33,6 @@ export class SalaCineComponent implements OnInit, OnDestroy {
   router = inject(Router);
   supabase = inject(SupabaseService);
   cdr = inject(ChangeDetectorRef);
-
-  // Variables para la base de datos en vivo
   asientosOcupadosDb: string[] = [];
   suscripcionRealtime: any;
 
@@ -45,25 +43,18 @@ export class SalaCineComponent implements OnInit, OnDestroy {
     const horario = carritoActual.horario || '';
     const sala = carritoActual.sala || 'Sala 1';
 
-    // 1. Traemos los asientos reales de la BD para esta función exacta
     this.asientosOcupadosDb = await this.supabase.getAsientosOcupados(pelicula, dia, horario, sala);
-
-    // 2. Dibujamos el mapa (ahora sin usar Math.random)
     this.generarMapa();
 
-    // 3. Nos suscribimos a los cambios en VIVO (Realtime)
     this.suscripcionRealtime = this.supabase.suscribirseAsientosEnVivo((nuevoAsiento) => {
-      // Si alguien compró para NUESTRA función...
       if (
         nuevoAsiento.pelicula === pelicula &&
         nuevoAsiento.dia === dia &&
         nuevoAsiento.horario === horario &&
         nuevoAsiento.sala === sala
       ) {
-        // Separamos el texto agrupado ("Q14, Q13")
         const butacasCompradas = nuevoAsiento.butaca_id.split(',').map((b: string) => b.trim());
         
-        // Pintamos de rojo cada una
         butacasCompradas.forEach((butacaIndividual: string) => {
           this.marcarAsientoComoOcupado(butacaIndividual);
         });
@@ -73,7 +64,7 @@ export class SalaCineComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    // Al irnos de la sala, matamos la conexión Realtime
+
     if (this.suscripcionRealtime) {
       this.supabase.removerSuscripcionRealtime(this.suscripcionRealtime);
     }
@@ -82,12 +73,10 @@ export class SalaCineComponent implements OnInit, OnDestroy {
   marcarAsientoComoOcupado(butacaId: string) {
     this.asientosOcupadosDb.push(butacaId);
     
-    // Recorremos el mapa para pintar el asiento que nos acaban de ganar de color rojo
     this.mapaDelCine.forEach(fila => {
       [...fila.izquierda, ...fila.centro, ...fila.derecha].forEach(butaca => {
         if (butaca.id === butacaId) {
           butaca.estado = 'ocupada';
-          // Si nosotros lo teníamos clickeado en verde, se nos deselecciona porque nos ganaron de mano
           this.butacasSeleccionadas.update(actuales => actuales.filter(b => b.id !== butaca.id));
         }
       });
@@ -124,7 +113,6 @@ export class SalaCineComponent implements OnInit, OnDestroy {
             fila: letra,
             numero: numeroButacaGlobal++,
             tipo: tipoButaca,
-            // ACÁ ESTÁ LA MAGIA: Si el ID está en la base de datos, lo pone rojo, sino verde.
             estado: this.asientosOcupadosDb.includes(idAsiento) ? 'ocupada' : 'disponible' 
           } as Butaca);
         }
@@ -161,17 +149,25 @@ export class SalaCineComponent implements OnInit, OnDestroy {
     const seleccionadas = this.butacasSeleccionadas();
     
     if (seleccionadas.length > 0) {
-      const cantidadComunes = seleccionadas.filter(b => b.tipo === 'normal' || b.tipo === 'accesible').length;
-      const cantidadVip = seleccionadas.filter(b => b.tipo === 'vip').length;
 
-      // Extraemos solo los nombres de los asientos (ej: ['A1', 'B4'])
+      const cantidadComunes = seleccionadas.filter(b => b.tipo === 'normal').length;
+      const cantidadVip = seleccionadas.filter(b => b.tipo === 'vip').length;
+      const cantidadDisca = seleccionadas.filter(b => b.tipo === 'accesible').length;
+
       const asientosIds = seleccionadas.map(b => b.id);
 
       this.supabase.carrito.update(estadoActual => ({
         ...estadoActual,
         entradasComunes: cantidadComunes,
+        precioComun: this.supabase.precioComun(), 
+        
         entradasVip: cantidadVip,
-        asientosSeleccionados: asientosIds // Guardamos los asientos en el carrito
+        precioVip: this.supabase.precioVip(), 
+        
+        entradasDisca: cantidadDisca,
+        precioDisca: this.supabase.precioDisca(),
+        
+        asientosSeleccionados: asientosIds 
       }));
       
       this.router.navigate(['/candy-bar']);

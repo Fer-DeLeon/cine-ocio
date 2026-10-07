@@ -16,7 +16,7 @@
 
 .tarjeta-img {
   width: 100%;
-  aspect-ratio: 4/5; /* Proporción clásica de póster de cine */
+  aspect-ratio: 4/5; 
   object-fit: cover;
   object-position: center top;
 }
@@ -39,9 +39,9 @@
 }
 
 .etiqueta-genero, .etiqueta-duracion {
-  background-color: var(--brown-dark); /* Color de fondo marrón */
-  color: #fff; /* Letras ocres para que resalten sobre el fondo oscuro */
-  border: 1px solid var(--bg-black); /* Un borde sutil para que no se pierda en el fondo negro de la tarjeta */
+  background-color: var(--brown-dark); 
+  color: #fff; 
+  border: 1px solid var(--bg-black);
   padding: 2px 10px;
   border-radius: 4px;
   font-size: 0.8rem;

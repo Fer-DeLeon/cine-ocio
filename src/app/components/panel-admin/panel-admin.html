@@ -44,24 +44,22 @@
       <div class="submenu">
         <p>Precio del combo destacado:</p>
         <div class="input-grupo">
-          <!-- Vinculado a su propia variable y función -->
           <span>$</span><input type="number" [(ngModel)]="precioComboDestacado" class="input-oscuro"> 
           <button class="btn-guardar" (click)="guardarPrecioCombo()">Actualizar</button>
         </div>
       </div>
     }
 
-    <!-- NUEVO: PRECIO DE PREVENTA -->
+    <!-- PRECIO DE PREVENTA -->
     <div class="menu-item" (click)="toggleAcordeon('precioPreventa')">
       PRECIO DE PREVENTA POR PELÍCULA
     </div>
     
     @if (menuAbierto === 'precioPreventa') {
       <div class="submenu">
-        <!-- Contenedor principal en fila (side-by-side) -->
         <div class="input-grupo" style="display: flex; gap: 30px; align-items: flex-end; flex-wrap: wrap;">
           
-          <!-- Bloque Izquierdo: Selector -->
+          <!-- Pelicula -->
           <div style="flex: 1; min-width: 250px;">
             <label style="color: #ccc; margin-bottom: 5px; display: block;">Seleccioná la película:</label>
             <select class="input-oscuro" style="width: 100%; padding: 10px;" (change)="seleccionarPeliculaPreventa($event)">
@@ -72,7 +70,7 @@
             </select>
           </div>
 
-          <!-- Bloque Derecho: Input de Precio y Botón -->
+          <!-- Precio y Botón -->
           @if (peliculaPreventaSeleccionada) {
             <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
               <label style="color: #ccc; white-space: nowrap;">Precio Preventa: $</label>
@@ -99,7 +97,7 @@
       </div>
     }
 
-    <!-- 4. Descuento Automático por Edad -->
+    <!-- 4. Descuento por Edad -->
     <div class="menu-item" (click)="toggleAcordeon('descuentoEdad')">
       DESCUENTO POR EDAD (MAYORES)
     </div>
@@ -114,11 +112,10 @@
       </div>
     }
 
+    <!-- 5. Control de Candy -->
     <div class="menu-item" routerLink="/admin/modificar-candy">
       CONTROL DE CANDY
     </div>
-
-    <!-- CONFIGURAR ENTRADAS (Precio y Puntos) -->
     <div class="menu-item" (click)="toggleAcordeon('preciosEntradas')">
       CONFIGURAR ENTRADAS
     </div>
@@ -177,7 +174,6 @@
     @if (menuAbierto === 'reportes') {
       <div class="submenu">
         
-        <!-- Contenedor que capturará el PDF -->
         <div id="tabla-reporte-pdf" style="background: white; color: black; padding: 20px; border-radius: 8px; margin-bottom: 20px; font-family: Arial, sans-serif;">
           <h3 style="text-align: center; margin-top: 0; color: #333;">Reporte de Ventas por Día</h3>
           <p style="text-align: center; font-size: 16px; color: #666; margin-bottom: 20px;">Cine Ocio - Facturación de Tickets</p>
@@ -226,7 +222,6 @@
     </div>
     @if (menuAbierto === 'masVistas') {
       <div class="submenu submenu-botones">
-        <!-- Redirigen al gráfico de vistas pasando el filtro por URL -->
         <button class="btn-filtro" routerLink="/graficos/vistas" [queryParams]="{ filtro: 'semana' }">Por Semana</button>
         <button class="btn-filtro" routerLink="/graficos/vistas" [queryParams]="{ filtro: 'mes' }">Por Mes</button>
       </div>
@@ -238,7 +233,6 @@
     </div>
     @if (menuAbierto === 'masVendido') {
       <div class="submenu submenu-botones">
-        <!-- Redirigen a la tabla de ventas pasando el filtro por URL -->
         <button class="btn-filtro" routerLink="/graficos/ventas" [queryParams]="{ filtro: 'semana' }">Por Semana</button>
         <button class="btn-filtro" routerLink="/graficos/ventas" [queryParams]="{ filtro: 'mes' }">Por Mes</button>
       </div>

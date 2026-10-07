@@ -159,7 +159,6 @@
   margin-top: 15px;
 }
 
-/* --- GRILLA DE FUNCIONES (SALA-CÉNTRICO) --- */
 .grilla-funciones {
   display: grid;
   grid-template-columns: 2fr 1.5fr 1fr 1fr;

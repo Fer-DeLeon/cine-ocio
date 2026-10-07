@@ -4,7 +4,6 @@
   padding: 20px 0;
 }
 
-/* --- ESTILO DE LAS PESTAÑAS --- */
 .pestanas-header {
   display: flex;
   gap: 30px;
@@ -23,7 +22,7 @@
   text-transform: uppercase;
   transition: all 0.3s;
   border-bottom: 3px solid transparent;
-  margin-bottom: -2px; /* Superpone la línea amarilla a la gris */
+  margin-bottom: -2px;
 }
 
 .btn-pestana:hover {
@@ -35,7 +34,6 @@
   border-bottom: 3px solid var(--ochre-light, #d8af0c);
 }
 
-/* --- TARJETAS DE PELÍCULAS --- */
 .lista-peliculas {
   display: flex;
   flex-direction: column;
@@ -47,18 +45,18 @@
   background-color: #222; 
   border-radius: 8px;
   overflow: hidden;
-  height: 280px; /* Le di un pelito más de altura para que entre bien la sinopsis */
+  height: 280px; 
 }
 
 .poster-peli {
   width: 170px;
   height: 100%;
   object-fit: cover;
-  border-radius: 4px; /* Las puntas de la foto apenas redondeadas */
+  border-radius: 4px; 
 }
 
 .info-peli {
-  padding: 25px 25px 25px 5px; /* Le sacamos un poco de margen izquierdo porque ya se lo dio la foto */
+  padding: 25px 25px 25px 5px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -70,7 +68,6 @@
   font-size: 1.8rem;
 }
 
-/* --- ETIQUETAS (BADGES) --- */
 .badges {
   display: flex;
   align-items: center;
@@ -97,15 +94,14 @@
   color: var(--ochre-light, #d8af0c);
   font-weight: bold;
   font-size: 0.9rem;
-  margin-left: auto; /* Tira la fecha hacia el borde derecho */
+  margin-left: auto; 
 }
 
-/* --- SINOPSIS Y BOTONES --- */
 .sinopsis {
   color: #aaa;
   line-height: 1.4;
   font-size: 1rem;
-  margin-bottom: auto; /* Empuja el botón siempre hacia abajo */
+  margin-bottom: auto; 
   display: -webkit-box;
   -webkit-line-clamp: 3; /* Limita el texto a 3 líneas y pone "..." si es más largo */
   -webkit-box-orient: vertical;
@@ -119,7 +115,7 @@
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  align-self: flex-start; /* Evita que el botón se estire de punta a punta */
+  align-self: flex-start; 
   transition: transform 0.2s, opacity 0.2s;
 }
 
@@ -142,7 +138,7 @@
 }
 
 .contenedor-poster {
-  padding: 15px; /* Este es el margen gris que va a quedar alrededor de la foto */
+  padding: 15px; 
   display: flex; 
   border-radius: 8px;
   padding-bottom: 15px;

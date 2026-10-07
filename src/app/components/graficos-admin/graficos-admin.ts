@@ -25,10 +25,10 @@ export class GraficosAdminComponent implements OnInit {
   // Hace el gráfico.
   @ViewChild('graficoCanvas') graficoCanvas!: ElementRef;
 
-  // 1. Leemos la URL para saber si el admin hizo clic en Películas o en Candy, urlSegment[1] porque la ruta es graficos/vistas (posición 1)
+  // 1. Leemos la URL para saber si el admin hizo clic en Películas o en Candy
   async ngOnInit() {
     this.route.url.subscribe(urlSegment => {
-      this.tipoReporte = urlSegment[urlSegment.length - 1].path; 
+      this.tipoReporte = urlSegment[urlSegment.length - 1].path; //urlSegment[1] porque la ruta es graficos/vistas (posición 1) 
     });
 
     // 2. Leemos los QueryParams para saber si es semana o mes

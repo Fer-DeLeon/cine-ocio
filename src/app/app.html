@@ -3,8 +3,6 @@
 
   <!-- Barra Superior -->
   <header class="navbar">
-    
-    <!-- Contenedor que agrupa todo y lo centra -->
     <div class="navbar-centro">
       
       <!-- LOGO -->
@@ -13,12 +11,11 @@
         <img src="/Logo.png" alt="Logo Cine Ocio" class="logo-img">
       </div> 
       
-      <!-- ENLACES PRINCIPALES -->
+      <!-- ENLACES -->
       <a routerLink="/cartelera" routerLinkActive="activo" class="nav-link">CARTELERA</a>
       <a routerLink="/candy-bar" routerLinkActive="activo" class="nav-link">CANDY</a>
       <a routerLink="/proximamente" routerLinkActive="activo" class="nav-link">PRÓXIMAMENTE</a>
       
-      <!-- ACCIONES DE USUARIO -->
       @if (sesionActiva) {
         <a routerLink="/perfil" routerLinkActive="activo" class="nav-link">MI PERFIL</a>
         
@@ -31,17 +28,17 @@
           @if (menuAbierto) {
             <div class="menu-desplegable">
               
-              <!-- SOLO LO VE EL ADMIN -->
+              <!-- ADMIN -->
               @if (miRol === 'admin') {
                 <button routerLink="/admin" (click)="toggleMenu()">Panel Admin</button>
               }
 
-              <!-- SOLO LO VE EL SUPERVISOR -->
+              <!-- SUPERVISOR -->
               @if (miRol === 'supervisor') {
                 <button routerLink="/supervisor" (click)="toggleMenu()">Panel Supervisor</button>
               }
               
-              <!-- LO VEN EMPLEADOS, SUPERVISORES Y ADMINS -->
+              <!-- EMPLEADOS, SUPERVISORES Y ADMINS -->
               @if (miRol === 'empleado' || miRol === 'supervisor' || miRol === 'admin') {
                 <button routerLink="/empleado/validar" (click)="toggleMenu()">Validar Entradas</button>
               }
@@ -49,10 +46,9 @@
               <button (click)="cerrarSesion()">Cerrar Sesión</button>
             </div>
           }
-        </div> <!-- ¡ESTE ES EL DIV QUE FALTABA CERRAR! -->
+        </div>
       }
       @else {
-        <!-- Modo Deslogueado -->
         <a routerLink="/registro" routerLinkActive="activo" class="nav-link no-uppercase">REGISTRARSE</a>
         <button class="btn-login" routerLink="/login" routerLinkActive="activo">INICIAR SESIÓN</button>
       }
@@ -63,7 +59,7 @@
 <!-- 3 Columnas -->
   <div class="main-container">
     
-    <!-- Columna Izquierda: Estreno Lejano (Más de 7 días) -->
+    <!-- Columna Izquierda -->
     <aside class="sidebar left-sidebar">
       <div class="banner-proximamente">
         
@@ -84,12 +80,12 @@
       </div>
     </aside>
 
-    <!-- Columna Central: Router Outlet (Acá se carga el Home, Cartelera, etc.) -->
+    <!-- Columna Central -->
     <main class="content-area">
       <router-outlet></router-outlet>
     </main>
 
-    <!-- Columna Derecha: Próximo Estreno (Preventa Activa) - RESTAURADO A TU VERSIÓN ORIGINAL -->
+    <!-- Columna Derecha -->
     <aside class="sidebar right-sidebar">
       <div class="banner-proximamente">
         
@@ -105,11 +101,9 @@
           </button>
         } @else {
           <div class="texto-vacio">PRÓXIMAMENTE</div>
-        }
-        
+        }     
       </div>
     </aside>
-
   </div>
 </div>
 

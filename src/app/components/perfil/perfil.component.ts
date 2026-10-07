@@ -175,7 +175,6 @@ export class PerfilComponent implements OnInit {
       this.alerta.mostrar('¡Entrada cancelada! El crédito ya está disponible en tu cuenta.', 'exito');
       this.cargarDatosUsuario();
     } catch (error: any) {
-      console.error('Error al cancelar en Supabase:', error);
       this.alerta.mostrar('Hubo un error al cancelar la entrada. Mirá la consola para más detalles.', 'error');
       this.cargarDatosUsuario();
     }

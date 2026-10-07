@@ -35,17 +35,18 @@ export class ResumenCompraComponent implements OnInit {
 
   subtotalComunes = computed(() => this.carrito().entradasComunes * this.carrito().precioComun);
   subtotalVip = computed(() => this.carrito().entradasVip * this.carrito().precioVip);
-  
+  subtotalDisca = computed(() => (this.carrito().entradasDisca || 0) * (this.carrito().precioDisca || 0));
+
   descuento = computed(() => {
     if (this.esPrimeraCompra()) {
-      return (this.subtotalComunes() + this.subtotalVip()) * (this.supabase.descuentoGlobal() / 100);
+      return (this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca()) * (this.supabase.descuentoGlobal() / 100);
     }
     return 0;
   });
 
   descuentoPorEdad = computed(() => {
     if (this.edadUsuario() >= this.supabase.edadMinima() && this.supabase.descuentoEdad() > 0) {
-      return (this.subtotalComunes() + this.subtotalVip()) * (this.supabase.descuentoEdad() / 100);
+      return (this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca()) * (this.supabase.descuentoEdad() / 100);
     }
     return 0;
   });
@@ -58,14 +59,12 @@ export class ResumenCompraComponent implements OnInit {
       hoy.setHours(0, 0, 0, 0);
       
       if (fechaEstreno > hoy) {
-        // Lee el precio guardado, o calcula el 75% de forma automática si nunca le configuraste uno
         const precioPrev = peli.precio_preventa || (this.supabase.precioComun() * 0.75);
         
-        // Compara el costo sin descuento vs el costo aplicando la preventa a todas las entradas
-        const costoNormal = this.subtotalComunes() + this.subtotalVip();
-        const costoConPreventa = (this.carrito().entradasComunes + this.carrito().entradasVip) * precioPrev;
+        const costoNormal = this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca();
+        const totalEntradas = this.carrito().entradasComunes + this.carrito().entradasVip + (this.carrito().entradasDisca || 0);
+        const costoConPreventa = totalEntradas * precioPrev;
         
-        // Devuelve la diferencia para que tu variable "totalEntradas" reste exactamente lo que sobra
         return costoNormal - costoConPreventa; 
       }
     }
@@ -73,11 +72,10 @@ export class ResumenCompraComponent implements OnInit {
   });
 
   totalEntradas = computed(() => 
-    this.subtotalComunes() + this.subtotalVip() - this.descuento() - this.descuentoPorEdad() - this.descuentoPreventa()
+    this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca() - this.descuento() - this.descuentoPorEdad() - this.descuentoPreventa()
   );
 
   totalCandy = computed(() => this.carrito().candy.reduce((total, p) => total + (p.precio * p.cantidad), 0));
-  
   totalGeneral = computed(() => this.totalEntradas() + this.totalCandy());
 
   opcionesCanje = computed(() => {
@@ -96,6 +94,14 @@ export class ResumenCompraComponent implements OnInit {
         nombre: '1 Entrada VIP', 
         puntos: this.supabase.obtenerPuntosDeEntrada('vip'), 
         descuentoPesos: this.carrito().precioVip 
+      });
+    }
+    if (this.carrito().entradasDisca > 0) {
+      opciones.push({ 
+        id: 'e_disca', 
+        nombre: '1 Entrada Discapacitado', 
+        puntos: this.supabase.obtenerPuntosDeEntrada('disca'), 
+        descuentoPesos: this.carrito().precioDisca 
       });
     }
     this.carrito().candy.forEach(item => {
@@ -119,7 +125,6 @@ export class ResumenCompraComponent implements OnInit {
     
     const restanteAPagar = this.totalGeneral() - this.descuentoPorPuntos();
     if (aplicar > restanteAPagar) aplicar = restanteAPagar;
-    
     return aplicar;
   });
 
@@ -164,7 +169,7 @@ export class ResumenCompraComponent implements OnInit {
   cancelarCompra() {
     this.supabase.carrito.set({
       pelicula: null, dia: '', formato: '', idioma: '', horario: '', sala: 'Sala 1',
-      entradasComunes: 0, precioComun: 5000, entradasVip: 0, precioVip: 7000, candy: [], esPreventa: false, asientosSeleccionados: []
+      entradasComunes: 0, precioComun: 0, entradasVip: 0, precioVip: 0, entradasDisca: 0, precioDisca: 0, candy: [], esPreventa: false, asientosSeleccionados: []
     });
     this.router.navigate(['/home']);
   }
@@ -226,8 +231,6 @@ export class ResumenCompraComponent implements OnInit {
         return; 
       }
     }
-    // -------------------------------------------
-
     this.procesandoCompra.set(true);
 
     const datosBD = {
@@ -239,27 +242,22 @@ export class ResumenCompraComponent implements OnInit {
       fecha_funcion: this.carrito().dia,  
       horario: this.carrito().horario,
       candy: this.carrito().candy,
-      
-      // LÍNEAS NUEVAS PARA EL TICKET:
       sala: this.carrito().sala || 'Sala 1',
       butacas: this.carrito().asientosSeleccionados.join(', ')
     };
 
     const idGenerado = await this.supabase.generarTicketBd(datosBD);
 
-    // --- NUEVO: GUARDAR LOS ASIENTOS EN LA BASE DE DATOS ---
     if (idGenerado && this.carrito().asientosSeleccionados && this.carrito().asientosSeleccionados.length > 0) {
       try {
-        // Armamos UN SOLO paquete juntando las butacas con comas
         const compraAgrupada = {
           pelicula: this.carrito().pelicula?.titulo || 'Desconocida',
           dia: this.carrito().dia,
           horario: this.carrito().horario,
           sala: this.carrito().sala || 'Sala 1',
-          butaca_id: this.carrito().asientosSeleccionados.join(', ') // Resultado: "Q14, Q13, P13"
+          butaca_id: this.carrito().asientosSeleccionados.join(', ')
         };
 
-        // Lo mandamos como un array de 1 solo elemento
         await this.supabase.ocuparAsientos([compraAgrupada]);
       } catch (error) {
         console.error('Error al guardar las butacas:', error);
@@ -289,7 +287,6 @@ export class ResumenCompraComponent implements OnInit {
           await this.supabase.registrarHistorialPuntos(uid, 'ganado', totalPagadoEnPesos, `Suma por compra de entradas (${datosBD.pelicula})`);
         }
       }
-
       this.procesandoCompra.set(false);
 
     } else {
@@ -297,5 +294,4 @@ export class ResumenCompraComponent implements OnInit {
       this.procesandoCompra.set(false);
     }
   }
-
 }

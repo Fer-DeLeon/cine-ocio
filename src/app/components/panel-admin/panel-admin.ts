@@ -70,7 +70,6 @@ export class PanelAdminComponent implements OnInit {
       if (menu === 'reportes') {
         await this.generarReporteDiario();
       }
-      // AGREGADO PARA LOS LOGS DE ACTIVIDAD
       if (menu === 'actividades') {
         await this.cargarLogs();
       }
@@ -124,7 +123,6 @@ export class PanelAdminComponent implements OnInit {
         this.http.get<any>(detallesUrl).subscribe((detalles: any) => {
           this.peliculaEncontrada.duracionReal = detalles.runtime;
 
-          // --- RESTRICCIÓN DE EDAD (VERSIÓN FINAL) ---
           let certificacionFinal = 'ATP';
           
           if (detalles.release_dates && detalles.release_dates.results) {

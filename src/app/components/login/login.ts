@@ -12,11 +12,12 @@ import { BotonVolverComponent } from '../boton-volver/boton-volver';
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
+
 export class LoginComponent {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private supabase = inject(SupabaseService); 
-  private cdr = inject(ChangeDetectorRef); // <-- NUEVO: Para despertar a Angular
+  private cdr = inject(ChangeDetectorRef); 
 
   loginForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -38,25 +39,18 @@ export class LoginComponent {
 
     try {
       const respuesta = await this.supabase.iniciarSesion(email, password);
-      console.log("Respuesta de Supabase:", respuesta); // <-- Para ver qué pasa en consola (F12)
-      
-      // CHEQUEO A PRUEBA DE BALAS: 
-      // Si el servicio no explotó, pero no nos trajo un usuario válido...
       if (!respuesta || !respuesta.user) {
         this.mostrarModalError = true;
       } else {
-        // Todo salió perfecto, navegamos
         this.router.navigate(['/']);
       }
       
     } catch (error: any) {
-      console.error("Error capturado:", error);
-      // Si el servicio sí explotó, cae acá
       this.mostrarModalError = true;
       
     } finally {
       this.cargando = false;
-      this.cdr.detectChanges(); // Despertamos a Angular para que dibuje el modal
+      this.cdr.detectChanges();
     }
   }
   

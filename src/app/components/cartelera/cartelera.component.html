@@ -3,20 +3,20 @@
   <!-- Barra superior -->
   <div class="controles-superiores">
 
-    <!-- Filtro de generos -->
+    <!-- Generos -->
     <select class="filtro-genero" [(ngModel)]="generoSeleccionado" (change)="filtrarPeliculas()">
       @for (genero of generos; track genero) {
         <option [value]="genero">{{ genero }}</option>
       }
     </select>
     
-    <!-- Filtro de input -->
+    <!-- Input -->
     <input type="text" class="buscador" placeholder="Buscar por nombre..." 
            [(ngModel)]="textoBusqueda" (input)="filtrarPeliculas()">
 
   </div>
 
-  <!-- Grilla de Películas -->
+  <!-- Películas -->
   <div class="grilla-peliculas">
       @for (pelicula of peliculasPaginadas; track pelicula.id) {
         <app-movie-card [pelicula]="pelicula"></app-movie-card>

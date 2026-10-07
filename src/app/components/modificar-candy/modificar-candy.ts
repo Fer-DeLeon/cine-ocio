@@ -31,7 +31,7 @@ export class ModificarCandyComponent implements OnInit {
     tamano: ['', Validators.required],
     precio: [null, [Validators.required, Validators.min(1)]],
     puntos: [null, [Validators.required, Validators.min(0)]], 
-    imagen: [''] 
+    imagen_url: [''] 
   });
 
   async ngOnInit() {
@@ -71,7 +71,7 @@ export class ModificarCandyComponent implements OnInit {
         tamano: producto.tamano,
         precio: producto.precio,
         puntos: producto.puntos || 0,
-        imagen: producto.imagen
+        imagen_url: producto.imagen_url
       });
     }
   }
@@ -95,7 +95,7 @@ export class ModificarCandyComponent implements OnInit {
     try {
       if (this.archivoImagen) {
         const url = await this.supabase.subirImagenCandy(this.archivoImagen);
-        if (url) datos.imagen = url;
+        if (url) datos.imagen_url = url;
       }
 
       if (this.pestanaActiva === 'agregar') {

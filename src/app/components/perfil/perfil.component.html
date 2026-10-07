@@ -150,7 +150,7 @@
                 <p>Pagado: ${{ ticket.total }}</p>
               </div>
               
-              <!-- Botón Dinámico de Cancelar -->
+              <!-- Botón Cancelar -->
               <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
                 <button 
                   (click)="cancelarEntrada(ticket)"
@@ -170,7 +170,6 @@
           } @empty {
             <p class="texto-placeholder">No tenés entradas para cancelar.</p>
           }
-
         </div>
       </div>
     }
