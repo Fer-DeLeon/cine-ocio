@@ -91,7 +91,7 @@ export class ProximamenteComponent implements OnInit {
     }
   }
 
-  async dispararNotificacionAdmin(titulo: string) {
+async dispararNotificacionAdmin(titulo: string) {
     const confirmado = await this.alertaService.confirmar(`¿Seguro que querés enviar el aviso a todos sobre ${titulo}?`);
     
     if (!confirmado) {
@@ -99,33 +99,26 @@ export class ProximamenteComponent implements OnInit {
     }
 
     try {
-      const response = await fetch(environment.SUPABASE_URL + '/functions/v1/rapid-service', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${environment.SUPABASE_KEY}`,
-          'apikey': environment.SUPABASE_KEY,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ pelicula: titulo }) 
+      const { data, error } = await this.supabase.Sup.functions.invoke('rapid-service', {
+        body: { pelicula: titulo }
       });
 
-      // LEEMOS LO QUE RESPONDE LA FUNCIÓN
-      const data = await response.json(); 
-
-      if (response.ok) {
-        if (data.exitoso) {
-          // Si todo salió bien
-          this.alertaService.mostrar(`¡Éxito! Se enviaron ${data.cantidad} notificaciones de ${titulo}.`, 'exito');
-        } else if (data.mensaje) {
-          // Si no había suscriptores
-          this.alertaService.mostrar(data.mensaje, 'info'); 
-        }
-      } else {
-        // Si tiró un error 400 o 500
-        this.alertaService.mostrar(data.error || 'Hubo un error al procesar las notificaciones.', 'error');
+      // Atajamos si la función tira un error
+      if (error) {
+        console.error('Error de Supabase:', error);
+        this.alertaService.mostrar('Hubo un error al procesar las notificaciones.', 'error');
+        return;
       }
-    } catch (error) {
-      console.error('Error de conexión:', error);
+
+      // Procesamos la respuesta exitosa
+      if (data?.exitoso) {
+        this.alertaService.mostrar(`¡Éxito! Se enviaron ${data.cantidad} notificaciones de ${titulo}.`, 'exito');
+      } else if (data?.mensaje) {
+        this.alertaService.mostrar(data.mensaje, 'info'); 
+      }
+
+    } catch (err) {
+      console.error('Error interno de Angular:', err);
       this.alertaService.mostrar('Error de conexión con el servidor.', 'error');
     }
   }

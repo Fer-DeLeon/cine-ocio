@@ -136,8 +136,8 @@ export class GraficosAdminComponent implements OnInit {
             position: 'right',
             labels: { 
               color: '#ccc',
-              font: { size: 16, family: 'sans-serif' },
-              padding: 20
+              font: { size: 15, family: 'sans-serif' },
+              padding: 15
             } 
           }
         }
