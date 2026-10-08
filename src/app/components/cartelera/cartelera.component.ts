@@ -3,19 +3,17 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SupabaseService } from '../../../services/supabase'; 
 import { MovieCardComponent } from '../movie-card/movie-card.component';
-import { BotonVolverComponent } from '../boton-volver/boton-volver';
 
 @Component({
   selector: 'app-cartelera',
   standalone: true,
-  imports: [CommonModule, FormsModule, MovieCardComponent, BotonVolverComponent], 
+  imports: [CommonModule, FormsModule, MovieCardComponent], 
   templateUrl: './cartelera.component.html',
   styleUrl: './cartelera.component.css'
 })
 
 export class CarteleraComponent implements OnInit {
   supabase = inject(SupabaseService);
-
   cdr = inject(ChangeDetectorRef);
 
   peliculas: any[] = [];
@@ -33,7 +31,6 @@ export class CarteleraComponent implements OnInit {
 
   async ngOnInit() {
     const data = await this.supabase.getPeliculas();
-    console.log('Respuesta de Supabase:', data);
     if (data) {
       this.peliculas = data;
       this.peliculasFiltradas = data;
@@ -65,7 +62,6 @@ export class CarteleraComponent implements OnInit {
     this.peliculasPaginadas = this.peliculasFiltradas.slice(inicio, fin); // Extraemos solo las 8 películas correspondientes
   }
 
-  // Método para los botones Anterior/Siguiente
   cambiarPagina(direccion: number) {
     const nuevaPagina = this.paginaActual + direccion;
     

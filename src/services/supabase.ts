@@ -43,6 +43,10 @@ export class SupabaseService {
     this.supabase = createClient(environment.SUPABASE_URL, environment.SUPABASE_KEY);
   }
 
+  public get Sup() {
+    return this.supabase;
+  }
+
   // CONFIGURACIONES 
   async cargarConfiguraciones() {
     const { data, error } = await this.supabase

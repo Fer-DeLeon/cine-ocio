@@ -2,6 +2,8 @@ import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { SupabaseService } from '../../../services/supabase';
+import { SwPush } from '@angular/service-worker';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-proximamente',
@@ -13,6 +15,7 @@ import { SupabaseService } from '../../../services/supabase';
 export class ProximamenteComponent implements OnInit {
   supabase = inject(SupabaseService);
   cdr = inject(ChangeDetectorRef);
+  swPush = inject(SwPush);
 
   pestanaActiva: 'preventa' | 'alertas' = 'preventa';
 
@@ -49,12 +52,45 @@ export class ProximamenteComponent implements OnInit {
     this.pestanaActiva = pestana;
   }
 
-  activarNotificacion(titulo: string) {
-    const alerta = document.querySelector('app-modal-alerta') as any;
-    if (alerta && alerta.componentInstance) {
-      alerta.componentInstance.mostrar(`¡Aviso activado! Te notificaremos 7 días antes del estreno de ${titulo}.`, 'exito');
-    } else {
-      alert(`¡Aviso activado! Te notificaremos 7 días antes del estreno de ${titulo}.`);
+  async activarNotificacion(titulo: string) {
+    try {
+      // Verificamos si el navegador soporta notificaciones
+      if (!this.swPush.isEnabled) {
+        alert('Las notificaciones no están habilitadas en tu navegador.');
+        return;
+      }
+
+      // Le pedimos permiso al usuario
+      const sub = await this.swPush.requestSubscription({
+        serverPublicKey: environment.VAPID_PUBLIC_KEY
+      });
+
+      // Extraemos las credenciales que nos devolvió el navegador
+      const json = sub.toJSON();
+      
+      // Guardamos todo en tu nueva tabla de Supabase, sumando el título de la peli
+      const { error } = await this.supabase.Sup.from('Suscripciones_Notificaciones').insert({
+        endpoint: sub.endpoint,
+        auth: json.keys?.['auth'],
+        p256dh: json.keys?.['p256dh'],
+        pelicula_titulo: titulo
+      });
+
+      if (error) {
+        alert('Hubo un error al activar el aviso.');
+        return;
+      }
+
+      // Mostramos el mensaje de éxito 
+      const alerta = document.querySelector('app-modal-alerta') as any;
+      if (alerta && alerta.componentInstance) {
+        alerta.componentInstance.mostrar(`¡Aviso activado! Te notificaremos 7 días antes del estreno de ${titulo}.`, 'exito');
+      } else {
+        alert(`¡Aviso activado! Te notificaremos 7 días antes del estreno de ${titulo}.`);
+      }
+
+    } catch (err) {
+      console.warn('El usuario denegó el permiso o cerró el cartel:', err);
     }
   }
 }
