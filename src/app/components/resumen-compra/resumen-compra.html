@@ -66,6 +66,14 @@
           <span>- $ {{ descuentoPreventa() }}</span>
         </div>
       }
+      @if (descuentoComboDestacado() > 0) {
+        <div class="linea-item descuento" style="color: #00ff00;">
+          <span>PROMO: Combo Destacado</span>
+          <div class="punteado"></div>
+          <span>- $ {{ descuentoComboDestacado() }}</span>
+        </div>
+      }
+
       
       <div class="linea-item subtotal">
         <span>Total de entradas</span>

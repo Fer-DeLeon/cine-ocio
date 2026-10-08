@@ -1,7 +1,8 @@
 import { Component, OnInit, OnDestroy, signal, inject, ChangeDetectorRef } from '@angular/core'; 
 import { Location, CommonModule } from '@angular/common';
-import { Router } from '@angular/router'; 
+import { Router , ActivatedRoute } from '@angular/router'; 
 import { SupabaseService } from '../../../services/supabase';
+import { AlertaService } from '../../../services/alerta.service';
 
 interface Butaca {
   id: string;
@@ -26,17 +27,33 @@ interface FilaMapa {
   styleUrl: './sala-cine.component.css'
 })
 export class SalaCineComponent implements OnInit, OnDestroy {
-  butacasSeleccionadas = signal<Butaca[]>([]);
-  mapaDelCine: FilaMapa[] = [];
-  tieneButacaVip = false;
   location = inject(Location);
   router = inject(Router);
   supabase = inject(SupabaseService);
   cdr = inject(ChangeDetectorRef);
+
+  route = inject(ActivatedRoute);
+  alerta = inject(AlertaService); 
+  esPromoCombo = false;
+
+  butacasSeleccionadas = signal<Butaca[]>([]);
+  mapaDelCine: FilaMapa[] = [];
+  tieneButacaVip = false;
+
   asientosOcupadosDb: string[] = [];
   suscripcionRealtime: any;
 
   async ngOnInit() {
+    // 1. AHORA SÍ: Leemos la URL apenas el usuario entra a la sala
+    this.route.queryParams.subscribe(params => {
+      if (params['promo'] === 'combo-destacado') {
+        this.esPromoCombo = true;
+        setTimeout(() => {
+          this.alerta.mostrar('Promo Activada: Por favor elegí exactamente 2 butacas.', 'info');
+        }, 500); 
+      }
+    });
+
     const carritoActual = this.supabase.carrito();
     const pelicula = carritoActual.pelicula?.titulo || '';
     const dia = carritoActual.dia || '';
@@ -73,6 +90,8 @@ export class SalaCineComponent implements OnInit, OnDestroy {
   marcarAsientoComoOcupado(butacaId: string) {
     this.asientosOcupadosDb.push(butacaId);
     
+    // (Acá estaba el código atrapado, ya lo sacamos y lo movimos al ngOnInit)
+
     this.mapaDelCine.forEach(fila => {
       [...fila.izquierda, ...fila.centro, ...fila.derecha].forEach(butaca => {
         if (butaca.id === butacaId) {
@@ -147,30 +166,64 @@ export class SalaCineComponent implements OnInit, OnDestroy {
 
   continuarCompra() {
     const seleccionadas = this.butacasSeleccionadas();
-    
-    if (seleccionadas.length > 0) {
 
+    // Validaciones de la Promo Combo
+    if (this.esPromoCombo) {
+      // Tienen que ser exactamente 2
+      if (seleccionadas.length !== 2) {
+        this.alerta.mostrar('Para el Combo Destacado tenés que elegir exactamente 2 butacas.', 'error');
+        return;
+      }
+      
+      // Tienen que ser exclusivamente butacas "normales"
+      const sonTodasNormales = seleccionadas.every(b => b.tipo === 'normal');
+      if (!sonTodasNormales) {
+        this.alerta.mostrar('Las butacas para esta promoción deben ser clásicas/normales (no VIP ni Accesibles).', 'error');
+        return;
+      }
+    }
+    
+    // Procesamiento de los datos si todo está correcto
+    if (seleccionadas.length > 0) {
       const cantidadComunes = seleccionadas.filter(b => b.tipo === 'normal').length;
       const cantidadVip = seleccionadas.filter(b => b.tipo === 'vip').length;
       const cantidadDisca = seleccionadas.filter(b => b.tipo === 'accesible').length;
-
       const asientosIds = seleccionadas.map(b => b.id);
 
-      this.supabase.carrito.update(estadoActual => ({
-        ...estadoActual,
-        entradasComunes: cantidadComunes,
-        precioComun: this.supabase.precioComun(), 
-        
-        entradasVip: cantidadVip,
-        precioVip: this.supabase.precioVip(), 
-        
-        entradasDisca: cantidadDisca,
-        precioDisca: this.supabase.precioDisca(),
-        
-        asientosSeleccionados: asientosIds 
-      }));
-      
-      this.router.navigate(['/candy-bar']);
+      this.supabase.carrito.update(estadoActual => {
+        let nuevoEstado = {
+          ...estadoActual,
+          entradasComunes: cantidadComunes,
+          precioComun: this.supabase.precioComun(), 
+          entradasVip: cantidadVip,
+          precioVip: this.supabase.precioVip(), 
+          entradasDisca: cantidadDisca,
+          precioDisca: this.supabase.precioDisca(),
+          asientosSeleccionados: asientosIds 
+        };
+
+        if (this.esPromoCombo) {
+          nuevoEstado.candy = [{
+            id: 'combo_destacado_1',
+            nombre: 'Combo Destacado (Pochoclos + Bebida)',
+            cantidad: 1,
+            precio: 55000, 
+            puntos: 55000 
+          }];
+        }    
+        return nuevoEstado;
+      });
+
+      // rutas
+      if (this.esPromoCombo) {
+        this.router.navigate(['/resumen']).then(exito => {
+          if (!exito) {
+            console.error("ERROR DE RUTA");
+          }
+        }); 
+      } else {
+        this.router.navigate(['/candy-bar']); 
+      }
     }
   }
 

@@ -110,15 +110,6 @@ export class App implements OnInit {
     this.cdr.detectChanges();
   }
 
-  activarNotificacion(titulo: string) {
-    const alerta = document.querySelector('app-modal-alerta') as any;
-    if (alerta && alerta.componentInstance) {
-      alerta.componentInstance.mostrar(`¡Aviso activado! Te notificaremos cuando comience la preventa de ${titulo}.`, 'exito');
-    } else {
-      alert(`¡Aviso activado! Te notificaremos cuando comience la preventa de ${titulo}.`);
-    }
-  }
-
   get miRol() {
     return this.supabase.rolDelUsuario;
   }

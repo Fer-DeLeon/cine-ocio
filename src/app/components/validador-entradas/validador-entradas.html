@@ -5,45 +5,39 @@
     <p>Escaneá el código QR o ingresá el ID manualmente</p>
   </div>
 
-  <div class="caja-escaneo">
-    
-    <div style="text-align: center; margin-bottom: 20px;">
-      <button class="btn-camara" (click)="toggleCamara()" style="background-color: #d8af0c; color: black;">
-        {{ camaraActiva() ? 'CERRAR CÁMARA ✖' : 'ESCANEAR QR CON CÁMARA' }}
-      </button>
-    </div>
+  <div style="text-align: center; margin-bottom: 20px;">
+    <button class="btn-camara" (click)="toggleCamara()" style="background-color: #d8af0c; color: black;">
+      {{ camaraActiva() ? 'CERRAR CÁMARA ✖' : 'ESCANEAR QR CON CÁMARA' }}
+    </button>
+  </div>
 
-    <!-- El visor de la cámara web -->
-    @if (camaraActiva()) {
-      
-      <!-- Menú desplegable -->
-      @if (camarasDisponibles.length > 1) {
-        <div style="text-align: center; margin-bottom: 15px;">
-          <select (change)="cambiarCamara($event)" style="padding: 8px; background: #333; color: white; border: 1px solid #d8af0c; border-radius: 4px;">
-            @for (camara of camarasDisponibles; track camara.deviceId) {
-              <option [value]="camara.deviceId">{{ camara.label || 'Cámara ' + ($index + 1) }}</option>
-            }
-          </select>
-        </div>
-      }
-
-      <div class="contenedor-camara">
-
-        <zxing-scanner
-          [device]="dispositivoActual" 
-          (scanSuccess)="manejarEscaneo($event)"
-          (scanError)="manejarErrorEscaneo($event)" 
-          (camerasFound)="manejarCamarasEncontradas($event)"
-          (camerasNotFound)="manejarErrorCamara('No se encontraron cámaras conectadas.')"
-        ></zxing-scanner>
-        
-        @if (errorCamara()) {
-          <div style="position: absolute; color: white; background: rgba(255,0,0,0.8); padding: 10px; text-align: center; border-radius: 4px; margin: 10px;">
-            ⚠️ {{ errorCamara() }}
-          </div>
+  @if (camaraActiva() && camarasDisponibles().length > 1) {
+    <div style="text-align: center; margin-bottom: 15px;">
+      <select (change)="cambiarCamara($event)" style="padding: 8px; background: #333; color: white; border: 1px solid #d8af0c; border-radius: 4px;">
+        @for (camara of camarasDisponibles(); track camara.deviceId; let i = $index) {
+          <option [value]="camara.deviceId" [selected]="camara.deviceId === deviceIdActual">
+            {{ camara.label || 'Cámara ' + (i + 1) }}
+          </option>
         }
+      </select>
+    </div>
+  }
+
+  <div class="contenedor-camara" [style.display]="camaraActiva() ? 'block' : 'none'">
+    <video #video playsinline muted style="width: 100%; max-width: 480px; border-radius: 8px;"></video>
+
+    @if (errorCamara()) {
+      <div style="color: white; background: rgba(255,0,0,0.8); padding: 10px; text-align: center; border-radius: 4px; margin: 10px;">
+        {{ errorCamara() }}
       </div>
     }
+  </div>
+
+  @if (!camaraActiva() && errorCamara()) {
+    <div style="color: white; background: rgba(255,0,0,0.8); padding: 10px; text-align: center; border-radius: 4px; margin: 10px;">
+      {{ errorCamara() }}
+    </div>
+  }
 
     <hr style="border-color: #333; margin-bottom: 20px; margin-top: 20px;">
 
@@ -61,7 +55,6 @@
         VALIDAR
       </button>
     </div>
-  </div>
 
   <!-- RESULTADO DE LA VALIDACIÓN -->
   @if (estadoValidacion() !== null) {

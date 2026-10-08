@@ -34,7 +34,7 @@
               }
 
               <!-- SUPERVISOR -->
-              @if (miRol === 'supervisor') {
+              @if (miRol === 'supervisor' || miRol === 'admin') {
                 <button routerLink="/supervisor" (click)="toggleMenu()">Panel Supervisor</button>
               }
               
@@ -70,7 +70,7 @@
             <p>PRÓXIMO ESTRENO: <br> {{ estrenoLejano1.fecha_estreno | date:'d \'DE\' MMMM' | uppercase }} </p>
           </div>
           
-          <button class="btn-notificacion-inferior" (click)="activarNotificacion(estrenoLejano1.titulo)">
+          <button class="btn-notificacion-inferior" routerLink="/proximamente">
             <p>ACTIVAR AVISO DE <br> PREVENTA</p>
           </button>
         } @else {

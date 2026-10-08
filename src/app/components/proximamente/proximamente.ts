@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { SupabaseService } from '../../../services/supabase';
 import { SwPush } from '@angular/service-worker';
 import { environment } from '../../../environments/environment';
+import { AlertaService } from '../../../services/alerta.service';
 
 @Component({
   selector: 'app-proximamente',
@@ -17,6 +18,7 @@ export class ProximamenteComponent implements OnInit {
   supabase = inject(SupabaseService);
   cdr = inject(ChangeDetectorRef);
   swPush = inject(SwPush);
+  alertaService = inject(AlertaService);
 
   pestanaActiva: 'preventa' | 'alertas' = 'preventa';
 
@@ -57,7 +59,7 @@ export class ProximamenteComponent implements OnInit {
     try {
       // Verificamos si el navegador soporta notificaciones
       if (!this.swPush.isEnabled) {
-        alert('Las notificaciones no están habilitadas en tu navegador.');
+        this.alertaService.mostrar('Las notificaciones no están habilitadas en tu navegador.', 'error');
         return;
       }
 
@@ -69,7 +71,7 @@ export class ProximamenteComponent implements OnInit {
       // Extraemos las credenciales que nos devolvió el navegador
       const json = sub.toJSON();
       
-      // Guardamos todo en tu nueva tabla de Supabase, sumando el título de la peli
+      // Guardamos todo en tu nueva tabla de Supabase
       const { error } = await this.supabase.Sup.from('Suscripciones_Notificaciones').insert({
         endpoint: sub.endpoint,
         auth: json.keys?.['auth'],
@@ -78,24 +80,20 @@ export class ProximamenteComponent implements OnInit {
       });
 
       if (error) {
-        alert('Hubo un error al activar el aviso.');
+        this.alertaService.mostrar('Hubo un error al activar el aviso.', 'error');
         return;
       }
 
-      // Mostramos el mensaje de éxito 
-      const alerta = document.querySelector('app-modal-alerta') as any;
-      if (alerta && alerta.componentInstance) {
-        alerta.componentInstance.mostrar(`¡Aviso activado! Te notificaremos 7 días antes del estreno de ${titulo}.`, 'exito');
-      } else {
-        alert(`¡Aviso activado! Te notificaremos 7 días antes del estreno de ${titulo}.`);
-      }
+      this.alertaService.mostrar(`¡Aviso activado! Te notificaremos 7 días antes del estreno de ${titulo}.`, 'exito');
 
     } catch (err) {
       console.warn('El usuario denegó el permiso o cerró el cartel:', err);
     }
   }
   async dispararNotificacionAdmin(titulo: string) {
-    if (!confirm(`¿Seguro que querés enviar el aviso a todos los suscritos a ${titulo}?`)) {
+    const confirmado = await this.alertaService.confirmar(`¿Seguro que querés enviar el aviso a todos sobre ${titulo}?`);
+    
+    if (!confirmado) {
       return;
     }
 
@@ -104,17 +102,16 @@ export class ProximamenteComponent implements OnInit {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${environment.SUPABASE_KEY}`,
-          'apikey': environment.SUPABASE_KEY, // <-- Esta es la línea clave que faltaba
+          'apikey': environment.SUPABASE_KEY,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({ pelicula: titulo }) 
       });
 
       if (response.ok) {
-        alert('¡Notificaciones enviadas con éxito!');
+        this.alertaService.mostrar('¡Notificaciones enviadas con éxito!', 'exito');
       } else {
-        console.error('Error del servidor:', await response.text());
-        alert('Hubo un error al enviar las notificaciones.');
+        this.alertaService.mostrar('Hubo un error al enviar las notificaciones.', 'error');
       }
     } catch (error) {
       console.error('Error de conexión:', error);

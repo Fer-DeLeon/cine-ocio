@@ -60,7 +60,6 @@ export class ResumenCompraComponent implements OnInit {
       
       if (fechaEstreno > hoy) {
         const precioPrev = peli.precio_preventa || (this.supabase.precioComun() * 0.75);
-        
         const costoNormal = this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca();
         const totalEntradas = this.carrito().entradasComunes + this.carrito().entradasVip + (this.carrito().entradasDisca || 0);
         const costoConPreventa = totalEntradas * precioPrev;
@@ -71,12 +70,27 @@ export class ResumenCompraComponent implements OnInit {
     return 0;
   });
 
-  totalEntradas = computed(() => 
-    this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca() - this.descuento() - this.descuentoPorEdad() - this.descuentoPreventa()
-  );
+  descuentoComboDestacado = computed(() => {
+    const totalEntradas = this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca();
+    const tieneCombo = this.carrito().candy.some(c => c.id === 'combo_destacado_1');
+    
+    if (tieneCombo) {
+      return totalEntradas; 
+    }
+    return 0;
+  });
+
+  totalEntradas = computed(() => {
+    let bruto = this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca();
+    let final = bruto - this.descuentoComboDestacado();
+    return final > 0 ? final : 0;
+  });
 
   totalCandy = computed(() => this.carrito().candy.reduce((total, p) => total + (p.precio * p.cantidad), 0));
-  totalGeneral = computed(() => this.totalEntradas() + this.totalCandy());
+  totalGeneral = computed(() => {
+    const bruto = this.totalEntradas() + this.totalCandy();
+    return bruto - this.descuento() - this.descuentoPorEdad() - this.descuentoPreventa();
+  });
 
   opcionesCanje = computed(() => {
     const opciones = [];

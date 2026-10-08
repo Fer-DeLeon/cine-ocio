@@ -209,6 +209,22 @@ export class PeliculaDetalleComponent implements OnInit {
       this.router.navigate(['/sala-cine']);
     }
   }
+
+  comprarComboDestacado() {
+    if (this.diaTextoSeleccionado && this.idiomaSeleccionado && this.formatoSeleccionado && this.horarioSeleccionado) {
+      this.supabase.carrito.update(estadoActual => ({
+        ...estadoActual,
+        pelicula: this.pelicula,
+        dia: this.diaTextoSeleccionado,
+        idioma: this.idiomaSeleccionado,
+        formato: this.formatoSeleccionado,
+        horario: this.horarioSeleccionado.hora,
+        sala: this.horarioSeleccionado.sala
+      }));
+
+      this.router.navigate(['/sala-cine'], { queryParams: { promo: 'combo-destacado' } });
+    }
+  }
   
   toggleComentarios() {
     this.mostrarComentarios = !this.mostrarComentarios;
