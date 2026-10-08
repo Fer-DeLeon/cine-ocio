@@ -142,17 +142,33 @@ export class PeliculaDetalleComponent implements OnInit {
     this.formatoSeleccionado = formato;
     this.horarioSeleccionado = null;
 
-    const funcion = this.pelicula.funciones.find((f: any) => f.idioma === this.idiomaSeleccionado && f.formato === formato);
+    const funcionesCoincidentes = this.pelicula.funciones.filter(
+      (f: any) => f.idioma === this.idiomaSeleccionado && f.formato === formato
+    );
     
-    if (funcion && funcion.horarios) {
-      let horariosValidos = funcion.horarios.map((h: any) => {       // Convertimos los horarios al formato objeto
-        if (typeof h === 'string') {
-          return { hora: h, sala: 'Sala 1' };
+    if (funcionesCoincidentes.length > 0) {
+      // 1. Extraemos TODOS los horarios de TODAS las funciones coincidentes y los juntamos en un solo array
+      let todosLosHorarios: any[] = [];
+      funcionesCoincidentes.forEach((funcion: any) => {
+        if (funcion.horarios) {
+          const horariosConvertidos = funcion.horarios.map((h: any) => {
+            // Normalizamos el formato como lo tenías vos
+            return typeof h === 'string' ? { hora: h, sala: 'Sala 1' } : h;
+          });
+          todosLosHorarios = [...todosLosHorarios, ...horariosConvertidos];
         }
-        return h;
       });
 
-      if (this.diaSeleccionado) { // Si el día elegido es HOY, filtramos las horas que ya pasaron
+      // 2. Eliminamos horarios duplicados (por si acaso se guardaron dos veces)
+      const horariosUnicos = todosLosHorarios.filter((horario, index, self) =>
+        index === self.findIndex((t) => (t.hora === horario.hora))
+      );
+
+      // 3. Ordenamos de menor a mayor (ej. 12:00, 16:00, 20:00)
+      let horariosValidos = horariosUnicos.sort((a, b) => a.hora.localeCompare(b.hora));
+
+      // 4. El filtro de horas vencidas para el día de HOY (tu código intacto)
+      if (this.diaSeleccionado) { 
         const ahora = new Date();
         const esHoy = this.diaSeleccionado.getDate() === ahora.getDate() &&
                       this.diaSeleccionado.getMonth() === ahora.getMonth() &&
@@ -167,11 +183,8 @@ export class PeliculaDetalleComponent implements OnInit {
             const horaFuncion = parseInt(partes[0], 10);
             const minutoFuncion = parseInt(partes[1], 10);
 
-            if (horaFuncion > horaActual) {
-              return true;
-            } else if (horaFuncion === horaActual && minutoFuncion > minutoActual) {
-              return true;
-            }
+            if (horaFuncion > horaActual) return true;
+            if (horaFuncion === horaActual && minutoFuncion > minutoActual) return true;
             return false; 
           });
         }

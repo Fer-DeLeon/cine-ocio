@@ -117,4 +117,8 @@ export class ProximamenteComponent implements OnInit {
       console.error('Error de conexión:', error);
     }
   }
+
+  get miRol() {
+    return this.supabase.rolDelUsuario;
+  }
 }

@@ -169,18 +169,31 @@ export class AdminPeliculasComponent implements OnInit {
       return;
     }
 
+    const horariosClonados = [...this.horarios];
+
     const nuevaFuncion = {
       idioma: this.idiomaSeleccionado,
       formato: this.formatoSeleccionado,
-      horarios: this.horarios
+      horarios: horariosClonados
     };
 
-    const funcionesActuales = this.peliculaAEditar.funciones || [];
+    const funcionesActuales = Array.isArray(this.peliculaAEditar.funciones) 
+        ? [...this.peliculaAEditar.funciones] 
+        : [];
+    
+    // Le agregamos la nueva
     funcionesActuales.push(nuevaFuncion);
 
     try {
+      // Mandamos la lista COMPLETA (viejas + nuevas) a la base de datos
       await this.supabase.actualizarFunciones(this.peliculaAEditar.id, funcionesActuales);
+      
+      // Actualizamos el objeto local en pantalla para que también lo recuerde
+      this.peliculaAEditar.funciones = funcionesActuales;
+
       this.alerta.mostrar(`¡Funciones de ${this.peliculaAEditar.titulo} actualizadas con éxito!`, 'exito');
+      
+      // Limpiamos los campos para poder agregar otra sin que se pisen
       this.horarios = [];
     } catch (error) {
       console.error('Error al guardar:', error);
