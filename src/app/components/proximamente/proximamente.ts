@@ -13,6 +13,7 @@ import { environment } from '../../../environments/environment';
   styleUrl: './proximamente.css'
 })
 export class ProximamenteComponent implements OnInit {
+  esAdmin: boolean = true;
   supabase = inject(SupabaseService);
   cdr = inject(ChangeDetectorRef);
   swPush = inject(SwPush);
@@ -91,6 +92,32 @@ export class ProximamenteComponent implements OnInit {
 
     } catch (err) {
       console.warn('El usuario denegó el permiso o cerró el cartel:', err);
+    }
+  }
+  async dispararNotificacionAdmin(titulo: string) {
+    if (!confirm(`¿Seguro que querés enviar el aviso a todos los suscritos a ${titulo}?`)) {
+      return;
+    }
+
+    try {
+      const response = await fetch(environment.SUPABASE_URL + '/functions/v1/rapid-service', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${environment.SUPABASE_KEY}`,
+          'apikey': environment.SUPABASE_KEY, // <-- Esta es la línea clave que faltaba
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ pelicula: titulo }) 
+      });
+
+      if (response.ok) {
+        alert('¡Notificaciones enviadas con éxito!');
+      } else {
+        console.error('Error del servidor:', await response.text());
+        alert('Hubo un error al enviar las notificaciones.');
+      }
+    } catch (error) {
+      console.error('Error de conexión:', error);
     }
   }
 }

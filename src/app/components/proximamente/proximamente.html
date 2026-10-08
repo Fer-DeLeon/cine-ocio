@@ -69,9 +69,16 @@
             
             <p class="sinopsis">{{ pelicula.sinopsis }}</p>
             
-            <button class="btn-accion btn-comprar" (click)="activarNotificacion(pelicula.titulo)">
-              ACTIVAR AVISO DE PREVENTA
-            </button>
+            <div class="acciones-preventa">
+              <button class="btn-accion btn-comprar" (click)="activarNotificacion(pelicula.titulo)">
+                ACTIVAR AVISO DE PREVENTA
+              </button>
+
+              <!-- Botón exclusivo del Admin -->
+              <button *ngIf="esAdmin" class="btn-rojo" (click)="dispararNotificacionAdmin(pelicula.titulo)">
+                ENVIAR NOTIFICACIÓN
+              </button>
+            </div>
           </div>
         </div>
       }
