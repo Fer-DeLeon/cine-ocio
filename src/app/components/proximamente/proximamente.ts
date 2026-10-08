@@ -90,6 +90,7 @@ export class ProximamenteComponent implements OnInit {
       console.warn('El usuario denegó el permiso o cerró el cartel:', err);
     }
   }
+
   async dispararNotificacionAdmin(titulo: string) {
     const confirmado = await this.alertaService.confirmar(`¿Seguro que querés enviar el aviso a todos sobre ${titulo}?`);
     
@@ -108,13 +109,24 @@ export class ProximamenteComponent implements OnInit {
         body: JSON.stringify({ pelicula: titulo }) 
       });
 
+      // LEEMOS LO QUE RESPONDE LA FUNCIÓN
+      const data = await response.json(); 
+
       if (response.ok) {
-        this.alertaService.mostrar('¡Notificaciones enviadas con éxito!', 'exito');
+        if (data.exitoso) {
+          // Si todo salió bien
+          this.alertaService.mostrar(`¡Éxito! Se enviaron ${data.cantidad} notificaciones de ${titulo}.`, 'exito');
+        } else if (data.mensaje) {
+          // Si no había suscriptores
+          this.alertaService.mostrar(data.mensaje, 'info'); 
+        }
       } else {
-        this.alertaService.mostrar('Hubo un error al enviar las notificaciones.', 'error');
+        // Si tiró un error 400 o 500
+        this.alertaService.mostrar(data.error || 'Hubo un error al procesar las notificaciones.', 'error');
       }
     } catch (error) {
       console.error('Error de conexión:', error);
+      this.alertaService.mostrar('Error de conexión con el servidor.', 'error');
     }
   }
 

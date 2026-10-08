@@ -147,7 +147,7 @@ export class PeliculaDetalleComponent implements OnInit {
     );
     
     if (funcionesCoincidentes.length > 0) {
-      // 1. Extraemos TODOS los horarios de TODAS las funciones coincidentes y los juntamos en un solo array
+      // Extraemos TODOS los horarios de TODAS las funciones coincidentes y los juntamos en un solo array
       let todosLosHorarios: any[] = [];
       funcionesCoincidentes.forEach((funcion: any) => {
         if (funcion.horarios) {
@@ -159,15 +159,15 @@ export class PeliculaDetalleComponent implements OnInit {
         }
       });
 
-      // 2. Eliminamos horarios duplicados (por si acaso se guardaron dos veces)
+      // Eliminamos horarios duplicados (por si acaso se guardaron dos veces)
       const horariosUnicos = todosLosHorarios.filter((horario, index, self) =>
         index === self.findIndex((t) => (t.hora === horario.hora))
       );
 
-      // 3. Ordenamos de menor a mayor (ej. 12:00, 16:00, 20:00)
+      // Ordenamos de menor a mayor (ej. 12:00, 16:00, 20:00)
       let horariosValidos = horariosUnicos.sort((a, b) => a.hora.localeCompare(b.hora));
 
-      // 4. El filtro de horas vencidas para el día de HOY (tu código intacto)
+      // El filtro de horas vencidas para el día de HOY (tu código intacto)
       if (this.diaSeleccionado) { 
         const ahora = new Date();
         const esHoy = this.diaSeleccionado.getDate() === ahora.getDate() &&
