@@ -45,7 +45,7 @@
   background-color: #222; 
   border-radius: 8px;
   overflow: hidden;
-  height: 280px; 
+  min-height: 280px; 
 }
 
 .poster-peli {
@@ -105,6 +105,8 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .btn-accion {
@@ -116,6 +118,7 @@
   cursor: pointer;
   align-self: flex-start; 
   transition: transform 0.2s, opacity 0.2s;
+  margin-top: 15px;
 }
 
 .btn-comprar {
