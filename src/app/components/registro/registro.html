@@ -8,11 +8,13 @@
     
     <div class="grilla-inputs">
 
-      <!-- Nombre -->
+    <!-- Nombre -->
       <div class="grupo-control">
         <input type="text" formControlName="nombre" placeholder="NOMBRE" class="input-estilo">
         @if (registroForm.get('nombre')?.invalid && registroForm.get('nombre')?.touched) {
-          <span class="error-texto">El nombre es obligatorio.</span>
+          <span class="error-texto">
+            {{ registroForm.get('nombre')?.hasError('required') ? 'El nombre es obligatorio.' : 'Ingresá un nombre válido.' }}
+          </span>
         }
       </div>
 
@@ -20,7 +22,9 @@
       <div class="grupo-control">
         <input type="text" formControlName="apellido" placeholder="APELLIDO" class="input-estilo">
         @if (registroForm.get('apellido')?.invalid && registroForm.get('apellido')?.touched) {
-          <span class="error-texto">El apellido es obligatorio.</span>
+          <span class="error-texto">
+            {{ registroForm.get('apellido')?.hasError('required') ? 'El apellido es obligatorio.' : 'Ingresá un apellido válido.' }}
+          </span>
         }
       </div>
 
@@ -44,7 +48,9 @@
       <div class="grupo-control">
         <input type="text" formControlName="tipoSangre" placeholder="TIPO DE SANGRE" class="input-estilo">
         @if (registroForm.get('tipoSangre')?.invalid && registroForm.get('tipoSangre')?.touched) {
-          <span class="error-texto">El tipo de sangre es obligatorio.</span>
+          <span class="error-texto">
+            {{ registroForm.get('tipoSangre')?.hasError('required') ? 'El tipo de sangre es obligatorio.' : 'Ingresá un tipo de sangre válido (letras y signos, sin espacios).' }}
+          </span>
         }
       </div>
 
@@ -52,7 +58,9 @@
       <div class="grupo-control">
         <input type="text" formControlName="colorOjos" placeholder="COLOR DE OJOS" class="input-estilo">
         @if (registroForm.get('colorOjos')?.invalid && registroForm.get('colorOjos')?.touched) {
-          <span class="error-texto">El color de ojos es obligatorio.</span>
+          <span class="error-texto">
+            {{ registroForm.get('colorOjos')?.hasError('required') ? 'El color de ojos es obligatorio.' : 'Ingresá un color de ojos válido.' }}
+          </span>
         }
       </div>
 
@@ -61,7 +69,11 @@
         <input type="number" formControlName="diasVacaciones" placeholder="DÍAS DE VACACIONES/AÑO" class="input-estilo">
         @if (registroForm.get('diasVacaciones')?.invalid && registroForm.get('diasVacaciones')?.touched) {
           <span class="error-texto">
-            {{ registroForm.get('diasVacaciones')?.hasError('min') ? 'No pueden ser números negativos.' : 'Los días son obligatorios.' }}
+            @if (registroForm.get('diasVacaciones')?.hasError('required')) {
+              Los días son obligatorios.
+            } @else if (registroForm.get('diasVacaciones')?.hasError('min') || registroForm.get('diasVacaciones')?.hasError('max')) {
+              Ingresá una cantidad válida (entre 0 y 365).
+            }
           </span>
         }
       </div>

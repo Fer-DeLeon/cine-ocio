@@ -76,7 +76,7 @@
           
           @if (ticketValidado().candy && ticketValidado().candy.length > 0) {
             <div class="candy-incluido">
-              <p><strong>🍭 Candy Bar para entregar:</strong></p>
+              <p><strong>Candy Bar para entregar:</strong></p>
               <ul>
                 @for (item of ticketValidado().candy; track item.id) {
                   <li>{{ item.cantidad }}x {{ item.nombre }}</li>
@@ -86,6 +86,9 @@
           }
         </div>
       }
+      <div style="text-align: center; margin-top: 25px;">
+        <button class="btn-ok" (click)="reiniciarValidador()">OK</button>
+      </div>
     </div>
   }
 </div>

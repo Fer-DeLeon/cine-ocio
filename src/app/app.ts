@@ -4,11 +4,12 @@ import { RouterOutlet, RouterModule, Router } from '@angular/router';
 import { SupabaseService } from '../services/supabase'; 
 import { CommonModule, Location } from '@angular/common';
 import { ModalAlertaComponent } from './components/modal-alerta/modal-alerta';
+import { SpinnerComponent } from './components/gif-carga/spinner';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterModule, CommonModule, ModalAlertaComponent],
+  imports: [RouterOutlet, RouterModule, CommonModule, ModalAlertaComponent, SpinnerComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -26,6 +27,7 @@ export class App implements OnInit {
   estrenoProximo = { titulo: 'Buscando...', imagen: '', peliculaCompleta: null as any };
   fechaEstrenoVisual = '';
   estrenoLejano1: any = null;
+  fechaEstrenoLejanoVisual = '';
 
   sesionActiva = false;
   nombreUsuario = '';
@@ -62,6 +64,7 @@ export class App implements OnInit {
         this.nombreUsuario = '';
         this.menuAbierto = false;
       }
+      this.cdr.detectChanges();
     } catch (error) {
       console.error('Error al verificar sesión', error);
     }
@@ -106,7 +109,14 @@ export class App implements OnInit {
 
     estrenosFuturos.sort((a: any, b: any) => new Date(a.fecha_estreno).getTime() - new Date(b.fecha_estreno).getTime());
 
-    if (estrenosFuturos.length > 0) this.estrenoLejano1 = estrenosFuturos[0];
+    if (estrenosFuturos.length > 0) {
+      this.estrenoLejano1 = estrenosFuturos[0];
+      
+      // Formateamos la fecha en español igual que en el otro banner
+      const fecha = new Date(this.estrenoLejano1.fecha_estreno + 'T00:00:00');
+      this.fechaEstrenoLejanoVisual = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long' }).format(fecha);
+    }
+    
     this.cdr.detectChanges();
   }
 

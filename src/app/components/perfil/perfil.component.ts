@@ -1,14 +1,13 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core'; 
 import { CommonModule, DatePipe } from '@angular/common';
 import { SupabaseService } from '../../../services/supabase'; 
-import { BotonVolverComponent } from '../boton-volver/boton-volver';
 import { FormsModule } from '@angular/forms'; //
 import { AlertaService } from '../../../services/alerta.service';
 
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, BotonVolverComponent, FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './perfil.component.html',
   styleUrl: './perfil.component.css',
   providers: [DatePipe] 

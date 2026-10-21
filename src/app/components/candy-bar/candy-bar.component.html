@@ -15,7 +15,10 @@
     @for (prod of productosPaginados; track prod.id) {
       <div class="tarjeta-producto">
         <div class="img-contenedor">
-          <img [src]="prod.imagen_url" [alt]="prod.nombre" class="img-producto">
+          <img [src]="prod.imagen_url" 
+               [alt]="prod.nombre" 
+               class="img-producto" 
+               [class.img-contain]="!prod.nombre.includes('+')">
         </div>
         
         <div class="info-producto">

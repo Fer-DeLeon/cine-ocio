@@ -149,4 +149,12 @@ export class ValidadorEntradasComponent implements AfterViewInit, OnDestroy {
     this.procesando.set(false);
     this.enfocarInput();
   }
+
+  reiniciarValidador() {
+    this.estadoValidacion.set(null);
+    this.ticketValidado.set(null);
+    this.mensajeValidacion.set('');
+    this.codigoInput.set('');
+    this.enfocarInput(); 
+  }
 }

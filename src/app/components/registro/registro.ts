@@ -20,14 +20,14 @@ export class RegistroComponent {
   registroForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
-    nombre: ['', Validators.required],
-    apellido: ['', Validators.required],
+    nombre: ['', [Validators.required, Validators.pattern(/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/)]],
+    apellido: ['', [Validators.required, Validators.pattern(/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/)]],
     diaNac: ['', [Validators.required, Validators.min(1), Validators.max(31)]],
     mesNac: ['', [Validators.required, Validators.min(1), Validators.max(12)]],
     anioNac: ['', [Validators.required, Validators.min(1900), Validators.max(new Date().getFullYear())]],
-    tipoSangre: ['', Validators.required],
-    colorOjos: ['', Validators.required],
-    diasVacaciones: ['', [Validators.required, Validators.min(0)]]
+    tipoSangre: ['', [Validators.required, Validators.pattern(/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\+\-]+$/)]],
+    colorOjos: ['', [Validators.required, Validators.pattern(/^[a-zA-ZáéíóúÁÉÍÓÚñÑ]+$/)]],
+    diasVacaciones: ['', [Validators.required, Validators.min(0), Validators.max(365)]]
   }); 
 
   cargando = false;

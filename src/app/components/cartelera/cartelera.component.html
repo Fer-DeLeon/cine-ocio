@@ -16,10 +16,20 @@
 
   </div>
 
-  <!-- Películas -->
+<!-- Películas -->
   <div class="grilla-peliculas">
       @for (pelicula of peliculasPaginadas; track pelicula.id) {
         <app-movie-card [pelicula]="pelicula"></app-movie-card>
+      } @empty {
+        <div class="mensaje-vacio">
+          @if (textoBusqueda) {
+            No se encontraron películas que coincidan con la búsqueda "{{ textoBusqueda }}".
+          } @else if (generoSeleccionado !== 'Todos los géneros') {
+            En este momento, no existen películas de este género en cartelera.
+          } @else {
+            No hay películas disponibles en cartelera en este momento.
+          }
+        </div>
       }
   </div>
 

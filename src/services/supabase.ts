@@ -1,12 +1,16 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../environments/environment'; 
+import { SpinnerService } from './spinner.service';
 
 @Injectable({
   providedIn: 'root'
 })
+
 export class SupabaseService {
+  private spinner = inject(SpinnerService);
   private supabase: SupabaseClient;
+  
   
   public usuarioActual: any = null;
   
@@ -160,15 +164,25 @@ export class SupabaseService {
 
   // PELÍCULAS
   async getPeliculas() {
+    this.spinner.mostrar()
+    try {
     const { data, error } = await this.supabase.from('peliculas').select('*');
     if (error) return [];
     return data;
+    } finally { 
+      this.spinner.ocultar();
+    }
   }
 
   async getPeliculaById(id: string) {
+    this.spinner.mostrar()
+    try {
     const { data, error } = await this.supabase.from('peliculas').select('*').eq('id', id).single();
     if (error) return null;
     return data;
+    } finally { 
+      this.spinner.ocultar();
+    }
   }
 
   async insertarPelicula(pelicula: any) {
@@ -194,6 +208,8 @@ export class SupabaseService {
   }
 
   async getPeliculaEnPreventaLocal() {
+    this.spinner.mostrar()
+    try {
     const { data: peliculas, error } = await this.supabase
       .from('peliculas')
       .select('*')
@@ -216,14 +232,22 @@ export class SupabaseService {
     });
 
     return peliculaPreventa || null; 
+    } finally { 
+      this.spinner.ocultar();
+    }
   }
 
 
   // PRODUCTOS CANDY
   async getProductosCandy() {
+    this.spinner.mostrar()
+    try {
     const { data, error } = await this.supabase.from('productos_candy').select('*');
     if (error) return [];
     return data;
+    } finally { 
+      this.spinner.ocultar();
+    }
   }
 
   async agregarProductoCandy(producto: any) {
@@ -346,9 +370,14 @@ export class SupabaseService {
   }
 
   async getHistorialPuntos(usuarioId: string) {
+    this.spinner.mostrar();
+    try {
     const { data, error } = await this.supabase.from('historial_puntos').select('*').eq('usuario_id', usuarioId).order('created_at', { ascending: false });
     if (error) return [];
     return data;
+    } finally { 
+      this.spinner.ocultar();
+    }
   }
 
 
@@ -489,12 +518,17 @@ export class SupabaseService {
 
   // GESTIÓN DE FUNCIONES (SUPERVISOR)
   async obtenerTodasLasPeliculas() {
+    this.spinner.mostrar();    
+    try {
     const { data, error } = await this.supabase.from('peliculas').select('*');
     if (error) {
       console.error('Error al obtener películas:', error);
       return [];
     }
     return data;
+    } finally {
+      this.spinner.ocultar(); 
+    }
   }
 
   async actualizarFuncionesPelicula(peliculaId: number | string, funcionesActualizadas: any) {

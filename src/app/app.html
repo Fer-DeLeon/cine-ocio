@@ -67,7 +67,8 @@
           <img [src]="estrenoLejano1.imagen" [alt]="estrenoLejano1.titulo" class="img-proximamente">
           
           <div class="cinta-notificacion-superior">
-            <p>PRÓXIMO ESTRENO: <br> {{ estrenoLejano1.fecha_estreno | date:'d \'DE\' MMMM' | uppercase }} </p>
+            <!-- ACÁ ESTABA EL ERROR, REEMPLAZAMOS EL PIPE -->
+            <p>PRÓXIMO ESTRENO: <br> {{ fechaEstrenoLejanoVisual | uppercase }} </p>
           </div>
           
           <button class="btn-notificacion-inferior" routerLink="/proximamente">
@@ -93,6 +94,7 @@
           <img [src]="estrenoProximo.imagen" [alt]="estrenoProximo.titulo" class="img-proximamente">
 
           <div class="cinta-notificacion-superior">
+            <!-- VOLVEMOS A PONER LA VARIABLE DEL ESTRENO PRÓXIMO -->
             <p>PRÓXIMO ESTRENO: <br> {{ fechaEstrenoVisual | uppercase }} </p>
           </div>
           
@@ -108,3 +110,4 @@
 </div>
 
 <app-modal-alerta></app-modal-alerta>
+<app-spinner></app-spinner>

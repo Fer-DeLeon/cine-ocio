@@ -5,13 +5,12 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { SupabaseService } from '../../../services/supabase';
 import { AlertaService } from '../../../services/alerta.service';
-import { BotonVolverComponent } from '../boton-volver/boton-volver';
 import html2pdf from 'html2pdf.js'; 
 
 @Component({
   selector: 'app-panel-admin',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, BotonVolverComponent],
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './panel-admin.html',
   styleUrl: './panel-admin.css'
 })
