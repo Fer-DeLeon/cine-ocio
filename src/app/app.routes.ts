@@ -14,13 +14,13 @@ export const routes: Routes = [
     path: 'admin',
     loadComponent: () => import('./components/panel-admin/panel-admin').then(m => m.PanelAdminComponent),
     canActivate: [roleGuard],
-    data: { roles: ['admin'] }
+    data: { roles: ['admin', 'facturacion', 'gerente_precios', 'controlador_cartelera'] }
   },
   {
     path: 'admin/modificar-peliculas',
     loadComponent: () => import('./components/admin-peliculas/admin-peliculas').then(m => m.AdminPeliculasComponent),
     canActivate: [roleGuard],
-    data: { roles: ['admin', 'supervisor'] }
+    data: { roles: ['admin', 'controlador_cartelera'] }
   },
   {
     path: 'peliculas/:id',
@@ -50,7 +50,7 @@ export const routes: Routes = [
     path: 'admin/modificar-candy',
     loadComponent: () => import('./components/modificar-candy/modificar-candy').then(m => m.ModificarCandyComponent),
     canActivate: [roleGuard],
-    data: { roles: ['admin', 'supervisor'] }
+    data: { roles: ['admin', 'gerente_precios'] }
   },
   {
     path: 'supervisor',
@@ -79,6 +79,17 @@ export const routes: Routes = [
   {
     path: 'proximamente',
     loadComponent: () => import('./components/proximamente/proximamente').then(m => m.ProximamenteComponent)
+  },
+  {
+    path: 'proponer',
+    loadComponent: () => import('./components/proponer-pelicula/proponer-pelicula').then(m => m.ProponerPeliculaComponent)
+  },
+  {
+    path: 'admin/propuestas',
+    loadComponent: () => import('./components/admin-propuestas/admin-propuestas').then(m => m.AdminPropuestasComponent),
+    canActivate: [roleGuard],
+    // Solo Admin y Controlador
+    data: { roles: ['admin', 'controlador_cartelera'] }
   },
   {
     path: '',

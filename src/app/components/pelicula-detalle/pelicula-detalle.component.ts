@@ -39,6 +39,8 @@ export class PeliculaDetalleComponent implements OnInit {
   diaSeleccionado: Date | null = null;
   diaTextoSeleccionado: string = '';
 
+  funcionesCanceladas: any[] = [];
+
   async ngOnInit() {
     const idParam = this.route.snapshot.paramMap.get('id');
 
@@ -46,7 +48,17 @@ export class PeliculaDetalleComponent implements OnInit {
       const idNumerico = Number(idParam); 
       this.pelicula = await this.supabase.getPeliculaById(idNumerico as any);
       
-      if (this.pelicula) {
+        if (this.pelicula) {
+        // --- NUEVO: Obtener funciones canceladas para esta película ---
+        const { data: canceladas } = await this.supabase.Sup
+          .from('funciones_canceladas')
+          .select('*')
+          .eq('pelicula_id', idNumerico);
+        
+        if (canceladas) {
+          this.funcionesCanceladas = canceladas;
+        }
+
         this.pelicula.calificacionPromedio = 4;
         this.pelicula.comentarios = [];
 
@@ -147,28 +159,40 @@ export class PeliculaDetalleComponent implements OnInit {
     );
     
     if (funcionesCoincidentes.length > 0) {
-      // Extraemos TODOS los horarios de TODAS las funciones coincidentes y los juntamos en un solo array
       let todosLosHorarios: any[] = [];
       funcionesCoincidentes.forEach((funcion: any) => {
         if (funcion.horarios) {
           const horariosConvertidos = funcion.horarios.map((h: any) => {
-            // Normalizamos el formato como lo tenías vos
             return typeof h === 'string' ? { hora: h, sala: 'Sala 1' } : h;
           });
           todosLosHorarios = [...todosLosHorarios, ...horariosConvertidos];
         }
       });
 
-      // Eliminamos horarios duplicados (por si acaso se guardaron dos veces)
       const horariosUnicos = todosLosHorarios.filter((horario, index, self) =>
         index === self.findIndex((t) => (t.hora === horario.hora))
       );
 
-      // Ordenamos de menor a mayor (ej. 12:00, 16:00, 20:00)
       let horariosValidos = horariosUnicos.sort((a, b) => a.hora.localeCompare(b.hora));
 
-      // El filtro de horas vencidas para el día de HOY (tu código intacto)
-      if (this.diaSeleccionado) { 
+      if (this.diaSeleccionado) {
+        // 1. FILTRO DE FUNCIONES CANCELADAS
+        const formatter = new Intl.DateTimeFormat('es-AR', {
+          timeZone: 'America/Argentina/Buenos_Aires',
+          weekday: 'long', day: 'numeric', month: 'short'
+        });
+        const fechaTexto = formatter.format(this.diaSeleccionado).toUpperCase().replace(/\./g, '');
+
+        horariosValidos = horariosValidos.filter((h: any) => {
+          const estaCancelada = this.funcionesCanceladas.some(fc => 
+            fc.fecha === fechaTexto && 
+            fc.horario === h.hora && 
+            fc.sala === h.sala
+          );
+          return !estaCancelada; 
+        });
+
+        // 2. FILTRO DE HORARIOS VENCIDOS EN EL DÍA ACTUAL
         const ahora = new Date();
         const esHoy = this.diaSeleccionado.getDate() === ahora.getDate() &&
                       this.diaSeleccionado.getMonth() === ahora.getMonth() &&

@@ -32,6 +32,8 @@ export class PanelSupervisorComponent implements OnInit {
   guardando = signal<boolean>(false);
   mensajeExito = signal<boolean>(false);
 
+  fechaCancelacion = signal<string>(new Date().toISOString().split('T')[0]);
+
   async ngOnInit() {
     const data = await this.supabase.obtenerConfiguracionSala(1);
     if (data) this.configSala.set(data);
@@ -149,5 +151,47 @@ export class PanelSupervisorComponent implements OnInit {
 
     this.eliminando.set(false);
     this.cerrarModalBorrar();
+  }
+
+async suspenderFuncion() {
+    const item = this.itemABorrar();
+    const fechaISO = this.fechaCancelacion();
+    
+    if (!item || !fechaISO) return;
+
+    this.eliminando.set(true); 
+
+    // Convertir "YYYY-MM-DD" a "DÍA, D MES"
+    const [year, month, day] = fechaISO.split('-');
+    const fechaObj = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+    const formatter = new Intl.DateTimeFormat('es-AR', {
+      timeZone: 'America/Argentina/Buenos_Aires',
+      weekday: 'long', day: 'numeric', month: 'short'
+    });
+    const fechaTexto = formatter.format(fechaObj).toUpperCase().replace(/\./g, '');
+    
+    try {
+      const { data, error } = await this.supabase.Sup.functions.invoke('cancelar-funcion', {
+        body: {
+          pelicula_id: item.peliculaId,
+          pelicula_titulo: item.titulo,
+          dia: fechaTexto, 
+          horario: item.horarioRef.hora,
+          sala: item.horarioRef.sala
+        }
+      });
+
+      if (error) throw error;
+
+      await this.supabase.registrarActividad(`Suspendió por avería: ${item.titulo} el ${fechaTexto} (${item.horarioRef.hora} hs - ${item.horarioRef.sala})`);
+      alert(`¡Función suspendida con éxito! Se procesaron ${data?.reembolsos || 0} reembolsos.`);
+      this.cerrarModalBorrar();
+      
+    } catch (error) {
+      console.error('Error ejecutando la Edge Function:', error);
+      alert('Error al suspender la función. Revisá la consola.');
+    } finally {
+      this.eliminando.set(false);
+    }
   }
 }

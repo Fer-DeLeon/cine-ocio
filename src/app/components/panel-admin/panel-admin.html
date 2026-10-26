@@ -4,280 +4,307 @@
   </div>
   <div class="menu-list">
 
-    <!-- 1. Agregar Película -->
-    <div class="menu-item" (click)="toggleAcordeon('agregarPelicula')">
-      AGREGAR PELÍCULA
-    </div>
-    @if (menuAbierto === 'agregarPelicula') {
-      <div class="submenu">
-        <div class="buscador-admin">
-          <input type="text" [(ngModel)]="busqueda" placeholder="Escribí el nombre de la película" class="input-oscuro input-texto" style="width: 300px;">
-          <button class="btn-guardar" (click)="buscarEnApiExterna()">Buscar Pelicula</button>
-        </div>
-
-        @if (peliculaEncontrada) {
-          <div class="resultado-preview" style="display: flex; gap: 20px; margin-top: 20px; background-color: #2a2a2a; padding: 15px; border-radius: 8px;">
-            <img [src]="'https://image.tmdb.org/t/p/w500' + peliculaEncontrada.poster_path" alt="Poster" style="width: 150px; border-radius: 4px;">
-            <div class="info-preview">
-              <h3 style="color: white; margin-top: 0;">{{ peliculaEncontrada.title }}</h3>
-              <span style="background: #cda434; color: black; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; margin-bottom: 10px; display: inline-block;">
-                {{ peliculaEncontrada.restriccion_edad }}
-              </span>
-              <p style="font-size: 16px; color: #ccc;">{{ peliculaEncontrada.overview }}</p>
-              <button class="btn-guardar" style="margin-top: 15px;" (click)="guardarEnCineOcio()">Agregar a nuestra Cartelera</button>
-            </div>
-          </div>
-        }
+    <!-- SECCIÓN: CONTROLADOR DE CARTELERA Y ADMIN  -->
+    @if (rolActual === 'admin' || rolActual === 'controlador_cartelera') {
+      <!-- 1. Agregar Película -->
+      <div class="menu-item" (click)="toggleAcordeon('agregarPelicula')">
+        AGREGAR PELÍCULA
       </div>
-    }
-
-    <!-- 2. Modificar Película -->
-    <div class="menu-item" routerLink="/admin/modificar-peliculas">
-      MODIFICAR PELÍCULA
-    </div>
-
-  <div class="menu-item" (click)="toggleAcordeon('comboDestacado')">
-      PRECIO DE COMBO DESTACADO
-    </div>
-    @if (menuAbierto === 'comboDestacado') {
-      <div class="submenu">
-        <p>Precio del combo destacado:</p>
-        <div class="input-grupo">
-          <span>$</span><input type="number" [(ngModel)]="precioComboDestacado" class="input-oscuro"> 
-          <button class="btn-guardar" (click)="guardarPrecioCombo()">Actualizar</button>
-        </div>
-      </div>
-    }
-
-    <!-- PRECIO DE PREVENTA -->
-    <div class="menu-item" (click)="toggleAcordeon('precioPreventa')">
-      PRECIO DE PREVENTA POR PELÍCULA
-    </div>
-    
-    @if (menuAbierto === 'precioPreventa') {
-      <div class="submenu">
-        <div class="input-grupo" style="display: flex; gap: 30px; align-items: flex-end; flex-wrap: wrap;">
-          
-          <!-- Pelicula -->
-          <div style="flex: 1; min-width: 250px;">
-            <label style="color: #ccc; margin-bottom: 5px; display: block;">Seleccioná la película:</label>
-            <select class="input-oscuro" style="width: 100%; padding: 10px;" (change)="seleccionarPeliculaPreventa($event)">
-              <option value="">Seleccionar...</option>
-              @for (peli of peliculasEnCartelera; track peli.id) {
-                <option [value]="peli.id">{{ peli.titulo }}</option>
-              }
-            </select>
+      @if (menuAbierto === 'agregarPelicula') {
+        <div class="submenu">
+          <div class="buscador-admin">
+            <input type="text" [(ngModel)]="busqueda" placeholder="Escribí el nombre de la película" class="input-oscuro input-texto" style="width: 300px;">
+            <button class="btn-guardar" (click)="buscarEnApiExterna()">Buscar Pelicula</button>
           </div>
 
-          <!-- Precio y Botón -->
-          @if (peliculaPreventaSeleccionada) {
-            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
-              <label style="color: #ccc; white-space: nowrap;">Precio Preventa: $</label>
-              <input type="number" [(ngModel)]="precioPreventaAsignado" class="input-oscuro" style="width: 120px; padding: 10px;">
-              <button class="btn-guardar" (click)="guardarPrecioPreventa()">Guardar</button>
+          @if (peliculaEncontrada) {
+            <div class="resultado-preview" style="display: flex; gap: 20px; margin-top: 20px; background-color: #2a2a2a; padding: 15px; border-radius: 8px;">
+              <img [src]="'https://image.tmdb.org/t/p/w500' + peliculaEncontrada.poster_path" alt="Poster" style="width: 150px; border-radius: 4px;">
+              <div class="info-preview">
+                <h3 style="color: white; margin-top: 0;">{{ peliculaEncontrada.title }}</h3>
+                <span style="background: #cda434; color: black; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; margin-bottom: 10px; display: inline-block;">
+                  {{ peliculaEncontrada.restriccion_edad }}
+                </span>
+                <p style="font-size: 16px; color: #ccc;">{{ peliculaEncontrada.overview }}</p>
+                <button class="btn-guardar" style="margin-top: 15px;" (click)="guardarEnCineOcio()">Agregar a nuestra Cartelera</button>
+              </div>
             </div>
           }
-          
         </div>
+      }
+
+      <!-- 2. Modificar Película -->
+      <div class="menu-item" routerLink="/admin/modificar-peliculas">
+        MODIFICAR PELÍCULA
+      </div>
+
+      <!-- REVISAR PROPUESTAS -->
+      <div class="menu-item" routerLink="/admin/propuestas">
+        REVISAR PROPUESTAS DE CLIENTES
       </div>
     }
 
-    <!-- 3. Cupón Primera Compra -->
-    <div class="menu-item" (click)="toggleAcordeon('primeraCompra')">
-      CUPÓN DE PRIMERA COMPRA
-    </div>
-    @if (menuAbierto === 'primeraCompra') {
-      <div class="submenu">
-        <p>Descuento por primera compra:</p>
-        <div class="input-grupo">
-          <input type="number" [(ngModel)]="descuentoPrimeraCompra" class="input-oscuro"> <span class="porcentaje">%</span>
-          <button class="btn-guardar" (click)="guardarDescuento()">Actualizar</button>
-        </div>
+    <!-- SECCIÓN: GERENTE DE PRECIOS Y ADMIN        -->
+    @if (rolActual === 'admin' || rolActual === 'gerente_precios') {
+      <!-- PRECIO COMBO DESTACADO -->
+      <div class="menu-item" (click)="toggleAcordeon('comboDestacado')">
+        PRECIO DE COMBO DESTACADO
       </div>
-    }
-
-    <!-- 4. Descuento por Edad -->
-    <div class="menu-item" (click)="toggleAcordeon('descuentoEdad')">
-      DESCUENTO POR EDAD (MAYORES)
-    </div>
-    @if (menuAbierto === 'descuentoEdad') {
-      <div class="submenu">
-        <div class="input-grupo" style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
-          <div>
-            <label style="color: #ccc; font-size: 16px; margin-bottom: 5px; display: block;">Descuento: </label> 
-            <input type="number" [(ngModel)]="nuevoDescuentoEdad" class="input-oscuro"> <span class="porcentaje">%</span>
+      @if (menuAbierto === 'comboDestacado') {
+        <div class="submenu">
+          <p>Precio del combo destacado:</p>
+          <div class="input-grupo">
+            <span>$</span><input type="number" [(ngModel)]="precioComboDestacado" class="input-oscuro"> 
+            <button class="btn-guardar" (click)="guardarPrecioCombo()">Actualizar</button>
           </div>
-          <button class="btn-guardar" (click)="guardarConfiguracionEdad()">Guardar</button></div>        
-      </div>
-    }
-
-    <!-- 5. Control de Candy -->
-    <div class="menu-item" routerLink="/admin/modificar-candy">
-      CONTROL DE CANDY
-    </div>
-    <div class="menu-item" (click)="toggleAcordeon('preciosEntradas')">
-      CONFIGURAR ENTRADAS
-    </div>
-    @if (menuAbierto === 'preciosEntradas') {
-      <div class="submenu">
-        <div style="display: flex; flex-direction: column; gap: 15px;">
-          
-          <!-- Entrada Común -->
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid #333;">
-            <span style="width: 150px; font-weight: bold; color: white;">Entrada Común</span>
-            <div>
-              <label style="color: #ccc;">Precio: $</label>
-              <input type="number" [(ngModel)]="precioComun" (input)="autoCalcularPuntos('comun')" class="input-oscuro" style="width: 100px;">
-            </div>
-            <div>
-              <label style="color: #ccc;">Puntos:</label>
-              <input type="number" [(ngModel)]="puntosComun" class="input-oscuro" style="width: 100px;">
-            </div>
-          </div>
-
-          <!-- Entrada Discapacitados -->
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid #333;">
-            <span style="width: 150px; font-weight: bold; color: white;">Discapacitados</span>
-            <div>
-              <label style="color: #ccc;">Precio: $</label>
-              <input type="number" [(ngModel)]="precioDisca" (input)="autoCalcularPuntos('disca')" class="input-oscuro" style="width: 100px;">
-            </div>
-            <div>
-              <label style="color: #ccc;">Puntos:</label>
-              <input type="number" [(ngModel)]="puntosDisca" class="input-oscuro" style="width: 100px;">
-            </div>
-          </div>
-
-          <!-- Entrada VIP -->
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
-            <span style="width: 150px; font-weight: bold; color: white;">Entrada VIP</span>
-            <div>
-              <label style="color: #ccc;">Precio: $</label>
-              <input type="number" [(ngModel)]="precioVip" (input)="autoCalcularPuntos('vip')" class="input-oscuro" style="width: 100px;">
-            </div>
-            <div>
-              <label style="color: #ccc;">Puntos:</label>
-              <input type="number" [(ngModel)]="puntosVip" class="input-oscuro" style="width: 100px;">
-            </div>
-          </div>
-
-          <button class="btn-guardar" style="margin-top: 15px;" (click)="guardarPreciosEntradas()">Guardar Configuración</button>
         </div>
-      </div>
-    }
+      }
 
-    <!-- 5. Reporte de Facturación -->
-    <div class="menu-item" (click)="toggleAcordeon('reportes')">
-      REPORTE DE FACTURACIÓN
-    </div>
-    @if (menuAbierto === 'reportes') {
-      <div class="submenu">
-        
-        <div id="tabla-reporte-pdf" style="background: white; color: black; padding: 20px; border-radius: 8px; margin-bottom: 20px; font-family: Arial, sans-serif;">
-          <h3 style="text-align: center; margin-top: 0; color: #333;">Reporte de Ventas por Día</h3>
-          <p style="text-align: center; font-size: 16px; color: #666; margin-bottom: 20px;">Cine Ocio - Facturación de Tickets</p>
-          
-          <table style="width: 100%; border-collapse: collapse; text-align: left;">
-            <thead>
-              <tr style="border-bottom: 2px solid">
-                <th style="padding: 10px;">Fecha</th>
-                <th style="padding: 10px;">Transacciones</th>
-                <th style="padding: 10px;">Recaudación</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (dia of reporteDiario; track dia.fecha) {
-                <tr style="border-bottom: 1px solid #ddd;">
-                  <td style="padding: 10px;">{{ dia.fecha }}</td>
-                  <td style="padding: 10px;">{{ dia.cantidad }}</td>
-                  <td style="padding: 10px; font-weight: bold;">$ {{ dia.facturacion }}</td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="3" style="padding: 10px; text-align: center; font-style: italic;">No hay ventas registradas.</td>
-                </tr>
-              }
-            </tbody>
-            <tfoot>
-              <tr style="background: #f5f5f5; border-top: 2px solid #333; font-weight: bold;">
-                <td style="padding: 10px;">TOTAL HISTÓRICO</td>
-                <td style="padding: 10px;">{{ entradasHistoricas }}</td>
-                <td style="padding: 10px; font-size: 16px;">$ {{ totalHistorico }}</td>
-              </tr>
-            </tfoot>
-          </table>
+      <!-- PRECIO DE PREVENTA -->
+      <div class="menu-item" (click)="toggleAcordeon('precioPreventa')">
+        PRECIO DE PREVENTA POR PELÍCULA
+      </div>
+      @if (menuAbierto === 'precioPreventa') {
+        <div class="submenu">
+          <div class="input-grupo" style="display: flex; gap: 30px; align-items: flex-end; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 250px;">
+              <label style="color: #ccc; margin-bottom: 5px; display: block;">Seleccioná la película:</label>
+              <select class="input-oscuro" style="width: 100%; padding: 10px;" (change)="seleccionarPeliculaPreventa($event)">
+                <option value="">Seleccionar...</option>
+                @for (peli of peliculasEnCartelera; track peli.id) {
+                  <option [value]="peli.id">{{ peli.titulo }}</option>
+                }
+              </select>
+            </div>
+            @if (peliculaPreventaSeleccionada) {
+              <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+                <label style="color: #ccc; white-space: nowrap;">Precio Preventa: $</label>
+                <input type="number" [(ngModel)]="precioPreventaAsignado" class="input-oscuro" style="width: 120px; padding: 10px;">
+                <button class="btn-guardar" (click)="guardarPrecioPreventa()">Guardar</button>
+              </div>
+            }
+          </div>
         </div>
+      }
 
-        <div class="submenu-botones">
-          <button class="btn-formato pdf" (click)="descargarReporte('pdf')">Exportar PDF</button>
-          <button class="btn-formato excel" (click)="descargarReporte('excel')" style="background-color: #2e7d32; color: white;">Exportar a Excel</button>
+      <!-- CUPÓN PRIMERA COMPRA -->
+      <div class="menu-item" (click)="toggleAcordeon('primeraCompra')">
+        CUPÓN DE PRIMERA COMPRA
+      </div>
+      @if (menuAbierto === 'primeraCompra') {
+        <div class="submenu">
+          <p>Descuento por primera compra:</p>
+          <div class="input-grupo">
+            <input type="number" [(ngModel)]="descuentoPrimeraCompra" class="input-oscuro"> <span class="porcentaje">%</span>
+            <button class="btn-guardar" (click)="guardarDescuento()">Actualizar</button>
+          </div>
         </div>
+      }
+
+      <!-- DESCUENTO POR EDAD -->
+      <div class="menu-item" (click)="toggleAcordeon('descuentoEdad')">
+        DESCUENTO POR EDAD (MAYORES)
       </div>
+      @if (menuAbierto === 'descuentoEdad') {
+        <div class="submenu">
+          <div class="input-grupo" style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+            <div>
+              <label style="color: #ccc; font-size: 16px; margin-bottom: 5px; display: block;">Descuento: </label> 
+              <input type="number" [(ngModel)]="nuevoDescuentoEdad" class="input-oscuro"> <span class="porcentaje">%</span>
+            </div>
+            <button class="btn-guardar" (click)="guardarConfiguracionEdad()">Guardar</button>
+          </div>        
+        </div>
+      }
+
+      <!-- CONTROL DE CANDY -->
+      <div class="menu-item" routerLink="/admin/modificar-candy">
+        CONTROL DE CANDY
+      </div>
+
+      <!-- CONFIGURAR ENTRADAS -->
+      <div class="menu-item" (click)="toggleAcordeon('preciosEntradas')">
+        CONFIGURAR ENTRADAS
+      </div>
+      @if (menuAbierto === 'preciosEntradas') {
+        <div class="submenu">
+          <div style="display: flex; flex-direction: column; gap: 15px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid #333;">
+              <span style="width: 150px; font-weight: bold; color: white;">Entrada Común</span>
+              <div>
+                <label style="color: #ccc;">Precio: $</label>
+                <input type="number" [(ngModel)]="precioComun" (input)="autoCalcularPuntos('comun')" class="input-oscuro" style="width: 100px;">
+              </div>
+              <div>
+                <label style="color: #ccc;">Puntos:</label>
+                <input type="number" [(ngModel)]="puntosComun" class="input-oscuro" style="width: 100px;">
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid #333;">
+              <span style="width: 150px; font-weight: bold; color: white;">Discapacitados</span>
+              <div>
+                <label style="color: #ccc;">Precio: $</label>
+                <input type="number" [(ngModel)]="precioDisca" (input)="autoCalcularPuntos('disca')" class="input-oscuro" style="width: 100px;">
+              </div>
+              <div>
+                <label style="color: #ccc;">Puntos:</label>
+                <input type="number" [(ngModel)]="puntosDisca" class="input-oscuro" style="width: 100px;">
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+              <span style="width: 150px; font-weight: bold; color: white;">Entrada VIP</span>
+              <div>
+                <label style="color: #ccc;">Precio: $</label>
+                <input type="number" [(ngModel)]="precioVip" (input)="autoCalcularPuntos('vip')" class="input-oscuro" style="width: 100px;">
+              </div>
+              <div>
+                <label style="color: #ccc;">Puntos:</label>
+                <input type="number" [(ngModel)]="puntosVip" class="input-oscuro" style="width: 100px;">
+              </div>
+            </div>
+            <button class="btn-guardar" style="margin-top: 15px;" (click)="guardarPreciosEntradas()">Guardar Configuración</button>
+          </div>
+        </div>
+      }
     }
 
-    <!-- 6. Películas más vistas -->
-    <div class="menu-item" (click)="toggleAcordeon('masVistas')">
-      PELÍCULAS MÁS VISTAS
-    </div>
-    @if (menuAbierto === 'masVistas') {
-      <div class="submenu submenu-botones">
-        <button class="btn-filtro" routerLink="/graficos/vistas" [queryParams]="{ filtro: 'semana' }">Por Semana</button>
-        <button class="btn-filtro" routerLink="/graficos/vistas" [queryParams]="{ filtro: 'mes' }">Por Mes</button>
+    <!-- SECCIÓN: FACTURACIÓN Y ADMIN -->
+    @if (rolActual === 'admin' || rolActual === 'facturacion') {
+      <!-- Reporte de Facturación -->
+      <div class="menu-item" (click)="toggleAcordeon('reportes')">
+        REPORTE DE FACTURACIÓN
       </div>
-    }
-
-    <!-- 7. Producto más vendido -->
-    <div class="menu-item" (click)="toggleAcordeon('masVendido')">
-      PRODUCTO MÁS VENDIDO
-    </div>
-    @if (menuAbierto === 'masVendido') {
-      <div class="submenu submenu-botones">
-        <button class="btn-filtro" routerLink="/graficos/ventas" [queryParams]="{ filtro: 'semana' }">Por Semana</button>
-        <button class="btn-filtro" routerLink="/graficos/ventas" [queryParams]="{ filtro: 'mes' }">Por Mes</button>
-      </div>
-    }
-    
-    <!-- 8. Panel de actividades -->
-    <div class="menu-item" (click)="toggleAcordeon('actividades')">
-      PANEL DE ACTIVIDADES
-    </div>
-    
-    @if (menuAbierto === 'actividades') {
-      <div class="submenu">
-        <div class="contenido-desplegable-logs">
-          
-          @if (cargandoLogs) {
-            <p class="texto-cargando" style="color: white; padding: 10px;">Cargando registros de actividad...</p>
-          } @else {
-            <table class="tabla-admin" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+      @if (menuAbierto === 'reportes') {
+        <div class="submenu">
+          <div id="tabla-reporte-pdf" style="background: white; color: black; padding: 20px; border-radius: 8px; margin-bottom: 20px; font-family: Arial, sans-serif;">
+            <h3 style="text-align: center; margin-top: 0; color: #333;">Reporte de Ventas por Día</h3>
+            <p style="text-align: center; font-size: 16px; color: #666; margin-bottom: 20px;">Cine Ocio - Facturación de Tickets</p>
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
               <thead>
-                <tr style="border-bottom: 2px solid #555; text-align: left;">
-                  <th style="padding: 10px; color: #ccc;">FECHA</th>
-                  <th style="padding: 10px; color: #ccc;">HORA</th>
-                  <th style="padding: 10px; color: #ccc;">ACCIÓN REALIZADA</th>
-                  <th style="padding: 10px; color: #ccc;">USUARIO</th>
+                <tr style="border-bottom: 2px solid">
+                  <th style="padding: 10px;">Fecha</th>
+                  <th style="padding: 10px;">Transacciones</th>
+                  <th style="padding: 10px;">Recaudación</th>
                 </tr>
               </thead>
               <tbody>
-                @for (log of logsActividad; track log.id) {
-                  <tr style="border-bottom: 1px solid #333;">
-                    <td style="padding: 10px; color: white;">{{ log.created_at | date:'dd/MM/yyyy' }}</td>
-                    <td style="padding: 10px; color: white;">{{ log.created_at | date:'HH:mm' }}</td>
-                    <td style="padding: 10px; color: white;">{{ log.accion }}</td>
-                    <td style="padding: 10px; color: white;">{{ log.usuario }}</td>
+                @for (dia of reporteDiario; track dia.fecha) {
+                  <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 10px;">{{ dia.fecha }}</td>
+                    <td style="padding: 10px;">{{ dia.cantidad }}</td>
+                    <td style="padding: 10px; font-weight: bold;">$ {{ dia.facturacion }}</td>
                   </tr>
-                }
-                @if (logsActividad.length === 0) {
+                } @empty {
                   <tr>
-                    <td colspan="4" style="text-align: center; padding: 20px; color: #888; font-style: italic;">No hay actividad registrada aún.</td>
+                    <td colspan="3" style="padding: 10px; text-align: center; font-style: italic;">No hay ventas registradas.</td>
                   </tr>
                 }
               </tbody>
+              <tfoot>
+                <tr style="background: #f5f5f5; border-top: 2px solid #333; font-weight: bold;">
+                  <td style="padding: 10px;">TOTAL HISTÓRICO</td>
+                  <td style="padding: 10px;">{{ entradasHistoricas }}</td>
+                  <td style="padding: 10px; font-size: 16px;">$ {{ totalHistorico }}</td>
+                </tr>
+              </tfoot>
             </table>
-          }
-
+          </div>
+          <div class="submenu-botones">
+            <button class="btn-formato pdf" (click)="descargarReporte('pdf')">Exportar PDF</button>
+            <button class="btn-formato excel" (click)="descargarReporte('excel')" style="background-color: #2e7d32; color: white;">Exportar a Excel</button>
+          </div>
         </div>
+      }
+
+      <!-- Películas más vistas -->
+      <div class="menu-item" (click)="toggleAcordeon('masVistas')">
+        PELÍCULAS MÁS VISTAS
       </div>
+      @if (menuAbierto === 'masVistas') {
+        <div class="submenu submenu-botones">
+          <button class="btn-filtro" routerLink="/graficos/vistas" [queryParams]="{ filtro: 'semana' }">Por Semana</button>
+          <button class="btn-filtro" routerLink="/graficos/vistas" [queryParams]="{ filtro: 'mes' }">Por Mes</button>
+        </div>
+      }
+
+      <!-- Producto más vendido -->
+      <div class="menu-item" (click)="toggleAcordeon('masVendido')">
+        PRODUCTO MÁS VENDIDO
+      </div>
+      @if (menuAbierto === 'masVendido') {
+        <div class="submenu submenu-botones">
+          <button class="btn-filtro" routerLink="/graficos/ventas" [queryParams]="{ filtro: 'semana' }">Por Semana</button>
+          <button class="btn-filtro" routerLink="/graficos/ventas" [queryParams]="{ filtro: 'mes' }">Por Mes</button>
+        </div>
+      }
     }
+
+    <!-- SECCIÓN: EXCLUSIVA DEL ADMINISTRADOR GENERAL-->
+    @if (rolActual === 'admin') {
+      <!-- ASIGNAR ROLES -->
+      <div class="menu-item" (click)="toggleAcordeon('asignarRoles')">
+        ASIGNAR ROLES A USUARIOS
+      </div>
+      @if (menuAbierto === 'asignarRoles') {
+        <div class="submenu">
+          <p style="color: #ccc; margin-bottom: 15px;">Ingresá el email del usuario y elegí rol.</p>
+          <div class="input-grupo" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+            <input type="email" [(ngModel)]="emailAsignarRol" placeholder="ejemplo@correo.com" class="input-oscuro" style="flex: 1; min-width: 200px; padding: 10px;">
+            <select [(ngModel)]="rolSeleccionado" class="input-oscuro" style="padding: 10px; min-width: 250px;">
+              <option value="">Seleccionar rol...</option>
+              <option value="cliente">Cliente</option>
+              <option value="empleado">Empleado</option>
+              <option value="facturacion">Facturación</option>
+              <option value="gerente_precios">Gerente de Precios</option>
+              <option value="controlador_cartelera">Controlador de Cartelera</option>
+              <option value="supervisor">Supervisor</option>
+              <option value="admin">Administrador General</option>
+            </select>
+            <button class="btn-guardar" style="background-color: #f3c220;" (click)="asignarRol()">Actualizar Rol</button>
+          </div>
+        </div>
+      }
+
+      <!-- PANEL DE ACTIVIDADES -->
+      <div class="menu-item" (click)="toggleAcordeon('actividades')">
+        PANEL DE ACTIVIDADES
+      </div>
+      @if (menuAbierto === 'actividades') {
+        <div class="submenu">
+          <div class="contenido-desplegable-logs">
+            @if (cargandoLogs) {
+              <p class="texto-cargando" style="color: white; padding: 10px;">Cargando registros de actividad...</p>
+            } @else {
+              <table class="tabla-admin" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <thead>
+                  <tr style="border-bottom: 2px solid #555; text-align: left;">
+                    <th style="padding: 10px; color: #ccc;">FECHA</th>
+                    <th style="padding: 10px; color: #ccc;">HORA</th>
+                    <th style="padding: 10px; color: #ccc;">ACCIÓN REALIZADA</th>
+                    <th style="padding: 10px; color: #ccc;">USUARIO</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (log of logsActividad; track log.id) {
+                    <tr style="border-bottom: 1px solid #333;">
+                      <td style="padding: 10px; color: white;">{{ log.created_at | date:'dd/MM/yyyy' }}</td>
+                      <td style="padding: 10px; color: white;">{{ log.created_at | date:'HH:mm' }}</td>
+                      <td style="padding: 10px; color: white;">{{ log.accion }}</td>
+                      <td style="padding: 10px; color: white;">{{ log.usuario }}</td>
+                    </tr>
+                  }
+                  @if (logsActividad.length === 0) {
+                    <tr>
+                      <td colspan="4" style="text-align: center; padding: 20px; color: #888; font-style: italic;">No hay actividad registrada aún.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+        </div>
+      }
+    }
+
   </div>
 </div>

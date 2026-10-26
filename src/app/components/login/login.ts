@@ -33,7 +33,6 @@ export class LoginComponent {
     }
 
     this.cargando = true;
-    
     const { email, password } = this.loginForm.value;
 
     try {
@@ -42,6 +41,7 @@ export class LoginComponent {
         this.mostrarModalError = true;
       } else {
         this.router.navigate(['/']);
+        this.supabase.solicitarSuscripcionPush(respuesta.user.id);
       }
       
     } catch (error: any) {

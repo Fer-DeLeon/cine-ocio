@@ -1,7 +1,9 @@
 .carrusel-section {
   width: 100%;
   position: relative; 
-  margin-top: 20px;
+  margin-top: 10px;
+  flex:1;
+  min-height: 0;
 }
 
 .carrusel-contenedor {
@@ -9,6 +11,7 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   width: 100%;
+  height: 100%;
   border-radius: 8px;
   scrollbar-width: none;
 }
@@ -20,8 +23,8 @@
 .carrusel-slide {
   flex: 0 0 100%;
   scroll-snap-align: center;
-  position: relative;
-  aspect-ratio: 21/9;
+  position: relative; 
+  height: 100%;
 }
 
 .slide-imagen {
@@ -125,8 +128,10 @@
   display: flex;
   flex-direction: column;
   align-items: center; 
-  gap: 30px;
+  gap: 15px;
   width: 100%;
+  height: calc(100vh - 150px); 
+  overflow: hidden;
 }
 
 .banners-promocionales {
@@ -137,7 +142,7 @@
 
 .banner-promo {
   width: 100%;
-  height: 200px; 
+  height: 150px; 
   position: relative; 
   border-radius: 8px;
   overflow: hidden;

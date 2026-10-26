@@ -125,19 +125,38 @@
   </div>
 </div>
 
-<!-- MODAL DE CONFIRMACIÓN DE BORRADO -->
+<!-- MODAL DE CONFIRMACIÓN / SUSPENSIÓN -->
 @if (mostrarModalBorrar()) {
   <div class="modal-overlay">
-    <div class="modal-contenido">
-      <h3>¿ELIMINAR FUNCIÓN?</h3>
-      <p>Vas a eliminar la función de <strong>{{ itemABorrar()?.titulo }}</strong> de las <strong>{{ itemABorrar()?.horarioRef.hora }} hs</strong> en la <strong>{{ itemABorrar()?.horarioRef.sala }}</strong>.</p>
-      <p class="texto-peligro">Esta acción no se puede deshacer.</p>
+    <div class="modal-contenido" style="max-width: 500px;">
+      <h3 style="color: #d8af0c; margin-top: 0;">OPCIONES DE CANCELACIÓN</h3>
+      <p style="color: #ccc; margin-bottom: 20px;">
+        Gestión de <strong>{{ itemABorrar()?.titulo }}</strong> ({{ itemABorrar()?.horarioRef.hora }} hs - {{ itemABorrar()?.horarioRef.sala }})
+      </p>
       
-      <div class="modal-botones">
-        <button class="btn-cancelar" (click)="cerrarModalBorrar()">CANCELAR</button>
-        <button class="btn-confirmar-rojo" (click)="confirmarBorrado()" [disabled]="eliminando()">
-          {{ eliminando() ? 'BORRANDO...' : 'SÍ, ELIMINAR' }}
+      <!-- Opción 1: Suspender por Avería (Reembolso) -->
+      <div style="background: #2a2a2a; padding: 15px; border-radius: 6px; margin-bottom: 20px; text-align: left;">
+        <label style="color: #d8af0c; font-weight: bold; display: block; margin-bottom: 10px;">1. Suspender Función.</label>
+        <p style="color: #999; font-size: 13px; margin-bottom: 10px;">Cancelar la función solo para este día y reembolsar a los clientes</p>
+        <div style="display: flex; gap: 10px;">
+          <input type="date" [ngModel]="fechaCancelacion()" (ngModelChange)="fechaCancelacion.set($event)" class="input-oscuro" style="flex: 1;">
+          <button class="btn-confirmar-rojo" (click)="suspenderFuncion()" [disabled]="eliminando()" style="padding: 10px 15px; font-size: 14px;">
+            {{ eliminando() ? 'PROCESANDO...' : 'SUSPENDER' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Opción 2: Borrado Permanente -->
+      <div style="background: #2a2a2a; padding: 15px; border-radius: 6px; text-align: left;">
+        <label style="color: #d8af0c; font-weight: bold; display: block; margin-bottom: 10px;">2. Eliminar de Cartelera</label>
+        <p style="color: #999; font-size: 13px; margin-bottom: 10px;">Borra este horario de forma permanente de la grilla de la película. <br> No afecta a las compras.</p>
+        <button style="background: #d8af0c; color: black; border: none; padding: 10px; width: 100%; border-radius: 4px; cursor: pointer; font-weight: bold;" (click)="confirmarBorrado()" [disabled]="eliminando()">
+          {{ eliminando() ? 'BORRANDO...' : 'BORRAR PERMANENTEMENTE' }}
         </button>
+      </div>
+
+      <div style="margin-top: 20px; text-align: center;">
+        <button class="btn-cancelar" (click)="cerrarModalBorrar()">CANCELAR</button>
       </div>
     </div>
   </div>

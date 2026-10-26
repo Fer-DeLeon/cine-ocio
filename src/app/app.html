@@ -29,9 +29,9 @@
             <div class="menu-desplegable">
               
               <!-- ADMIN -->
-              @if (miRol === 'admin') {
-                <button routerLink="/admin" (click)="toggleMenu()">Panel Admin</button>
-              }
+              @if (miRol === 'admin' || miRol === 'facturacion' || miRol === 'gerente_precios' || miRol === 'controlador_cartelera') {
+                  <button routerLink="/admin" (click)="toggleMenu()">Panel Admin</button>
+                }
 
               <!-- SUPERVISOR -->
               @if (miRol === 'supervisor' || miRol === 'admin') {
@@ -41,6 +41,10 @@
               <!-- EMPLEADOS, SUPERVISORES Y ADMINS -->
               @if (miRol === 'empleado' || miRol === 'supervisor' || miRol === 'admin') {
                 <button routerLink="/empleado/validar" (click)="toggleMenu()">Validar Entradas</button>
+              }
+              <!-- SOLO CLIENTES -->
+              @if (miRol === 'cliente') {
+                <button routerLink="/proponer" (click)="toggleMenu()">Proponer Película</button>
               }
 
               <button (click)="cerrarSesion()">Cerrar Sesión</button>

@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { SupabaseService } from '../../../services/supabase';
@@ -19,6 +19,7 @@ export class PanelAdminComponent implements OnInit {
   supabase = inject(SupabaseService);
   alerta = inject(AlertaService); 
   cdr = inject(ChangeDetectorRef);
+  route = inject(ActivatedRoute);
 
   menuAbierto: string = '';
   descuentoPrimeraCompra: number = 20;
@@ -57,6 +58,12 @@ export class PanelAdminComponent implements OnInit {
   logsActividad: any[] = [];
   cargandoLogs = false;
 
+  propuestasPendientes: any[] = [];
+  rolActual: string = '';
+
+  emailAsignarRol: string = '';
+  rolSeleccionado: string = '';
+
   async toggleAcordeon(menu: string) {
     if (this.menuAbierto === menu) {
       this.menuAbierto = '';
@@ -72,15 +79,15 @@ export class PanelAdminComponent implements OnInit {
       if (menu === 'actividades') {
         await this.cargarLogs();
       }
+      if (menu === 'propuestas') {
+        this.propuestasPendientes = await this.supabase.getPropuestasPendientes();
+      }
       if (menu === 'precioPreventa') {
         const todasLasPeliculas = await this.supabase.getPeliculas();
-
-        // Obtenemos la fecha de hoy a la medianoche (para comparar solo el día)
+      
         const hoy = new Date();
         hoy.setHours(0, 0, 0, 0);
         
-
-        // Filtramos para quedarnos SOLO con las que se estrenan en el futuro
         this.peliculasEnCartelera = todasLasPeliculas.filter((p: any) => {
           if (!p.fecha_estreno) return false;
           
@@ -95,6 +102,7 @@ export class PanelAdminComponent implements OnInit {
   } 
 
   async ngOnInit() {
+    this.rolActual = this.supabase.rolDelUsuario;
     await this.supabase.cargarConfiguraciones();
     this.descuentoPrimeraCompra = this.supabase.descuentoGlobal(); 
     this.nuevoDescuentoEdad = this.supabase.descuentoEdad();
@@ -106,8 +114,16 @@ export class PanelAdminComponent implements OnInit {
     this.precioDisca = this.supabase.precioDisca();
     this.puntosDisca = this.supabase.puntosDisca();
     this.precioComboDestacado = this.supabase.precioComboDestacado();
-    
     this.cargarListaCandy();
+    this.route.queryParams.subscribe(params => {
+    if (params['tituloPropuesto']) {
+      this.menuAbierto = 'agregarPelicula';
+      this.busqueda = params['tituloPropuesto'];
+      this.buscarEnApiExterna();
+      this.cdr.detectChanges();
+    }
+  });
+    
   }
 
   buscarEnApiExterna() {
@@ -151,7 +167,6 @@ export class PanelAdminComponent implements OnInit {
             if (certString) {
               certString = certString.toUpperCase();
               
-              // Agregamos las variantes con el signo "+" que devuelve la API
               const clasificaciones13 = ['13', '+13', '16', '+16', 'PG-13', '12', '14', '12A', '15', 'B', 'B15', 'M', 'T'];
               const clasificaciones18 = ['18', '+18', 'R', 'NC-17', '18A', 'C', 'D', 'MA15+', 'A', 'R18'];
 
@@ -215,7 +230,6 @@ export class PanelAdminComponent implements OnInit {
 
     const exito = await this.supabase.insertarPelicula(nuevaPelicula);
     if (exito) {
-      // REEMPLAZO 4
       this.alerta.mostrar('¡Película agregada exitosamente a la cartelera!', 'exito');
       this.peliculaEncontrada = null; 
       this.busqueda = '';
@@ -374,6 +388,59 @@ export class PanelAdminComponent implements OnInit {
       this.alerta.mostrar(`¡Precio de preventa actualizado a $${this.precioPreventaAsignado}!`, 'exito');
     } catch (error) {
       this.alerta.mostrar('Error al guardar el precio de preventa.', 'error');
+    }
+  }
+
+  async aceptarPropuesta(propuesta: any) {
+    try {
+      // Actualizamos la base de datos silenciosamente
+      await this.supabase.actualizarEstadoPropuesta(propuesta.id, 'aceptada');
+      
+      // Quitamos la propuesta de la lista de revisión
+      this.propuestasPendientes = this.propuestasPendientes.filter(p => p.id !== propuesta.id);
+      
+      // Abrimos la pestaña de agregar y preescribimos el título
+      this.menuAbierto = 'agregarPelicula';
+      this.busqueda = propuesta.titulo;
+      
+      // Disparamos la búsqueda en TMDB sin mostrar alertas
+      this.buscarEnApiExterna();
+      
+    } catch (error) {
+      this.alerta.mostrar('Error al aceptar la propuesta.', 'error');
+    }
+  }
+
+  async rechazarPropuesta(id: number) {
+    const confirmar = await this.alerta.confirmar('¿Estás seguro de rechazar esta propuesta?');
+    if (!confirmar) return;
+
+    try {
+      await this.supabase.actualizarEstadoPropuesta(id, 'rechazada');
+      this.alerta.mostrar('Propuesta rechazada.', 'info');
+      this.propuestasPendientes = this.propuestasPendientes.filter(p => p.id !== id);
+    } catch (error) {
+      this.alerta.mostrar('Error al rechazar la propuesta.', 'error');
+    }
+  }
+
+  async asignarRol() {
+    if (!this.emailAsignarRol || !this.rolSeleccionado) {
+      this.alerta.mostrar('Completá el email y seleccioná un rol.', 'info');
+      return;
+    }
+
+    try {
+      await this.supabase.actualizarRolUsuarioPorEmail(this.emailAsignarRol, this.rolSeleccionado);
+      this.alerta.mostrar('¡Rol actualizado con éxito!', 'exito');
+      this.emailAsignarRol = '';
+      this.rolSeleccionado = '';
+    } catch (error: any) {
+      if (error.message === 'Usuario no encontrado') {
+        this.alerta.mostrar('No existe un usuario registrado con ese email.', 'error');
+      } else {
+        this.alerta.mostrar('Ocurrió un error al actualizar el rol.', 'error');
+      }
     }
   }
 }

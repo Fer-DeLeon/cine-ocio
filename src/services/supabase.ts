@@ -2,6 +2,7 @@ import { Injectable, signal, inject } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../environments/environment'; 
 import { SpinnerService } from './spinner.service';
+import { SwPush } from '@angular/service-worker';
 
 @Injectable({
   providedIn: 'root'
@@ -10,7 +11,7 @@ import { SpinnerService } from './spinner.service';
 export class SupabaseService {
   private spinner = inject(SpinnerService);
   private supabase: SupabaseClient;
-  
+  private swPush = inject(SwPush);
   
   public usuarioActual: any = null;
   
@@ -123,6 +124,7 @@ export class SupabaseService {
     if (authData.user) {
       const { error: dbError } = await this.supabase.from('Usuarios').insert([{
         id: authData.user.id,
+        email: email,
         nombre: datosPersonales.nombre,
         apellido: datosPersonales.apellido,
         fecha_nacimiento: datosPersonales.fechaNacimiento,
@@ -575,5 +577,97 @@ export class SupabaseService {
     await this.registrarActividad(`Fijó el precio de preventa a $${precio} para una película`);
     return true;
   }
+  async verificarPropuestaPendiente(usuarioId: string) {
+    const { data, error } = await this.supabase
+      .from('propuestas_peliculas')
+      .select('id')
+      .eq('usuario_id', usuarioId)
+      .eq('estado', 'pendiente');
+    if (error) return false;
+    return data && data.length > 0;
+  }
+
+  async enviarPropuesta(propuesta: any) {
+    const { error } = await this.supabase.from('propuestas_peliculas').insert([propuesta]);
+    if (error) throw error;
+    return true;
+  }
+
+  async getPropuestasPendientes() {
+    this.spinner.mostrar();
+    try {
+      const { data, error } = await this.supabase
+        .from('propuestas_peliculas')
+        .select('*')
+        .eq('estado', 'pendiente');
+      if (error) return [];
+      return data;
+    } finally {
+      this.spinner.ocultar();
+    }
+  }
+
+  async actualizarEstadoPropuesta(id: number, estado: 'aceptada' | 'rechazada') {
+    const { error } = await this.supabase
+      .from('propuestas_peliculas')
+      .update({ estado })
+      .eq('id', id);
+    if (error) throw error;
+    await this.registrarActividad(`Marcó una propuesta de película como ${estado}`);
+    return true;
+  }
+
+  async actualizarRolUsuarioPorEmail(emailBuscado: string, nuevoRol: string) {
+    // Buscamos el ID del usuario usando su email
+    const { data, error: errorBusqueda } = await this.supabase
+      .from('Usuarios')
+      .select('id')
+      .eq('email', emailBuscado)
+      .single();
+
+    if (errorBusqueda || !data) {
+      throw new Error('Usuario no encontrado');
+    }
+
+    // Actualizamos su rol
+    const { error: errorUpdate } = await this.supabase
+      .from('Usuarios')
+      .update({ rol: nuevoRol })
+      .eq('id', data.id);
+
+    if (errorUpdate) throw errorUpdate;
+    
+    await this.registrarActividad(`Cambió el rol de ${emailBuscado} a ${nuevoRol}`);
+    return true;
+  }
+
+  async solicitarSuscripcionPush(usuarioId: string) {
+    if (!this.swPush.isEnabled) {
+      console.warn('El navegador no soporta notificaciones push o el SW está inactivo.');
+      return;
+    }
+
+    try {
+      const sub = await this.swPush.requestSubscription({
+        serverPublicKey: environment.VAPID_PUBLIC_KEY
+      });
+
+      const subJSON = sub.toJSON();
+
+      await this.supabase.from('suscripciones_push').delete().eq('usuario_id', usuarioId);
+      
+      const { error } = await this.supabase.from('suscripciones_push').insert([{
+        usuario_id: usuarioId,
+        endpoint: subJSON.endpoint,
+        auth: subJSON.keys?.['auth'],
+        p256dh: subJSON.keys?.['p256dh']
+      }]);
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('El usuario denegó los permisos o falló la suscripción:', error);
+    }
+  }
+
 }
 
