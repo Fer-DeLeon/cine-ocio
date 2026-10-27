@@ -45,8 +45,9 @@ export class SalaCineComponent implements OnInit, OnDestroy {
 
   salaLlena = signal<boolean>(false);
 
-  turnoNotificadoId: string | null = null;
   usuarioActualId: string | null = null;
+
+  turnosBloqueoIds: string[] = [];
 
   async ngOnInit() {
     // 1. AHORA SÍ: Leemos la URL apenas el usuario entra a la sala
@@ -72,9 +73,9 @@ export class SalaCineComponent implements OnInit, OnDestroy {
 
     this.asientosOcupadosDb = await this.supabase.getAsientosOcupados(pelicula, dia, horario, sala);
 
-    const turno = await this.supabase.getTurnoNotificado(pelicula, dia, horario, sala);
-    if (turno) {
-      this.turnoNotificadoId = turno.usuario_id;
+    const turnos = await this.supabase.getTurnoNotificado(pelicula, dia, horario, sala);
+    if (turnos && turnos.length > 0) {
+      this.turnosBloqueoIds = turnos;
     }
 
     this.generarMapa();
@@ -140,8 +141,9 @@ export class SalaCineComponent implements OnInit, OnDestroy {
           const idAsiento = `${letra}${numeroButacaGlobal}`;
           let estaOcupada = this.asientosOcupadosDb.includes(idAsiento);
           
-          // ---> CANDADO: Si está libre, pero el turno es de otro, se bloquea <---
-          if (!estaOcupada && this.turnoNotificadoId && this.turnoNotificadoId !== this.usuarioActualId) {
+          // ---> CANDADO SEGURO MÚLTIPLE (CORREGIDO) <---
+          // Si la butaca está libre, PERO hay usuarios notificados, Y yo NO soy uno de ellos -> la veo ocupada.
+          if (!estaOcupada && this.turnosBloqueoIds.length > 0 && !this.turnosBloqueoIds.includes(this.usuarioActualId!)) {
             estaOcupada = true;
           }
 

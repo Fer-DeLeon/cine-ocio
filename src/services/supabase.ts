@@ -756,11 +756,14 @@ export class SupabaseService {
       .eq('dia', dia)
       .eq('horario', horario)
       .eq('sala', sala)
-      .eq('estado', 'notificado')
-      .single();
+      .eq('estado', 'notificado');
     
-    if (error) return null;
-    return data;
+    if (error || !data) {
+      console.error('Error leyendo candados:', error);
+      return [];
+    }
+    // Devolvemos un array limpio solo con los IDs ['uuid-1', 'uuid-2']
+    return data.map((turno: any) => turno.usuario_id);
+  
   }
 }
-
