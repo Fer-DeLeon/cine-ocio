@@ -330,14 +330,22 @@ export class SupabaseService {
     if (errorUsuario) throw errorUsuario;
 
     // ---> NUEVO: LIBERAR LAS BUTACAS (COINCIDENCIA EXACTA) <---
-    await this.supabase.from('asientos_ocupados')
+    const { data: butacasBorradas, error: errorBorrar } = await this.supabase.from('asientos_ocupados')
       .delete()
       .eq('pelicula', ticketDb.pelicula)
       .eq('dia', ticketDb.fecha_funcion)
       .eq('horario', ticketDb.horario)
       .eq('sala', ticketDb.sala)
-      .eq('butaca_id', ticketDb.butacas);
-    // -----------------------------------------------------------
+      .eq('butaca_id', ticketDb.butacas)
+      .select();
+
+    if (errorBorrar) {
+      console.error('Error de Supabase al borrar butacas:', errorBorrar);
+    } else if (!butacasBorradas || butacasBorradas.length === 0) {
+      console.warn('Alerta: Supabase no borró nada. Revisar permisos RLS en la tabla.');
+    } else {
+      console.log('¡Butacas liberadas con éxito!', butacasBorradas);
+    } 
 
     if (ticketDb) {
       const { data: primeroEnEspera } = await this.supabase
@@ -740,5 +748,19 @@ export class SupabaseService {
     return miLista;
   }
 
+  async getTurnoNotificado(pelicula: string, dia: string, horario: string, sala: string) {
+    const { data, error } = await this.supabase
+      .from('lista_espera')
+      .select('usuario_id')
+      .eq('pelicula', pelicula)
+      .eq('dia', dia)
+      .eq('horario', horario)
+      .eq('sala', sala)
+      .eq('estado', 'notificado')
+      .single();
+    
+    if (error) return null;
+    return data;
+  }
 }
 

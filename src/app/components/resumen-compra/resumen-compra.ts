@@ -280,6 +280,16 @@ export class ResumenCompraComponent implements OnInit {
         };
 
         await this.supabase.ocuparAsientos([compraAgrupada]);
+
+        await this.supabase.Sup.from('lista_espera')
+          .update({ estado: 'comprado' })
+          .eq('usuario_id', this.usuarioLogueadoId())
+          .eq('pelicula', carritoGuardado.pelicula.titulo)
+          .eq('dia', carritoGuardado.dia)
+          .eq('horario', carritoGuardado.horario)
+          .eq('sala', carritoGuardado.sala)
+          .eq('estado', 'notificado');
+          
       } catch (error) {
         console.error('Error al guardar las butacas:', error);
       }

@@ -45,6 +45,9 @@ export class SalaCineComponent implements OnInit, OnDestroy {
 
   salaLlena = signal<boolean>(false);
 
+  turnoNotificadoId: string | null = null;
+  usuarioActualId: string | null = null;
+
   async ngOnInit() {
     // 1. AHORA SÍ: Leemos la URL apenas el usuario entra a la sala
     this.route.queryParams.subscribe(params => {
@@ -56,6 +59,11 @@ export class SalaCineComponent implements OnInit, OnDestroy {
       }
     });
 
+    const sesion = await this.supabase.obtenerSesion();
+    if (sesion?.user?.id) {
+      this.usuarioActualId = sesion.user.id;
+    }
+
     const carritoActual = this.supabase.carrito();
     const pelicula = carritoActual.pelicula?.titulo || '';
     const dia = carritoActual.dia || '';
@@ -63,6 +71,12 @@ export class SalaCineComponent implements OnInit, OnDestroy {
     const sala = carritoActual.sala || 'Sala 1';
 
     this.asientosOcupadosDb = await this.supabase.getAsientosOcupados(pelicula, dia, horario, sala);
+
+    const turno = await this.supabase.getTurnoNotificado(pelicula, dia, horario, sala);
+    if (turno) {
+      this.turnoNotificadoId = turno.usuario_id;
+    }
+
     this.generarMapa();
 
     this.suscripcionRealtime = this.supabase.suscribirseAsientosEnVivo((nuevoAsiento) => {
@@ -91,8 +105,6 @@ export class SalaCineComponent implements OnInit, OnDestroy {
 
   marcarAsientoComoOcupado(butacaId: string) {
     this.asientosOcupadosDb.push(butacaId);
-    
-    // (Acá estaba el código atrapado, ya lo sacamos y lo movimos al ngOnInit)
 
     this.mapaDelCine.forEach(fila => {
       [...fila.izquierda, ...fila.centro, ...fila.derecha].forEach(butaca => {
@@ -126,8 +138,13 @@ export class SalaCineComponent implements OnInit, OnDestroy {
         const bloque = [];
         for (let i = 0; i < cantidad; i++) {
           const idAsiento = `${letra}${numeroButacaGlobal}`;
-          const estaOcupada = this.asientosOcupadosDb.includes(idAsiento);
+          let estaOcupada = this.asientosOcupadosDb.includes(idAsiento);
           
+          // ---> CANDADO: Si está libre, pero el turno es de otro, se bloquea <---
+          if (!estaOcupada && this.turnoNotificadoId && this.turnoNotificadoId !== this.usuarioActualId) {
+            estaOcupada = true;
+          }
+
           totalButacas++;
           if (estaOcupada) butacasOcupadas++;
 
