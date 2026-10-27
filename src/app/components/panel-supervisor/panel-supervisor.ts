@@ -3,6 +3,7 @@ import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SupabaseService } from '../../../services/supabase';
+import { AlertaService } from '../../../services/alerta.service';
 
 @Component({
   selector: 'app-panel-supervisor',
@@ -14,6 +15,7 @@ import { SupabaseService } from '../../../services/supabase';
 export class PanelSupervisorComponent implements OnInit {
   supabase = inject(SupabaseService);
   location = inject(Location);
+  alertaService = inject(AlertaService);
 
   seccionAbierta = signal<string>('');
   salaSeleccionada = signal<string>('Sala 1');
@@ -170,7 +172,7 @@ async suspenderFuncion() {
     });
     const fechaTexto = formatter.format(fechaObj).toUpperCase().replace(/\./g, '');
     
-    try {
+try {
       const { data, error } = await this.supabase.Sup.functions.invoke('cancelar-funcion', {
         body: {
           pelicula_id: item.peliculaId,
@@ -184,12 +186,14 @@ async suspenderFuncion() {
       if (error) throw error;
 
       await this.supabase.registrarActividad(`Suspendió por avería: ${item.titulo} el ${fechaTexto} (${item.horarioRef.hora} hs - ${item.horarioRef.sala})`);
-      alert(`¡Función suspendida con éxito! Se procesaron ${data?.reembolsos || 0} reembolsos.`);
+      
+      this.alertaService.mostrar(`Función suspendida con éxito. Se realizaron ${data?.reembolsos || 0} reembolsos.`, 'exito');
       this.cerrarModalBorrar();
       
     } catch (error) {
       console.error('Error ejecutando la Edge Function:', error);
-      alert('Error al suspender la función. Revisá la consola.');
+
+      this.alertaService.mostrar('Error al suspender la función.', 'error');
     } finally {
       this.eliminando.set(false);
     }
