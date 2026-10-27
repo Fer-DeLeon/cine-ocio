@@ -235,9 +235,16 @@ export class ResumenCompraComponent implements OnInit {
   }
 
   async finalizarCompra() {
-    const pelicula = this.carrito().pelicula;
+
+    const carritoGuardado = this.carrito();
+    if (!carritoGuardado.pelicula || !carritoGuardado.dia || !carritoGuardado.horario || !carritoGuardado.asientosSeleccionados || carritoGuardado.asientosSeleccionados.length === 0) {
+      this.alerta.mostrar('La sesión de compra expiró o los datos están incompletos. Por favor, iniciá el proceso nuevamente.', 'error');
+      this.router.navigate(['/home']);
+      return;
+    }
+    const pelicula = carritoGuardado.pelicula;
     
-    if (pelicula && (pelicula.restriccion_edad === '+13' || pelicula.restriccion_edad === '+18')) {
+   if (pelicula && (pelicula.restriccion_edad === '+13' || pelicula.restriccion_edad === '+18')) {
       const edadAviso = pelicula.restriccion_edad.replace('+', ''); 
       const confirmacion = await this.alerta.confirmar(`Esta película es apta para mayores de ${edadAviso} años. En caso de ser menor de esa edad, no podrás ingresar sin un adulto. ¿Deseás continuar con la compra?`);
       
@@ -248,37 +255,35 @@ export class ResumenCompraComponent implements OnInit {
     this.procesandoCompra.set(true);
 
     const datosBD = {
-      pelicula: this.carrito().pelicula?.titulo || 'Desconocida',
+      pelicula: carritoGuardado.pelicula.titulo,
       total: this.totalAPagarFinal(), 
       usado: false,
       estado: 'activo',
       usuario_id: this.usuarioLogueadoId(),
-      fecha_funcion: this.carrito().dia,  
-      horario: this.carrito().horario,
-      candy: this.carrito().candy,
-      sala: this.carrito().sala || 'Sala 1',
-      butacas: this.carrito().asientosSeleccionados.join(', ')
+      fecha_funcion: carritoGuardado.dia,  
+      horario: carritoGuardado.horario,
+      candy: carritoGuardado.candy,
+      sala: carritoGuardado.sala || 'Sala 1',
+      butacas: carritoGuardado.asientosSeleccionados.join(', ')
     };
 
     const idGenerado = await this.supabase.generarTicketBd(datosBD);
 
-    if (idGenerado && this.carrito().asientosSeleccionados && this.carrito().asientosSeleccionados.length > 0) {
+    if (idGenerado) {
       try {
         const compraAgrupada = {
-          pelicula: this.carrito().pelicula?.titulo || 'Desconocida',
-          dia: this.carrito().dia,
-          horario: this.carrito().horario,
-          sala: this.carrito().sala || 'Sala 1',
-          butaca_id: this.carrito().asientosSeleccionados.join(', ')
+          pelicula: carritoGuardado.pelicula.titulo,
+          dia: carritoGuardado.dia,
+          horario: carritoGuardado.horario,
+          sala: carritoGuardado.sala || 'Sala 1',
+          butaca_id: carritoGuardado.asientosSeleccionados.join(', ')
         };
 
         await this.supabase.ocuparAsientos([compraAgrupada]);
       } catch (error) {
         console.error('Error al guardar las butacas:', error);
       }
-    }
 
-    if (idGenerado) {
       this.ticketGeneradoId.set(idGenerado);
       if (this.usuarioLogueadoId()) {
         const uid = this.usuarioLogueadoId()!;

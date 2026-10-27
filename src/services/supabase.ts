@@ -315,9 +315,10 @@ export class SupabaseService {
   }
 
   async cancelarTicketYDevolverCredito(ticketId: string, userId: string, monto: number) {
-    // 1. Buscamos los datos del ticket para saber qué función se está liberando
-    const { data: ticketDb } = await this.supabase.from('tickets').select('estado, pelicula, fecha_funcion, horario, sala').eq('id', ticketId).single();
-    if (ticketDb?.estado === 'cancelado') throw new Error('Esta entrada ya fue cancelada previamente.');
+    const { data: ticketDb } = await this.supabase.from('tickets').select('estado, pelicula, fecha_funcion, horario, sala, butacas').eq('id', ticketId).single();
+    
+    if (!ticketDb) throw new Error('No se encontró el ticket en la base de datos.');
+    if (ticketDb.estado === 'cancelado') throw new Error('Esta entrada ya fue cancelada previamente.');
 
     const { data: ticketActualizado, error: errorTicket } = await this.supabase.from('tickets').update({ estado: 'cancelado' }).eq('id', ticketId).select(); 
     if (errorTicket) throw errorTicket;
@@ -328,9 +329,17 @@ export class SupabaseService {
     const { error: errorUsuario } = await this.supabase.from('Usuarios').update({ credito: creditoActual + monto }).eq('id', userId);
     if (errorUsuario) throw errorUsuario;
 
-    // --- NUEVO: MOTOR DE LISTA DE ESPERA ---
+    // ---> NUEVO: LIBERAR LAS BUTACAS (COINCIDENCIA EXACTA) <---
+    await this.supabase.from('asientos_ocupados')
+      .delete()
+      .eq('pelicula', ticketDb.pelicula)
+      .eq('dia', ticketDb.fecha_funcion)
+      .eq('horario', ticketDb.horario)
+      .eq('sala', ticketDb.sala)
+      .eq('butaca_id', ticketDb.butacas);
+    // -----------------------------------------------------------
+
     if (ticketDb) {
-      // Buscamos al primero en la fila para esta misma función
       const { data: primeroEnEspera } = await this.supabase
         .from('lista_espera')
         .select('*')
@@ -339,7 +348,7 @@ export class SupabaseService {
         .eq('horario', ticketDb.horario)
         .eq('sala', ticketDb.sala)
         .eq('estado', 'en_espera')
-        .order('fecha_registro', { ascending: true }) // El más antiguo primero
+        .order('fecha_registro', { ascending: true }) 
         .limit(1)
         .single();
 
@@ -352,14 +361,14 @@ export class SupabaseService {
           })
           .eq('id', primeroEnEspera.id);
           
-        // ---> MODIFICADO: Disparar y escuchar la respuesta
-        console.log('Avisando a la Edge Function...');
+        console.log('Avisando a la Edge Function sala_espera...');
         const respuestaEdge = await this.supabase.functions.invoke('sala_espera', {
           body: { usuario_id: primeroEnEspera.usuario_id, pelicula: primeroEnEspera.pelicula }
         });
         console.log('Resultado del Push:', respuestaEdge);
       }
     }
+
     return true;
   }
 
