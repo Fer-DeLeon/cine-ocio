@@ -41,6 +41,8 @@ export class PerfilComponent implements OnInit {
 
   usuarioId: string = '';
 
+  miListaEspera: any[] = [];
+
   ngOnInit() {
     this.cargarDatosUsuario();
   }
@@ -59,11 +61,22 @@ export class PerfilComponent implements OnInit {
         await this.cargarHistorialPeliculas(this.usuarioId);
         await this.cargarHistorialPuntos(this.usuarioId);
         
+        const listaCruda = await this.supabase.getListaEsperaUsuario(this.usuarioId);
+        const cartelera = await this.supabase.getPeliculas();
+
+        this.miListaEspera = listaCruda.map(item => {
+          const peliEncontrada = cartelera.find((p: any) => p.titulo === item.pelicula);
+          return {
+            ...item,
+            poster: peliEncontrada ? peliEncontrada.imagen : 'assets/no-poster.png'
+          };
+        });
+        
         this.cdr.detectChanges(); 
       }
     }
   }
-
+  
   async cargarHistorialPuntos(userId: string) {
     this.historialPuntosCompleto = await this.supabase.getHistorialPuntos(userId);
     this.calcularPaginacionPuntos();

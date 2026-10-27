@@ -49,12 +49,35 @@
     </div>
   }
 
- <div class="accion-continuar">
-    <button class="btn-volver" (click)="volver()">
-      Volver
-    </button>
-    <button class="btn-continuar" [disabled]="butacasSeleccionadas().length === 0" (click)="continuarCompra()">
-      Continuar
-    </button>
+  <div class="accion-continuar">
+    
+    @if (salaLlena()) {
+      <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+        
+        <!-- Texto centrado arriba -->
+        <span style="color: #ff4444; font-weight: bold; font-size: 24px; margin-bottom: 15px;">
+          ¡ENTRADAS AGOTADAS!
+        </span>
+        
+        <!-- Contenedor flex para alinear los botones horizontalmente -->
+        <div style="display: flex; gap: 15px; justify-content: center;">
+          <button class="btn-volver" (click)="volver()">
+            Volver
+          </button>
+          
+          <button class="btn-continuar" style="background: #cda434; color: black;" (click)="anotarseListaEspera()">
+            Anotarme a Fila de Espera
+          </button>
+        </div>
+      </div>
+    } @else {
+      <!-- El layout normal cuando hay butacas disponibles -->
+      <button class="btn-volver" (click)="volver()">
+        Volver
+      </button>
+      <button class="btn-continuar" [disabled]="butacasSeleccionadas().length === 0" (click)="continuarCompra()">
+        Continuar
+      </button>
+    }
   </div>
 </div>

@@ -43,6 +43,8 @@ export class SalaCineComponent implements OnInit, OnDestroy {
   asientosOcupadosDb: string[] = [];
   suscripcionRealtime: any;
 
+  salaLlena = signal<boolean>(false);
+
   async ngOnInit() {
     // 1. AHORA SÍ: Leemos la URL apenas el usuario entra a la sala
     this.route.queryParams.subscribe(params => {
@@ -106,18 +108,16 @@ export class SalaCineComponent implements OnInit, OnDestroy {
   generarMapa() {
     const letras = 'ABCDEFGHIJKLMNOPQRST'.split('');
     let numeroButacaGlobal = 1;
+    let totalButacas = 0;
+    let butacasOcupadas = 0;
 
     this.mapaDelCine = letras.map(letra => {
       let cantIzq = 4, cantCentro = 20, cantDer = 4;
       let tipoButaca: 'normal' | 'vip' | 'accesible' = 'normal';
 
       if (letra === 'J' || letra === 'K') {
-        cantIzq = 2;
-        cantCentro = 10;
-        cantDer = 2;
-        tipoButaca = 'accesible';
+        cantIzq = 2; cantCentro = 10; cantDer = 2; tipoButaca = 'accesible';
       }
-      
       if (letra === 'R' || letra === 'S' || letra === 'T') {
         tipoButaca = 'vip';
       }
@@ -126,13 +126,17 @@ export class SalaCineComponent implements OnInit, OnDestroy {
         const bloque = [];
         for (let i = 0; i < cantidad; i++) {
           const idAsiento = `${letra}${numeroButacaGlobal}`;
+          const estaOcupada = this.asientosOcupadosDb.includes(idAsiento);
           
+          totalButacas++;
+          if (estaOcupada) butacasOcupadas++;
+
           bloque.push({
             id: idAsiento,
             fila: letra,
             numero: numeroButacaGlobal++,
             tipo: tipoButaca,
-            estado: this.asientosOcupadosDb.includes(idAsiento) ? 'ocupada' : 'disponible' 
+            estado: estaOcupada ? 'ocupada' : 'disponible' 
           } as Butaca);
         }
         return bloque;
@@ -148,20 +152,36 @@ export class SalaCineComponent implements OnInit, OnDestroy {
       numeroButacaGlobal = 1; 
       return fila;
     });
+
+    // Verificamos si la sala se llenó
+    this.salaLlena.set(totalButacas > 0 && butacasOcupadas === totalButacas);
   }
 
-  toggleButaca(butaca: Butaca) {
-    if (butaca.estado === 'ocupada') return;
-
-    if (butaca.estado === 'disponible') {
-      butaca.estado = 'seleccionada';
-      this.butacasSeleccionadas.update(actuales => [...actuales, butaca]);
-    } else {
-      butaca.estado = 'disponible';
-      this.butacasSeleccionadas.update(actuales => actuales.filter(b => b.id !== butaca.id));
+  async anotarseListaEspera() {
+    const sesion = await this.supabase.obtenerSesion();
+    if (!sesion?.user?.id) {
+      this.alerta.mostrar('Debés iniciar sesión para anotarte en la lista de espera.', 'error');
+      return;
     }
 
-    this.tieneButacaVip = this.butacasSeleccionadas().some(b => b.tipo === 'vip');
+    const carritoActual = this.supabase.carrito();
+    
+    try {
+      const { error } = await this.supabase.Sup.from('lista_espera').insert({
+        usuario_id: sesion.user.id,
+        pelicula: carritoActual.pelicula?.titulo,
+        dia: carritoActual.dia,
+        horario: carritoActual.horario,
+        sala: carritoActual.sala
+      });
+
+      if (error) throw error;
+      
+      this.alerta.mostrar('¡Te anotaste en la lista de espera! Podés ver tu posición en tu perfil.', 'exito');
+      this.router.navigate(['/perfil']);
+    } catch (error) {
+      this.alerta.mostrar('Hubo un error al anotarte en la lista.', 'error');
+    }
   }
 
   continuarCompra() {
@@ -229,5 +249,19 @@ export class SalaCineComponent implements OnInit, OnDestroy {
 
   volver() {
     this.location.back();
+  }
+
+  toggleButaca(butaca: Butaca) {
+    if (butaca.estado === 'ocupada') return;
+
+    if (butaca.estado === 'disponible') {
+      butaca.estado = 'seleccionada';
+      this.butacasSeleccionadas.update(actuales => [...actuales, butaca]);
+    } else {
+      butaca.estado = 'disponible';
+      this.butacasSeleccionadas.update(actuales => actuales.filter(b => b.id !== butaca.id));
+    }
+
+    this.tieneButacaVip = this.butacasSeleccionadas().some(b => b.tipo === 'vip');
   }
 }

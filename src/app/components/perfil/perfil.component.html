@@ -172,5 +172,38 @@
         </div>
       </div>
     }
+    <!-- 4. Fila de Espera -->
+    <button class="btn-seccion" [class.activo]="seccionAbierta === 'fila-espera'" (click)="toggleSeccion('fila-espera')">
+      Fila de espera
+    </button>
+    @if (seccionAbierta === 'fila-espera') {
+      <div class="contenido-seccion">
+        <div class="contenedor-historial">
+          
+          @for (item of miListaEspera; track item.id) {
+            <div class="tarjeta-historial" style="flex-wrap: wrap;">
+              <div style="display: flex; width: 100%; gap: 15px;">
+                <div class="caja-poster">
+                  <img [src]="item.poster" [alt]="item.pelicula"> 
+                </div>
+                <div class="info-historial" style="flex: 1;">
+                  <h3 class="titulo-peli">{{ item.pelicula | uppercase }}</h3>
+                  <p>Función: {{ item.dia }} - {{ item.horario }} hs</p>
+                  
+                  <p class="calificacion-texto" style="font-size: 14px; margin-top: 5px;">
+                    Tu lugar en la sala de espera es: 
+                      <span style="color: #cda434; font-size: 18px; font-weight: bold;">
+                        {{ item.posicion }}
+                      </span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          } @empty {
+            <p class="texto-placeholder">No estás anotado en ninguna fila de espera.</p>
+          }
+        </div>
+      </div>
+    }
   </main>
 </div>

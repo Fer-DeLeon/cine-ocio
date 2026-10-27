@@ -64,6 +64,8 @@ export class PanelAdminComponent implements OnInit {
   emailAsignarRol: string = '';
   rolSeleccionado: string = '';
 
+  filasDeEspera: any[] = [];
+
   async toggleAcordeon(menu: string) {
     if (this.menuAbierto === menu) {
       this.menuAbierto = '';
@@ -82,8 +84,12 @@ export class PanelAdminComponent implements OnInit {
       if (menu === 'propuestas') {
         this.propuestasPendientes = await this.supabase.getPropuestasPendientes();
       }
+      if (menu === 'salaEspera') {
+        await this.cargarFilasDeEspera();
+      }
       if (menu === 'precioPreventa') {
         const todasLasPeliculas = await this.supabase.getPeliculas();
+        
       
         const hoy = new Date();
         hoy.setHours(0, 0, 0, 0);
@@ -442,5 +448,36 @@ export class PanelAdminComponent implements OnInit {
         this.alerta.mostrar('Ocurrió un error al actualizar el rol.', 'error');
       }
     }
+  }
+
+  async cargarFilasDeEspera() {
+    const { data, error } = await this.supabase.Sup
+      .from('lista_espera')
+      .select('*')
+      .eq('estado', 'en_espera');
+
+    if (error || !data) {
+      this.filasDeEspera = [];
+      return;
+    }
+
+    // Agrupamos por función para contar cuántos hay en cada una
+    const agrupado: any = {};
+    data.forEach((item: any) => {
+      const clave = `${item.pelicula}-${item.dia}-${item.horario}-${item.sala}`;
+      if (!agrupado[clave]) {
+        agrupado[clave] = {
+          pelicula: item.pelicula,
+          dia: item.dia,
+          horario: item.horario,
+          sala: item.sala,
+          cantidad: 0
+        };
+      }
+      agrupado[clave].cantidad++;
+    });
+
+    this.filasDeEspera = Object.values(agrupado);
+    this.cdr.detectChanges();
   }
 }

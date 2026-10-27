@@ -42,8 +42,32 @@
       <div class="menu-item" routerLink="/admin/propuestas">
         REVISAR PROPUESTAS DE CLIENTES
       </div>
-    }
 
+      <!-- --- NUEVA SECCIÓN: CONTROL DE FILAS DE ESPERA --- -->
+      <div class="menu-item" (click)="toggleAcordeon('salaEspera')">
+        CONTROL DE FILAS DE ESPERA
+      </div>
+      @if (menuAbierto === 'salaEspera') {
+        <div class="submenu">
+          <div class="contenedor-historial">
+            @for (fila of filasDeEspera; track fila.pelicula + fila.dia + fila.horario) {
+              <div class="tarjeta-historial" style="justify-content: space-between; background: #1a1a1a; border: 1px solid #444; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center;">
+                <div class="info-historial">
+                  <h3 class="titulo-peli" style="color: #cda434; margin: 0 0 5px 0;">{{ fila.pelicula | uppercase }}</h3>
+                  <p style="margin: 0; color: #ccc;">Función: {{ fila.dia }} - {{ fila.horario }} hs ({{ fila.sala }})</p>
+                </div>
+                <div style="text-align: center; background: #2a2a2a; padding: 10px 20px; border-radius: 6px;">
+                  <span style="font-size: 24px; font-weight: bold; color: #cda434;">{{ fila.cantidad }}</span>
+                  <p style="margin: 0; font-size: 12px; color: #888;">en espera</p>
+                </div>
+              </div>
+            } @empty {
+              <p class="texto-placeholder" style="text-align: center; color: #888; padding: 20px; font-style: italic;">No hay clientes en salas de espera actualmente.</p>
+            }
+          </div>
+        </div>
+      }
+    }
     <!-- SECCIÓN: GERENTE DE PRECIOS Y ADMIN        -->
     @if (rolActual === 'admin' || rolActual === 'gerente_precios') {
       <!-- PRECIO COMBO DESTACADO -->

@@ -315,7 +315,8 @@ export class SupabaseService {
   }
 
   async cancelarTicketYDevolverCredito(ticketId: string, userId: string, monto: number) {
-    const { data: ticketDb } = await this.supabase.from('tickets').select('estado').eq('id', ticketId).single();
+    // 1. Buscamos los datos del ticket para saber qué función se está liberando
+    const { data: ticketDb } = await this.supabase.from('tickets').select('estado, pelicula, fecha_funcion, horario, sala').eq('id', ticketId).single();
     if (ticketDb?.estado === 'cancelado') throw new Error('Esta entrada ya fue cancelada previamente.');
 
     const { data: ticketActualizado, error: errorTicket } = await this.supabase.from('tickets').update({ estado: 'cancelado' }).eq('id', ticketId).select(); 
@@ -326,6 +327,37 @@ export class SupabaseService {
     const creditoActual = perfil?.credito || 0;
     const { error: errorUsuario } = await this.supabase.from('Usuarios').update({ credito: creditoActual + monto }).eq('id', userId);
     if (errorUsuario) throw errorUsuario;
+
+    // --- NUEVO: MOTOR DE LISTA DE ESPERA ---
+    if (ticketDb) {
+      // Buscamos al primero en la fila para esta misma función
+      const { data: primeroEnEspera } = await this.supabase
+        .from('lista_espera')
+        .select('*')
+        .eq('pelicula', ticketDb.pelicula)
+        .eq('dia', ticketDb.fecha_funcion)
+        .eq('horario', ticketDb.horario)
+        .eq('sala', ticketDb.sala)
+        .eq('estado', 'en_espera')
+        .order('fecha_registro', { ascending: true }) // El más antiguo primero
+        .limit(1)
+        .single();
+
+      if (primeroEnEspera) {
+        // Lo pasamos a estado "notificado" y guardamos la hora exacta de inicio de sus 15 minutos
+        await this.supabase
+          .from('lista_espera')
+          .update({ 
+            estado: 'notificado', 
+            hora_notificacion: new Date().toISOString() 
+          })
+          .eq('id', primeroEnEspera.id);
+          
+        this.supabase.functions.invoke('sala_espera', {
+          body: { usuario_id: primeroEnEspera.usuario_id, pelicula: primeroEnEspera.pelicula }
+        });
+      }
+    }
     return true;
   }
 
@@ -667,6 +699,34 @@ export class SupabaseService {
     } catch (error) {
       console.error('El usuario denegó los permisos o falló la suscripción:', error);
     }
+  }
+
+  async getListaEsperaUsuario(userId: string) {
+    const { data: miLista, error } = await this.supabase
+      .from('lista_espera')
+      .select('*')
+      .eq('usuario_id', userId)
+      .eq('estado', 'en_espera');
+
+    if (error || !miLista) return [];
+
+    // Calculamos la posición exacta comparando las fechas de registro
+    for (let item of miLista) {
+      const { count } = await this.supabase
+        .from('lista_espera')
+        .select('*', { count: 'exact', head: true })
+        .eq('pelicula', item.pelicula)
+        .eq('dia', item.dia)
+        .eq('horario', item.horario)
+        .eq('sala', item.sala)
+        .eq('estado', 'en_espera')
+        .lt('fecha_registro', item.fecha_registro); // Buscamos los que entraron antes
+
+      // Si hay 0 personas antes que yo, soy el 1. Si hay 3, soy el 4.
+      item.posicion = (count || 0) + 1; 
+    }
+
+    return miLista;
   }
 
 }
