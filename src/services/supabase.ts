@@ -344,7 +344,6 @@ export class SupabaseService {
         .single();
 
       if (primeroEnEspera) {
-        // Lo pasamos a estado "notificado" y guardamos la hora exacta de inicio de sus 15 minutos
         await this.supabase
           .from('lista_espera')
           .update({ 
@@ -353,9 +352,12 @@ export class SupabaseService {
           })
           .eq('id', primeroEnEspera.id);
           
-        this.supabase.functions.invoke('sala_espera', {
+        // ---> MODIFICADO: Disparar y escuchar la respuesta
+        console.log('Avisando a la Edge Function...');
+        const respuestaEdge = await this.supabase.functions.invoke('sala_espera', {
           body: { usuario_id: primeroEnEspera.usuario_id, pelicula: primeroEnEspera.pelicula }
         });
+        console.log('Resultado del Push:', respuestaEdge);
       }
     }
     return true;
