@@ -4,8 +4,8 @@
   </div>
   <div class="menu-list">
 
-    <!-- SECCIÓN: CONTROLADOR DE CARTELERA Y ADMIN  -->
-    @if (rolActual === 'admin' || rolActual === 'controlador_cartelera') {
+    <!-- SECCIÓN: PERMISO "CONTROL DE CARTELERA" -->
+    @if (supabase.tienePermiso('cartelera')) {
       <!-- 1. Agregar Película -->
       <div class="menu-item" (click)="toggleAcordeon('agregarPelicula')">
         AGREGAR PELÍCULA
@@ -68,8 +68,8 @@
         </div>
       }
     }
-    <!-- SECCIÓN: GERENTE DE PRECIOS Y ADMIN        -->
-    @if (rolActual === 'admin' || rolActual === 'gerente_precios') {
+    <!-- SECCIÓN: PERMISO "GERENCIAR PRECIOS" -->
+    @if (supabase.tienePermiso('precios')) {
       <!-- PRECIO COMBO DESTACADO -->
       <div class="menu-item" (click)="toggleAcordeon('comboDestacado')">
         PRECIO DE COMBO DESTACADO
@@ -102,12 +102,20 @@
             </div>
             @if (peliculaPreventaSeleccionada) {
               <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
-                <label style="color: #ccc; white-space: nowrap;">Precio Preventa: $</label>
-                <input type="number" [(ngModel)]="precioPreventaAsignado" class="input-oscuro" style="width: 120px; padding: 10px;">
-                <button class="btn-guardar" (click)="guardarPrecioPreventa()">Guardar</button>
+                <label style="color: #ccc; white-space: nowrap;">Descuento de preventa: %</label>
+                <input type="number" min="0" max="100" [(ngModel)]="porcentajePreventaAsignado" class="input-oscuro" style="width: 90px; padding: 10px;">
+                <button class="btn-guardar" (click)="guardarPorcentajePreventa()">Guardar</button>
               </div>
             }
           </div>
+          @if (peliculaPreventaSeleccionada) {
+            <p style="color: #ccc; margin-top: 15px; font-size: 14px;">
+              Precios en preventa →
+              Común: ${{ precioConPreventa(precioComun) }} ·
+              VIP: ${{ precioConPreventa(precioVip) }} ·
+              Accesible: ${{ precioConPreventa(precioDisca) }}
+            </p>
+          }
         </div>
       }
 
@@ -141,11 +149,18 @@
         </div>
       }
 
+    }
+
+    <!-- SECCIÓN: PERMISO "CONTROL DE CANDY" -->
+    @if (supabase.tienePermiso('candy')) {
       <!-- CONTROL DE CANDY -->
       <div class="menu-item" routerLink="/admin/modificar-candy">
         CONTROL DE CANDY
       </div>
+    }
 
+    <!-- SECCIÓN: PERMISO "GERENCIAR PRECIOS" (continuación) -->
+    @if (supabase.tienePermiso('precios')) {
       <!-- CONFIGURAR ENTRADAS -->
       <div class="menu-item" (click)="toggleAcordeon('preciosEntradas')">
         CONFIGURAR ENTRADAS
@@ -192,8 +207,8 @@
       }
     }
 
-    <!-- SECCIÓN: FACTURACIÓN Y ADMIN -->
-    @if (rolActual === 'admin' || rolActual === 'facturacion') {
+    <!-- SECCIÓN: PERMISO "FACTURACIÓN" -->
+    @if (supabase.tienePermiso('facturacion')) {
       <!-- Reporte de Facturación -->
       <div class="menu-item" (click)="toggleAcordeon('reportes')">
         REPORTE DE FACTURACIÓN
@@ -207,7 +222,7 @@
               <thead>
                 <tr style="border-bottom: 2px solid">
                   <th style="padding: 10px;">Fecha</th>
-                  <th style="padding: 10px;">Transacciones</th>
+                  <th style="padding: 10px;">Entradas vendidas</th>
                   <th style="padding: 10px;">Recaudación</th>
                 </tr>
               </thead>
@@ -286,6 +301,59 @@
             </select>
             <button class="btn-guardar" style="background-color: #f3c220;" (click)="asignarRol()">Actualizar Rol</button>
           </div>
+        </div>
+      }
+
+      <!-- CONFIGURAR PERMISOS DE ROLES -->
+      <div class="menu-item" (click)="toggleAcordeon('configurarRoles')">
+        CONFIGURAR PERMISOS DE ROLES
+      </div>
+      @if (menuAbierto === 'configurarRoles') {
+        <div class="submenu">
+          <p style="color: #ccc; margin-bottom: 15px;">
+            Marcá a qué secciones puede acceder cada rol. El Administrador General siempre tiene acceso a todo.
+          </p>
+
+          @if (cargandoPermisosRoles) {
+            <p style="color: white;">Cargando roles y permisos...</p>
+          } @else {
+            <div class="tabla-permisos-scroll">
+              <table class="tabla-permisos">
+                <thead>
+                  <tr>
+                    <th class="col-rol">ROL</th>
+                    @for (permiso of catalogoPermisos; track permiso.codigo) {
+                      <th [title]="permiso.descripcion">{{ permiso.nombre }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (rol of rolesConfigurables; track rol.nombre) {
+                    <tr [class.fila-bloqueada]="rol.nombre === 'admin'">
+                      <td class="col-rol">{{ rol.etiqueta }}</td>
+                      @for (permiso of catalogoPermisos; track permiso.codigo) {
+                        <td>
+                          <input type="checkbox"
+                            [checked]="rol.nombre === 'admin' || matrizPermisos[rol.nombre]?.[permiso.codigo]"
+                            [disabled]="rol.nombre === 'admin' || guardandoPermisosRoles"
+                            (change)="togglePermisoRol(rol.nombre, permiso.codigo, $event)">
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 15px;">
+              <button class="btn-guardar" style="background-color: #444; color: white;" (click)="cargarConfiguracionRoles()" [disabled]="guardandoPermisosRoles">
+                Descartar cambios
+              </button>
+              <button class="btn-guardar" (click)="guardarPermisosRoles()" [disabled]="guardandoPermisosRoles">
+                {{ guardandoPermisosRoles ? 'Guardando...' : 'Guardar permisos' }}
+              </button>
+            </div>
+          }
         </div>
       }
 

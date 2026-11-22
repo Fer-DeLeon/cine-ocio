@@ -28,18 +28,18 @@
           @if (menuAbierto) {
             <div class="menu-desplegable">
               
-              <!-- ADMIN -->
-              @if (miRol === 'admin' || miRol === 'facturacion' || miRol === 'gerente_precios' || miRol === 'controlador_cartelera') {
+              <!-- PANEL ADMIN: con cualquiera de estos permisos -->
+              @if (supabase.tieneAlgunPermiso(['cartelera', 'precios', 'candy', 'facturacion'])) {
                   <button routerLink="/admin" (click)="toggleMenu()">Panel Admin</button>
                 }
 
-              <!-- SUPERVISOR -->
-              @if (miRol === 'supervisor' || miRol === 'admin') {
+              <!-- PANEL SUPERVISOR: permiso de salas y funciones -->
+              @if (supabase.tienePermiso('salas')) {
                 <button routerLink="/supervisor" (click)="toggleMenu()">Panel Supervisor</button>
               }
               
-              <!-- EMPLEADOS, SUPERVISORES Y ADMINS -->
-              @if (miRol === 'empleado' || miRol === 'supervisor' || miRol === 'admin') {
+              <!-- VALIDAR ENTRADAS: permiso de validación de QR -->
+              @if (supabase.tienePermiso('validar')) {
                 <button routerLink="/empleado/validar" (click)="toggleMenu()">Validar Entradas</button>
               }
               <!-- SOLO CLIENTES -->

@@ -80,20 +80,28 @@ export class SalaCineComponent implements OnInit, OnDestroy {
 
     this.generarMapa();
 
-    this.suscripcionRealtime = this.supabase.suscribirseAsientosEnVivo((nuevoAsiento) => {
-      if (
-        nuevoAsiento.pelicula === pelicula &&
-        nuevoAsiento.dia === dia &&
-        nuevoAsiento.horario === horario &&
-        nuevoAsiento.sala === sala
-      ) {
-        const butacasCompradas = nuevoAsiento.butaca_id.split(',').map((b: string) => b.trim());
-        
-        butacasCompradas.forEach((butacaIndividual: string) => {
-          this.marcarAsientoComoOcupado(butacaIndividual);
-        });
+    const esDeEstaFuncion = (asiento: any) =>
+      asiento?.pelicula === pelicula &&
+      asiento?.dia === dia &&
+      asiento?.horario === horario &&
+      asiento?.sala === sala;
+
+    this.suscripcionRealtime = this.supabase.suscribirseAsientosEnVivo(
+      // Alguien COMPRÓ butacas de esta función
+      (nuevoAsiento) => {
+        if (esDeEstaFuncion(nuevoAsiento) && nuevoAsiento.butaca_id) {
+          String(nuevoAsiento.butaca_id).split(',').map((b: string) => b.trim())
+            .forEach((butaca: string) => this.marcarAsientoComoOcupado(butaca));
+        }
+      },
+      // Alguien CANCELÓ y se liberaron butacas de esta función
+      (asientoLiberado) => {
+        if (esDeEstaFuncion(asientoLiberado) && asientoLiberado.butaca_id) {
+          String(asientoLiberado.butaca_id).split(',').map((b: string) => b.trim())
+            .forEach((butaca: string) => this.marcarAsientoComoLibre(butaca));
+        }
       }
-    });
+    );
     this.cdr.detectChanges();
   }
 
@@ -115,7 +123,31 @@ export class SalaCineComponent implements OnInit, OnDestroy {
         }
       });
     });
-    this.cdr.detectChanges(); 
+    this.recalcularSalaLlena();
+    this.cdr.detectChanges();
+  }
+
+  marcarAsientoComoLibre(butacaId: string) {
+    this.asientosOcupadosDb = this.asientosOcupadosDb.filter(id => id !== butacaId);
+
+    // Si hay alguien de la lista de espera con turno y no soy yo, la butaca sigue bloqueada para mí
+    const bloqueadaPorListaEspera = this.turnosBloqueoIds.length > 0 && !this.turnosBloqueoIds.includes(this.usuarioActualId!);
+    if (bloqueadaPorListaEspera) return;
+
+    this.mapaDelCine.forEach(fila => {
+      [...fila.izquierda, ...fila.centro, ...fila.derecha].forEach(butaca => {
+        if (butaca.id === butacaId && butaca.estado === 'ocupada') {
+          butaca.estado = 'disponible';
+        }
+      });
+    });
+    this.recalcularSalaLlena();
+    this.cdr.detectChanges();
+  }
+
+  private recalcularSalaLlena() {
+    const todas = this.mapaDelCine.flatMap(fila => [...fila.izquierda, ...fila.centro, ...fila.derecha]);
+    this.salaLlena.set(todas.length > 0 && todas.every(b => b.estado === 'ocupada'));
   }
 
   generarMapa() {
@@ -242,14 +274,16 @@ export class SalaCineComponent implements OnInit, OnDestroy {
         };
 
         if (this.esPromoCombo) {
+          // Precio fijo configurado por el admin (tabla configuraciones). Incluye las 2 entradas + candy.
+          const precioCombo = this.supabase.precioComboDestacado();
           nuevoEstado.candy = [{
             id: 'combo_destacado_1',
-            nombre: 'Combo Destacado (Pochoclos + Bebida)',
+            nombre: 'Combo Destacado (2 entradas + Pochoclos + Bebida)',
             cantidad: 1,
-            precio: 55000, 
-            puntos: 55000 
+            precio: precioCombo,
+            puntos: precioCombo * 2   // misma regla que usa el admin para las entradas (precio x 2)
           }];
-        }    
+        }
         return nuevoEstado;
       });
 

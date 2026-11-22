@@ -65,8 +65,8 @@ export class GraficosAdminComponent implements OnInit {
 
     tickets.forEach(t => {
       if (t.pelicula) {
-        // Si la película ya existe, suma 1, sino empieza en 1
-        conteoPeliculas[t.pelicula] = (conteoPeliculas[t.pelicula] || 0) + 1;
+        // Suma la cantidad de entradas (butacas) del ticket, no 1 por compra
+        conteoPeliculas[t.pelicula] = (conteoPeliculas[t.pelicula] || 0) + this.supabase.contarEntradas(t);
       }
     });
 

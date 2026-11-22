@@ -29,7 +29,7 @@ export class HomeComponent implements OnInit {
       
       tickets.forEach((ticket: any) => {
         if (ticket.pelicula) {
-          conteoVentas[ticket.pelicula] = (conteoVentas[ticket.pelicula] || 0) + 1;
+          conteoVentas[ticket.pelicula] = (conteoVentas[ticket.pelicula] || 0) + this.supabase.contarEntradas(ticket);
         }
       });
 

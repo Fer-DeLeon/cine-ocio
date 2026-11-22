@@ -126,3 +126,48 @@
   width: 100%;
 
 }
+/* ===== Configurar permisos de roles ===== */
+.tabla-permisos-scroll {
+  overflow-x: auto;
+}
+
+.tabla-permisos {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+}
+
+.tabla-permisos th,
+.tabla-permisos td {
+  padding: 12px 10px;
+  text-align: center;
+  border-bottom: 1px solid #333;
+  color: white;
+}
+
+.tabla-permisos th {
+  color: #cda434;
+  font-size: 13px;
+  text-transform: uppercase;
+  cursor: help;
+}
+
+.tabla-permisos .col-rol {
+  text-align: left;
+  font-weight: bold;
+}
+
+.tabla-permisos input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #f3c220;
+}
+
+.tabla-permisos .fila-bloqueada td {
+  opacity: 0.6;
+}
+
+.tabla-permisos input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+}

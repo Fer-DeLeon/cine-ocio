@@ -98,8 +98,8 @@ export class SupabaseService {
     this.puntosComun.set(datos.puntos_comun);
     this.precioVip.set(datos.precio_vip);
     this.puntosVip.set(datos.puntos_vip);
-    this.precioDisca.set(datos.precio_disca);
-    this.puntosDisca.set(datos.puntos_disca);
+    this.precioDisca.set(datos.precio_discapacitados);
+    this.puntosDisca.set(datos.puntos_discapacitados);
   }
 
   async actualizarPrecioCombo(nuevoPrecio: number) {
@@ -140,6 +140,9 @@ export class SupabaseService {
   async cerrarSesion() {
     const { error } = await this.supabase.auth.signOut();
     if (error) throw error;
+    this.usuarioActual = null;
+    this.permisos.set(new Set());
+    this.rolPermisosCargado = null;
   }
 
   async obtenerSesion() {
@@ -156,11 +159,104 @@ export class SupabaseService {
     const { data, error } = await this.supabase.from('Usuarios').select('*').eq('id', userId).single();
     if (error) return null;
     this.usuarioActual = data;
+    await this.cargarPermisos();
     return data;
   }
 
   get rolDelUsuario() {
     return this.usuarioActual?.rol || 'cliente';
+  }
+
+
+  // ROLES Y PERMISOS
+  // Los permisos de cada rol se guardan en la tabla rol_permisos y el admin los edita desde el panel.
+  // El Administrador General siempre tiene todos (no se puede quitar desde la pantalla).
+  static readonly TODOS_LOS_PERMISOS = ['cartelera', 'salas', 'candy', 'precios', 'facturacion', 'validar'];
+
+  permisos = signal<Set<string>>(new Set());
+  private rolPermisosCargado: string | null = null;
+
+  /** Carga los permisos del rol del usuario actual (solo si cambió el rol). */
+  async cargarPermisos(forzar = false) {
+    const rol = this.usuarioActual?.rol || null;
+    if (!forzar && rol === this.rolPermisosCargado) return;
+    this.rolPermisosCargado = rol;
+
+    if (!rol) {
+      this.permisos.set(new Set());
+      return;
+    }
+    if (rol === 'admin') {
+      this.permisos.set(new Set(SupabaseService.TODOS_LOS_PERMISOS));
+      return;
+    }
+
+    const { data, error } = await this.supabase.from('rol_permisos').select('permiso').eq('rol', rol);
+    if (error) {
+      console.error('Error cargando permisos del rol:', error);
+      this.permisos.set(new Set());
+      return;
+    }
+    this.permisos.set(new Set(data.map((fila: any) => fila.permiso)));
+  }
+
+  /** ¿El usuario actual tiene este permiso? */
+  tienePermiso(permiso: string): boolean {
+    return this.permisos().has(permiso);
+  }
+
+  /** ¿Tiene al menos uno de estos permisos? */
+  tieneAlgunPermiso(permisos: string[]): boolean {
+    return permisos.some(p => this.permisos().has(p));
+  }
+
+  async getRoles() {
+    const { data, error } = await this.supabase.from('roles').select('*').order('orden');
+    if (error) return [];
+    return data;
+  }
+
+  async getCatalogoPermisos() {
+    const { data, error } = await this.supabase.from('permisos').select('*').order('orden');
+    if (error) return [];
+    return data;
+  }
+
+  async getTodosLosRolPermisos() {
+    const { data, error } = await this.supabase.from('rol_permisos').select('rol, permiso');
+    if (error) return [];
+    return data;
+  }
+
+  /** Reemplaza los permisos de un rol: borra los que se desmarcaron y agrega los nuevos. */
+  async guardarPermisosDeRol(rol: string, permisosNuevos: string[], etiquetaRol: string) {
+    const { data: actuales, error: errorLectura } = await this.supabase
+      .from('rol_permisos').select('permiso').eq('rol', rol);
+    if (errorLectura) throw errorLectura;
+
+    const antes = new Set((actuales || []).map((f: any) => f.permiso));
+    const despues = new Set(permisosNuevos);
+
+    const aQuitar = [...antes].filter(p => !despues.has(p));
+    const aAgregar = [...despues].filter(p => !antes.has(p));
+
+    if (aQuitar.length > 0) {
+      const { error } = await this.supabase.from('rol_permisos').delete().eq('rol', rol).in('permiso', aQuitar);
+      if (error) throw error;
+    }
+    if (aAgregar.length > 0) {
+      const { error } = await this.supabase.from('rol_permisos').insert(aAgregar.map(p => ({ rol, permiso: p })));
+      if (error) throw error;
+    }
+
+    if (aQuitar.length > 0 || aAgregar.length > 0) {
+      const detalle = [
+        aAgregar.length ? `agregó: ${aAgregar.join(', ')}` : '',
+        aQuitar.length ? `quitó: ${aQuitar.join(', ')}` : ''
+      ].filter(Boolean).join(' / ');
+      await this.registrarActividad(`Modificó los permisos del rol ${etiquetaRol} (${detalle})`);
+    }
+    return { agregados: aAgregar.length, quitados: aQuitar.length };
   }
 
 
@@ -296,8 +392,23 @@ export class SupabaseService {
     return data.id;
   }
 
+  // ===== Helpers de clasificación y conteo de entradas =====
+
+  /** Edad mínima según la clasificación de la película ('+13', '+18', 'ATP'...). 0 = sin restricción. */
+  edadMinimaPelicula(pelicula: any): number {
+    const restriccion = String(pelicula?.restriccion_edad || '').replace('+', '').trim();
+    const edad = parseInt(restriccion, 10);
+    return isNaN(edad) ? 0 : edad;
+  }
+
+  /** Cantidad de entradas (butacas) de un ticket. Las butacas se guardan como "A1, A2, A3". */
+  contarEntradas(ticket: any): number {
+    if (!ticket?.butacas) return 1;   // tickets viejos sin butacas: cuentan como 1
+    return String(ticket.butacas).split(',').map(b => b.trim()).filter(b => b !== '').length || 1;
+  }
+
   async getAllTicketsActivos() {
-    const { data, error } = await this.supabase.from('tickets').select('pelicula').eq('estado', 'activo');
+    const { data, error } = await this.supabase.from('tickets').select('pelicula, butacas').eq('estado', 'activo');
     if (error) return [];
     return data;
   }
@@ -329,23 +440,15 @@ export class SupabaseService {
     const { error: errorUsuario } = await this.supabase.from('Usuarios').update({ credito: creditoActual + monto }).eq('id', userId);
     if (errorUsuario) throw errorUsuario;
 
-    // ---> NUEVO: LIBERAR LAS BUTACAS (COINCIDENCIA EXACTA) <---
-    const { data: butacasBorradas, error: errorBorrar } = await this.supabase.from('asientos_ocupados')
-      .delete()
-      .eq('pelicula', ticketDb.pelicula)
-      .eq('dia', ticketDb.fecha_funcion)
-      .eq('horario', ticketDb.horario)
-      .eq('sala', ticketDb.sala)
-      .eq('butaca_id', ticketDb.butacas)
-      .select();
-
-    if (errorBorrar) {
-      console.error('Error de Supabase al borrar butacas:', errorBorrar);
-    } else if (!butacasBorradas || butacasBorradas.length === 0) {
-      console.warn('Alerta: Supabase no borró nada. Revisar permisos RLS en la tabla.');
-    } else {
-      console.log('¡Butacas liberadas con éxito!', butacasBorradas);
-    } 
+    // Liberar las butacas del ticket (una fila por butaca)
+    const butacasDelTicket = String(ticketDb.butacas || '').split(',').map((b: string) => b.trim()).filter((b: string) => b);
+    const butacasBorradas = await this.liberarAsientos(
+      { pelicula: ticketDb.pelicula, dia: ticketDb.fecha_funcion, horario: ticketDb.horario, sala: ticketDb.sala },
+      butacasDelTicket
+    );
+    if (butacasBorradas.length === 0) {
+      console.warn('Alerta: Supabase no borró ninguna butaca. Revisar permisos RLS (DELETE) en asientos_ocupados.');
+    }
 
     if (ticketDb) {
       const { data: primeroEnEspera } = await this.supabase
@@ -479,21 +582,51 @@ export class SupabaseService {
     return asientosLimpios; 
   } 
 
-  async ocuparAsientos(asientos: any[]) {
-    const { error } = await this.supabase.from('asientos_ocupados').insert(asientos);
+  /**
+   * Ocupa las butacas de una función guardando UNA FILA POR BUTACA.
+   * Es un solo insert: si alguna butaca ya estaba ocupada, la restricción UNIQUE de la base
+   * rechaza el insert completo (error 23505) y no se guarda ninguna.
+   */
+  async ocuparAsientos(funcion: { pelicula: string, dia: string, horario: string, sala: string }, butacas: string[]) {
+    const filas = butacas.map(butaca => ({ ...funcion, butaca_id: butaca.trim() }));
+    const { error } = await this.supabase.from('asientos_ocupados').insert(filas);
     if (error) throw error;
     return true;
   }
 
-  suscribirseAsientosEnVivo(callback: (nuevoAsiento: any) => void) {
+  /** Libera butacas de una función (cancelación o compra que falló). */
+  async liberarAsientos(funcion: { pelicula: string, dia: string, horario: string, sala: string }, butacas: string[]) {
+    const { data, error } = await this.supabase.from('asientos_ocupados')
+      .delete()
+      .eq('pelicula', funcion.pelicula)
+      .eq('dia', funcion.dia)
+      .eq('horario', funcion.horario)
+      .eq('sala', funcion.sala)
+      .in('butaca_id', butacas.map(b => b.trim()))
+      .select();
+    if (error) console.error('Error liberando butacas:', error);
+    return data || [];
+  }
+
+  /**
+   * Escucha en tiempo real las butacas que se OCUPAN (INSERT) y las que se LIBERAN (DELETE).
+   * Para que el DELETE traiga los datos de la fila borrada, la tabla necesita REPLICA IDENTITY FULL.
+   */
+  suscribirseAsientosEnVivo(
+    alOcupar: (asiento: any) => void,
+    alLiberar?: (asiento: any) => void
+  ) {
     return this.supabase
       .channel('cambios-asientos')
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'asientos_ocupados' },
-        (payload) => {
-          callback(payload.new);
-        }
+        (payload) => alOcupar(payload.new)
+      )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'asientos_ocupados' },
+        (payload) => { if (alLiberar) alLiberar(payload.old); }
       )
       .subscribe();
   }
@@ -622,10 +755,10 @@ export class SupabaseService {
     return data;
   }
 
-  async actualizarPrecioPreventa(peliculaId: string, precio: number) {
-    const { error } = await this.supabase.from('peliculas').update({ precio_preventa: precio }).eq('id', peliculaId);
+  async actualizarDescuentoPreventa(peliculaId: string, porcentaje: number, titulo: string) {
+    const { error } = await this.supabase.from('peliculas').update({ descuento_preventa: porcentaje }).eq('id', peliculaId);
     if (error) throw error;
-    await this.registrarActividad(`Fijó el precio de preventa a $${precio} para una película`);
+    await this.registrarActividad(`Fijó el descuento de preventa de "${titulo}" en ${porcentaje}%`);
     return true;
   }
   async verificarPropuestaPendiente(usuarioId: string) {

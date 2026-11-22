@@ -45,32 +45,32 @@
           <span>$ {{ subtotalDisca() }}</span>
         </div>
       }
-      @if (descuento() > 0) {
-        <div class="linea-item descuento">
-          <span>Descuentos</span>
-          <div class="punteado"></div>
-          <span>- $ {{ descuento() }}</span>
-        </div>
-      }
-      @if (descuentoPorEdad() > 0) {
-        <div class="linea-item descuento">
-          <span>Descuento Mayores (+{{ supabase.edadMinima() }} años)</span>
-          <div class="punteado"></div>
-          <span>- $ {{ descuentoPorEdad() }}</span>
-        </div>
-      }
       @if (descuentoPreventa() > 0) {
         <div class="linea-item descuento">
-          <span>Precio Especial Preventa (30% OFF)</span>
+          <span>Precio Especial Preventa ({{ porcentajePreventa() }}% OFF)</span>
           <div class="punteado"></div>
           <span>- $ {{ descuentoPreventa() }}</span>
         </div>
       }
       @if (descuentoComboDestacado() > 0) {
         <div class="linea-item descuento" style="color: #00ff00;">
-          <span>PROMO: Combo Destacado</span>
+          <span>PROMO: Combo Destacado (entradas incluidas)</span>
           <div class="punteado"></div>
           <span>- $ {{ descuentoComboDestacado() }}</span>
+        </div>
+      }
+      @if (descuento() > 0) {
+        <div class="linea-item descuento">
+          <span>Descuento 1ra compra ({{ supabase.descuentoGlobal() }}%)</span>
+          <div class="punteado"></div>
+          <span>- $ {{ descuento() }}</span>
+        </div>
+      }
+      @if (descuentoPorEdad() > 0) {
+        <div class="linea-item descuento">
+          <span>Descuento Mayores (+{{ supabase.edadMinima() }} años, {{ supabase.descuentoEdad() }}%)</span>
+          <div class="punteado"></div>
+          <span>- $ {{ descuentoPorEdad() }}</span>
         </div>
       }
 
@@ -210,6 +210,13 @@
     }
 
     <p><strong>Total Abonado:</strong> $ {{ totalAPagarFinal() }}</p>
+
+    @if (supabase.edadMinimaPelicula(carrito().pelicula) > 0) {
+      <div style="border: 2px solid #000; padding: 10px; margin: 15px 0; font-size: 13px;">
+        <p style="margin: 0 0 5px 0;"><strong>Película apta para mayores de {{ supabase.edadMinimaPelicula(carrito().pelicula) }} años.</strong></p>
+        <p style="margin: 0;"><strong>Aclaración:</strong> Si usted no cumple con la edad mínima solicitada por la película, debe ingresar con un adulto.</p>
+      </div>
+    }
     <hr>
     
     <div style="text-align: center; margin-top: 20px;">

@@ -14,13 +14,13 @@ export const routes: Routes = [
     path: 'admin',
     loadComponent: () => import('./components/panel-admin/panel-admin').then(m => m.PanelAdminComponent),
     canActivate: [roleGuard],
-    data: { roles: ['admin', 'facturacion', 'gerente_precios', 'controlador_cartelera'] }
+    data: { permisos: ['cartelera', 'precios', 'candy', 'facturacion'] }
   },
   {
     path: 'admin/modificar-peliculas',
     loadComponent: () => import('./components/admin-peliculas/admin-peliculas').then(m => m.AdminPeliculasComponent),
     canActivate: [roleGuard],
-    data: { roles: ['admin', 'controlador_cartelera'] }
+    data: { permisos: ['cartelera'] }
   },
   {
     path: 'peliculas/:id',
@@ -50,13 +50,13 @@ export const routes: Routes = [
     path: 'admin/modificar-candy',
     loadComponent: () => import('./components/modificar-candy/modificar-candy').then(m => m.ModificarCandyComponent),
     canActivate: [roleGuard],
-    data: { roles: ['admin', 'gerente_precios'] }
+    data: { permisos: ['candy'] }
   },
   {
     path: 'supervisor',
     loadComponent: () => import('./components/panel-supervisor/panel-supervisor').then(m => m.PanelSupervisorComponent),
     canActivate: [roleGuard],
-    data: { roles: ['admin', 'supervisor'] }
+    data: { permisos: ['salas'] }
   },
   {
     path: 'resumen',
@@ -64,17 +64,21 @@ export const routes: Routes = [
   },
     {
     path: 'graficos/vistas',
-    loadComponent: () => import('./components/graficos-admin/graficos-admin').then(m => m.GraficosAdminComponent)
+    loadComponent: () => import('./components/graficos-admin/graficos-admin').then(m => m.GraficosAdminComponent),
+    canActivate: [roleGuard],
+    data: { permisos: ['facturacion'] }
   },
     {
     path: 'graficos/ventas',
-    loadComponent: () => import('./components/graficos-admin/graficos-admin').then(m => m.GraficosAdminComponent)
+    loadComponent: () => import('./components/graficos-admin/graficos-admin').then(m => m.GraficosAdminComponent),
+    canActivate: [roleGuard],
+    data: { permisos: ['facturacion'] }
   },
   {
     path: 'empleado/validar',
     loadComponent: () => import('./components/validador-entradas/validador-entradas').then(m => m.ValidadorEntradasComponent),
     canActivate: [roleGuard],
-    data: { roles: ['admin', , 'empleado'] }
+    data: { permisos: ['validar'] }
   },
   {
     path: 'proximamente',
@@ -88,8 +92,7 @@ export const routes: Routes = [
     path: 'admin/propuestas',
     loadComponent: () => import('./components/admin-propuestas/admin-propuestas').then(m => m.AdminPropuestasComponent),
     canActivate: [roleGuard],
-    // Solo Admin y Controlador
-    data: { roles: ['admin', 'controlador_cartelera'] }
+    data: { permisos: ['cartelera'] }
   },
   {
     path: '',

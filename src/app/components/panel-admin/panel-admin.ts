@@ -53,7 +53,7 @@ export class PanelAdminComponent implements OnInit {
 
   peliculasEnCartelera: any[] = [];
   peliculaPreventaSeleccionada: any = null;
-  precioPreventaAsignado: number = 0;
+  porcentajePreventaAsignado: number = 0;
 
   logsActividad: any[] = [];
   cargandoLogs = false;
@@ -65,6 +65,13 @@ export class PanelAdminComponent implements OnInit {
   rolSeleccionado: string = '';
 
   filasDeEspera: any[] = [];
+
+  // Configurar permisos de roles
+  rolesConfigurables: any[] = [];
+  catalogoPermisos: any[] = [];
+  matrizPermisos: { [rol: string]: { [permiso: string]: boolean } } = {};
+  cargandoPermisosRoles = false;
+  guardandoPermisosRoles = false;
 
   async toggleAcordeon(menu: string) {
     if (this.menuAbierto === menu) {
@@ -86,6 +93,9 @@ export class PanelAdminComponent implements OnInit {
       }
       if (menu === 'salaEspera') {
         await this.cargarFilasDeEspera();
+      }
+      if (menu === 'configurarRoles') {
+        await this.cargarConfiguracionRoles();
       }
       if (menu === 'precioPreventa') {
         const todasLasPeliculas = await this.supabase.getPeliculas();
@@ -316,11 +326,13 @@ export class PanelAdminComponent implements OnInit {
         agrupado[fecha] = { total: 0, cantidad: 0 };
       }
       
+      const entradas = this.supabase.contarEntradas(t);   // 1 ticket con 4 butacas = 4 entradas
+
       agrupado[fecha].total += (t.total || 0);
-      agrupado[fecha].cantidad += 1; 
+      agrupado[fecha].cantidad += entradas;
 
       this.totalHistorico += (t.total || 0);
-      this.entradasHistoricas += 1;
+      this.entradasHistoricas += entradas;
     });
 
     this.reporteDiario = Object.keys(agrupado).map(fecha => ({
@@ -348,7 +360,7 @@ export class PanelAdminComponent implements OnInit {
       html2pdf().set(opcionesPdf).from(elemento).save();
     } 
     else if (formato === 'excel') {
-      let csv = 'Fecha;Transacciones (Tickets);Facturacion Total ($)\n';
+      let csv = 'Fecha;Entradas vendidas;Facturacion Total ($)\n';
       
       this.reporteDiario.forEach(fila => {
         csv += `${fila.fecha};${fila.cantidad};${fila.facturacion}\n`;
@@ -375,25 +387,35 @@ export class PanelAdminComponent implements OnInit {
   seleccionarPeliculaPreventa(event: any) {
     const id = event.target.value;
     this.peliculaPreventaSeleccionada = this.peliculasEnCartelera.find((p: any) => p.id == id);
-    
+
     if (this.peliculaPreventaSeleccionada) {
-      if (this.peliculaPreventaSeleccionada.precio_preventa) {
-        // Si ya tiene un precio guardado, lo mostramos
-        this.precioPreventaAsignado = this.peliculaPreventaSeleccionada.precio_preventa;
-      } else {
-        // Por defecto: 75% del precio de la entrada común
-        this.precioPreventaAsignado = this.precioComun * 0.75;
-      }
+      // Si ya tiene un porcentaje guardado lo mostramos; si no, 0 (sin descuento)
+      this.porcentajePreventaAsignado = Number(this.peliculaPreventaSeleccionada.descuento_preventa) || 0;
     }
-    
   }
 
-  async guardarPrecioPreventa() {
+  // Vista previa para que el admin vea cómo quedan los precios con el % elegido
+  precioConPreventa(precioLista: number): number {
+    return Math.round(precioLista * (1 - (Number(this.porcentajePreventaAsignado) || 0) / 100));
+  }
+
+  async guardarPorcentajePreventa() {
+    const porcentaje = Number(this.porcentajePreventaAsignado);
+    if (isNaN(porcentaje) || porcentaje < 0 || porcentaje > 100) {
+      this.alerta.mostrar('El descuento de preventa tiene que estar entre 0 y 100%.', 'error');
+      return;
+    }
+
     try {
-      await this.supabase.actualizarPrecioPreventa(this.peliculaPreventaSeleccionada.id, this.precioPreventaAsignado);
-      this.alerta.mostrar(`¡Precio de preventa actualizado a $${this.precioPreventaAsignado}!`, 'exito');
+      await this.supabase.actualizarDescuentoPreventa(
+        this.peliculaPreventaSeleccionada.id,
+        porcentaje,
+        this.peliculaPreventaSeleccionada.titulo
+      );
+      this.peliculaPreventaSeleccionada.descuento_preventa = porcentaje;
+      this.alerta.mostrar(`¡Descuento de preventa actualizado a ${porcentaje}%!`, 'exito');
     } catch (error) {
-      this.alerta.mostrar('Error al guardar el precio de preventa.', 'error');
+      this.alerta.mostrar('Error al guardar el descuento de preventa.', 'error');
     }
   }
 
@@ -447,6 +469,71 @@ export class PanelAdminComponent implements OnInit {
       } else {
         this.alerta.mostrar('Ocurrió un error al actualizar el rol.', 'error');
       }
+    }
+  }
+
+  // ===== CONFIGURAR PERMISOS DE ROLES =====
+
+  async cargarConfiguracionRoles() {
+    this.cargandoPermisosRoles = true;
+    this.cdr.detectChanges();
+
+    const [roles, catalogo, asignaciones] = await Promise.all([
+      this.supabase.getRoles(),
+      this.supabase.getCatalogoPermisos(),
+      this.supabase.getTodosLosRolPermisos()
+    ]);
+
+    this.rolesConfigurables = roles;
+    this.catalogoPermisos = catalogo;
+
+    // Armamos la matriz { rol: { permiso: true/false } } para las casillas
+    const matriz: { [rol: string]: { [permiso: string]: boolean } } = {};
+    for (const rol of roles) {
+      matriz[rol.nombre] = {};
+      for (const permiso of catalogo) matriz[rol.nombre][permiso.codigo] = false;
+    }
+    for (const fila of asignaciones) {
+      if (matriz[fila.rol]) matriz[fila.rol][fila.permiso] = true;
+    }
+    this.matrizPermisos = matriz;
+
+    this.cargandoPermisosRoles = false;
+    this.cdr.detectChanges();
+  }
+
+  togglePermisoRol(rol: string, permiso: string, event: Event) {
+    if (rol === 'admin') return;   // el Administrador General siempre tiene todo
+    this.matrizPermisos[rol][permiso] = (event.target as HTMLInputElement).checked;
+  }
+
+  async guardarPermisosRoles() {
+    const confirmar = await this.alerta.confirmar('¿Guardar los permisos de los roles? Los usuarios verán los cambios la próxima vez que inicien sesión o recarguen la página.');
+    if (!confirmar) return;
+
+    this.guardandoPermisosRoles = true;
+    this.cdr.detectChanges();
+
+    try {
+      let cambios = 0;
+      for (const rol of this.rolesConfigurables) {
+        if (rol.nombre === 'admin') continue;
+        const marcados = Object.keys(this.matrizPermisos[rol.nombre]).filter(p => this.matrizPermisos[rol.nombre][p]);
+        const resultado = await this.supabase.guardarPermisosDeRol(rol.nombre, marcados, rol.etiqueta);
+        cambios += resultado.agregados + resultado.quitados;
+      }
+
+      this.alerta.mostrar(
+        cambios > 0 ? '¡Permisos de los roles actualizados correctamente!' : 'No había cambios para guardar.',
+        cambios > 0 ? 'exito' : 'info'
+      );
+      await this.cargarConfiguracionRoles();
+    } catch (error) {
+      console.error('Error guardando permisos:', error);
+      this.alerta.mostrar('Hubo un error al guardar los permisos. Revisá que tengas rol de Administrador General.', 'error');
+    } finally {
+      this.guardandoPermisosRoles = false;
+      this.cdr.detectChanges();
     }
   }
 

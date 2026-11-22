@@ -2,13 +2,20 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { SupabaseService } from '../services/supabase';
 
+/**
+ * Guard de permisos.
+ * Cada ruta indica en data.permisos qué permisos habilitan la entrada (alcanza con tener UNO).
+ * Los permisos de cada rol se configuran desde el Panel Admin → "Configurar permisos de roles".
+ *
+ * Ejemplo en app.routes.ts:
+ *   canActivate: [roleGuard], data: { permisos: ['facturacion'] }
+ */
 export const roleGuard: CanActivateFn = async (route, state) => {
   const supabase = inject(SupabaseService);
   const router = inject(Router);
-  
-  // Leemos qué roles tienen permiso para entrar a la ruta que se está intentando abrir
-  const rolesPermitidos = route.data['roles'] as string[];
-  
+
+  const permisosRequeridos = (route.data['permisos'] || []) as string[];
+
   // Verificamos si hay una sesión activa
   const sesion = await supabase.obtenerSesion();
   if (!sesion?.user) {
@@ -16,16 +23,17 @@ export const roleGuard: CanActivateFn = async (route, state) => {
     return false;
   }
 
+  // Traemos el perfil (y con él, los permisos de su rol) si todavía no está en memoria
   if (!supabase.usuarioActual) {
     await supabase.getPerfilUsuario(sesion.user.id);
-  }
-
-  const miRol = supabase.rolDelUsuario; 
-
-  if (rolesPermitidos.includes(miRol)) {   //Comprobamos si el rol coincide con los permitidos
-    return true; 
   } else {
-    router.navigate(['/home']);
-    return false;
+    await supabase.cargarPermisos();
   }
+
+  if (supabase.tieneAlgunPermiso(permisosRequeridos)) {
+    return true;
+  }
+
+  router.navigate(['/home']);
+  return false;
 };

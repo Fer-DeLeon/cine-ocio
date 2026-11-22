@@ -33,89 +33,103 @@ export class ResumenCompraComponent implements OnInit {
   ticketGeneradoId = signal<string | null>(null);
   procesandoCompra = signal<boolean>(false);
 
+  // ===================== PRECIOS Y DESCUENTOS =====================
+  // Orden de aplicación:
+  //   1) Precio de lista de cada butaca (común / VIP / accesible)
+  //   2) Preventa: porcentaje configurado por película, se aplica a CADA tipo de butaca
+  //   3) Combo destacado: las entradas quedan incluidas en el precio fijo del combo
+  //   4) Cupones (1ra compra y mayores de X años): sobre lo que realmente se paga por las entradas
+  //   5) Canjes de puntos y crédito: al final, sobre el total
+
+  // 1) Subtotales a precio de lista
   subtotalComunes = computed(() => this.carrito().entradasComunes * this.carrito().precioComun);
   subtotalVip = computed(() => this.carrito().entradasVip * this.carrito().precioVip);
   subtotalDisca = computed(() => (this.carrito().entradasDisca || 0) * (this.carrito().precioDisca || 0));
+  subtotalEntradas = computed(() => this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca());
 
+  esCombo = computed(() => this.carrito().candy.some(c => c.id === 'combo_destacado_1'));
+
+  // 2) Preventa
+  enPreventa = computed(() => {
+    const peli = this.carrito().pelicula;
+    if (!peli?.fecha_estreno) return false;
+    const fechaEstreno = new Date(peli.fecha_estreno + 'T00:00:00');
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    return fechaEstreno > hoy;
+  });
+
+  porcentajePreventa = computed(() => {
+    if (!this.enPreventa() || this.esCombo()) return 0;   // el combo ya tiene precio fijo
+    const pct = Number(this.carrito().pelicula?.descuento_preventa) || 0;
+    return Math.min(Math.max(pct, 0), 100);
+  });
+
+  descuentoPreventa = computed(() => Math.round(this.subtotalEntradas() * this.porcentajePreventa() / 100));
+
+  // 3) Combo destacado: las entradas no se cobran aparte (están dentro del precio del combo)
+  descuentoComboDestacado = computed(() => this.esCombo() ? this.subtotalEntradas() : 0);
+
+  // Lo que efectivamente se cobra por las entradas antes de cupones
+  totalEntradasSinCupones = computed(() =>
+    Math.max(this.subtotalEntradas() - this.descuentoPreventa() - this.descuentoComboDestacado(), 0)
+  );
+
+  // 4) Cupones: se calculan sobre lo que realmente se paga por las entradas
   descuento = computed(() => {
-    if (this.esPrimeraCompra()) {
-      return (this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca()) * (this.supabase.descuentoGlobal() / 100);
-    }
-    return 0;
+    if (!this.esPrimeraCompra()) return 0;
+    return Math.round(this.totalEntradasSinCupones() * this.supabase.descuentoGlobal() / 100);
   });
 
   descuentoPorEdad = computed(() => {
     if (this.edadUsuario() >= this.supabase.edadMinima() && this.supabase.descuentoEdad() > 0) {
-      return (this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca()) * (this.supabase.descuentoEdad() / 100);
+      return Math.round(this.totalEntradasSinCupones() * this.supabase.descuentoEdad() / 100);
     }
     return 0;
   });
 
-  descuentoPreventa = computed(() => {
-    const peli = this.carrito().pelicula;
-    if (peli && peli.fecha_estreno) {
-      const fechaEstreno = new Date(peli.fecha_estreno + 'T00:00:00');
-      const hoy = new Date();
-      hoy.setHours(0, 0, 0, 0);
-      
-      if (fechaEstreno > hoy) {
-        const precioPrev = peli.precio_preventa || (this.supabase.precioComun() * 0.75);
-        const costoNormal = this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca();
-        const totalEntradas = this.carrito().entradasComunes + this.carrito().entradasVip + (this.carrito().entradasDisca || 0);
-        const costoConPreventa = totalEntradas * precioPrev;
-        
-        return costoNormal - costoConPreventa; 
-      }
-    }
-    return 0;
-  });
-
-  descuentoComboDestacado = computed(() => {
-    const totalEntradas = this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca();
-    const tieneCombo = this.carrito().candy.some(c => c.id === 'combo_destacado_1');
-    
-    if (tieneCombo) {
-      return totalEntradas; 
-    }
-    return 0;
-  });
-
-  totalEntradas = computed(() => {
-    let bruto = this.subtotalComunes() + this.subtotalVip() + this.subtotalDisca();
-    let final = bruto - this.descuentoComboDestacado();
-    return final > 0 ? final : 0;
-  });
+  // Total de entradas con TODOS los descuentos aplicados (nunca negativo)
+  totalEntradas = computed(() =>
+    Math.max(this.totalEntradasSinCupones() - this.descuento() - this.descuentoPorEdad(), 0)
+  );
 
   totalCandy = computed(() => this.carrito().candy.reduce((total, p) => total + (p.precio * p.cantidad), 0));
-  totalGeneral = computed(() => {
-    const bruto = this.totalEntradas() + this.totalCandy();
-    return bruto - this.descuento() - this.descuentoPorEdad() - this.descuentoPreventa();
-  });
+  totalGeneral = computed(() => this.totalEntradas() + this.totalCandy());
+
+  // Precio real de UNA entrada de cada tipo (con preventa y cupones), para que el canje
+  // de puntos descuente exactamente lo que esa entrada cuesta en esta compra.
+  private precioRealEntrada(precioLista: number): number {
+    const conPreventa = precioLista * (1 - this.porcentajePreventa() / 100);
+    const base = this.totalEntradasSinCupones();
+    const factorCupones = base > 0 ? this.totalEntradas() / base : 0;
+    return Math.round(conPreventa * factorCupones);
+  }
 
   opcionesCanje = computed(() => {
     const opciones = [];
-    if (this.carrito().entradasComunes > 0) {
-      opciones.push({ 
-        id: 'e_comun', 
-        nombre: '1 Entrada Común', 
-        puntos: this.supabase.obtenerPuntosDeEntrada('comun'), 
-        descuentoPesos: this.carrito().precioComun 
+    const puedeCanjearEntradas = !this.esCombo();   // en el combo las entradas ya están incluidas
+    if (puedeCanjearEntradas && this.carrito().entradasComunes > 0) {
+      opciones.push({
+        id: 'e_comun',
+        nombre: '1 Entrada Común',
+        puntos: this.supabase.obtenerPuntosDeEntrada('comun'),
+        descuentoPesos: this.precioRealEntrada(this.carrito().precioComun)
       });
     }
-    if (this.carrito().entradasVip > 0) {
-      opciones.push({ 
-        id: 'e_vip', 
-        nombre: '1 Entrada VIP', 
-        puntos: this.supabase.obtenerPuntosDeEntrada('vip'), 
-        descuentoPesos: this.carrito().precioVip 
+    if (puedeCanjearEntradas && this.carrito().entradasVip > 0) {
+      opciones.push({
+        id: 'e_vip',
+        nombre: '1 Entrada VIP',
+        puntos: this.supabase.obtenerPuntosDeEntrada('vip'),
+        descuentoPesos: this.precioRealEntrada(this.carrito().precioVip)
       });
     }
-    if (this.carrito().entradasDisca > 0) {
-      opciones.push({ 
-        id: 'e_disca', 
-        nombre: '1 Entrada Discapacitado', 
-        puntos: this.supabase.obtenerPuntosDeEntrada('disca'), 
-        descuentoPesos: this.carrito().precioDisca 
+    if (puedeCanjearEntradas && this.carrito().entradasDisca > 0) {
+      opciones.push({
+        id: 'e_disca',
+        nombre: '1 Entrada Discapacitado',
+        puntos: this.supabase.obtenerPuntosDeEntrada('disca'),
+        descuentoPesos: this.precioRealEntrada(this.carrito().precioDisca)
       });
     }
     this.carrito().candy.forEach(item => {
@@ -254,73 +268,92 @@ export class ResumenCompraComponent implements OnInit {
     }
     this.procesandoCompra.set(true);
 
-    const datosBD = {
+    const funcion = {
       pelicula: carritoGuardado.pelicula.titulo,
-      total: this.totalAPagarFinal(), 
+      dia: carritoGuardado.dia,
+      horario: carritoGuardado.horario,
+      sala: carritoGuardado.sala || 'Sala 1'
+    };
+    const butacas = carritoGuardado.asientosSeleccionados;
+
+    // PASO 1: Reservar las butacas ANTES de crear el ticket.
+    // La base tiene una restricción UNIQUE por (función + butaca): si otra persona
+    // compró alguna de estas butacas un instante antes, el insert falla con el código 23505
+    // y no se cobra nada.
+    try {
+      await this.supabase.ocuparAsientos(funcion, butacas);
+    } catch (error: any) {
+      this.procesandoCompra.set(false);
+      if (error?.code === '23505') {
+        this.alerta.mostrar('Una o más de las butacas que elegiste acaban de ser compradas por otra persona. Por favor, elegí otras.', 'error');
+        this.router.navigate(['/sala-cine']);
+      } else {
+        console.error('Error al reservar las butacas:', error);
+        this.alerta.mostrar('No se pudieron reservar las butacas. Intentá nuevamente.', 'error');
+      }
+      return;
+    }
+
+    // PASO 2: Con las butacas ya aseguradas, creamos el ticket.
+    const datosBD = {
+      pelicula: funcion.pelicula,
+      total: this.totalAPagarFinal(),
       usado: false,
       estado: 'activo',
       usuario_id: this.usuarioLogueadoId(),
-      fecha_funcion: carritoGuardado.dia,  
-      horario: carritoGuardado.horario,
+      fecha_funcion: funcion.dia,
+      horario: funcion.horario,
       candy: carritoGuardado.candy,
-      sala: carritoGuardado.sala || 'Sala 1',
-      butacas: carritoGuardado.asientosSeleccionados.join(', ')
+      sala: funcion.sala,
+      butacas: butacas.join(', ')
     };
 
     const idGenerado = await this.supabase.generarTicketBd(datosBD);
 
-    if (idGenerado) {
-      try {
-        const compraAgrupada = {
-          pelicula: carritoGuardado.pelicula.titulo,
-          dia: carritoGuardado.dia,
-          horario: carritoGuardado.horario,
-          sala: carritoGuardado.sala || 'Sala 1',
-          butaca_id: carritoGuardado.asientosSeleccionados.join(', ')
-        };
-
-        await this.supabase.ocuparAsientos([compraAgrupada]);
-
-        await this.supabase.Sup.from('lista_espera')
-          .update({ estado: 'comprado' })
-          .eq('usuario_id', this.usuarioLogueadoId())
-          .eq('pelicula', carritoGuardado.pelicula.titulo)
-          .eq('dia', carritoGuardado.dia)
-          .eq('horario', carritoGuardado.horario)
-          .eq('sala', carritoGuardado.sala)
-          .eq('estado', 'notificado');
-          
-      } catch (error) {
-        console.error('Error al guardar las butacas:', error);
-      }
-
-      this.ticketGeneradoId.set(idGenerado);
-      if (this.usuarioLogueadoId()) {
-        const uid = this.usuarioLogueadoId()!;
-        const puntosGastados = this.puntosUsadosTotal();
-        const creditoGastado = this.creditoAplicado();
-        
-        if (puntosGastados > 0 || creditoGastado > 0) {
-          await this.supabase.descontarSaldos(uid, puntosGastados, creditoGastado);
-        }
-
-        if (this.itemsCanjeados().length > 0) {
-          for (let item of this.itemsCanjeados()) {
-            await this.supabase.registrarHistorialPuntos(uid, 'canjeado', item.puntos, `Canje por ${item.nombre}`);
-          }
-        }
-
-        const totalPagadoEnPesos = this.totalAPagarFinal();
-        if (totalPagadoEnPesos > 0) {
-          await this.supabase.sumarPuntosUsuario(uid, totalPagadoEnPesos);
-          await this.supabase.registrarHistorialPuntos(uid, 'ganado', totalPagadoEnPesos, `Suma por compra de entradas (${datosBD.pelicula})`);
-        }
-      }
-      this.procesandoCompra.set(false);
-
-    } else {
+    // Si el ticket falla, devolvemos las butacas para no dejarlas ocupadas sin dueño.
+    if (!idGenerado) {
+      await this.supabase.liberarAsientos(funcion, butacas);
       this.alerta.mostrar('Hubo un error al procesar el pago.', 'error');
       this.procesandoCompra.set(false);
+      return;
     }
+
+    // PASO 3: Si venía de la lista de espera, marcamos su turno como usado.
+    try {
+      await this.supabase.Sup.from('lista_espera')
+        .update({ estado: 'comprado' })
+        .eq('usuario_id', this.usuarioLogueadoId())
+        .eq('pelicula', funcion.pelicula)
+        .eq('dia', funcion.dia)
+        .eq('horario', funcion.horario)
+        .eq('sala', funcion.sala)
+        .eq('estado', 'notificado');
+    } catch (error) {
+      console.error('Error actualizando la lista de espera:', error);
+    }
+
+    this.ticketGeneradoId.set(idGenerado);
+    if (this.usuarioLogueadoId()) {
+      const uid = this.usuarioLogueadoId()!;
+      const puntosGastados = this.puntosUsadosTotal();
+      const creditoGastado = this.creditoAplicado();
+      
+      if (puntosGastados > 0 || creditoGastado > 0) {
+        await this.supabase.descontarSaldos(uid, puntosGastados, creditoGastado);
+      }
+
+      if (this.itemsCanjeados().length > 0) {
+        for (let item of this.itemsCanjeados()) {
+          await this.supabase.registrarHistorialPuntos(uid, 'canjeado', item.puntos, `Canje por ${item.nombre}`);
+        }
+      }
+
+      const totalPagadoEnPesos = this.totalAPagarFinal();
+      if (totalPagadoEnPesos > 0) {
+        await this.supabase.sumarPuntosUsuario(uid, totalPagadoEnPesos);
+        await this.supabase.registrarHistorialPuntos(uid, 'ganado', totalPagadoEnPesos, `Suma por compra de entradas (${datosBD.pelicula})`);
+      }
+    }
+    this.procesandoCompra.set(false);
   }
 }
