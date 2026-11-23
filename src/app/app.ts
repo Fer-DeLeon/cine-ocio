@@ -77,6 +77,7 @@ export class App implements OnInit {
   async cerrarSesion() {
     await this.supabase.cerrarSesion();
     this.menuAbierto = false;
+    this.router.navigate(['/login']);
   }
 
   async cargarProximoEstreno() {

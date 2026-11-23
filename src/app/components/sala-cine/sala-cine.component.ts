@@ -304,6 +304,36 @@ export class SalaCineComponent implements OnInit, OnDestroy {
     this.location.back();
   }
 
+  // ===== Herramienta de prueba: solo el Administrador General =====
+  // Sirve para agotar una función de un clic y probar la lista de espera.
+  get esAdministrador(): boolean {
+    return this.supabase.rolDelUsuario === 'admin';
+  }
+
+  get todasSeleccionadas(): boolean {
+    const libres = this.mapaDelCine.flatMap(fila => [...fila.izquierda, ...fila.centro, ...fila.derecha])
+      .filter(b => b.estado !== 'ocupada');
+    return libres.length > 0 && libres.every(b => b.estado === 'seleccionada');
+  }
+
+  seleccionarTodasLasButacas() {
+    if (!this.esAdministrador) return;
+
+    const todas = this.mapaDelCine.flatMap(fila => [...fila.izquierda, ...fila.centro, ...fila.derecha]);
+
+    if (this.todasSeleccionadas) {
+      // Si ya estaban todas, el botón las deselecciona
+      todas.filter(b => b.estado === 'seleccionada').forEach(b => b.estado = 'disponible');
+      this.butacasSeleccionadas.set([]);
+    } else {
+      todas.filter(b => b.estado === 'disponible').forEach(b => b.estado = 'seleccionada');
+      this.butacasSeleccionadas.set(todas.filter(b => b.estado === 'seleccionada'));
+    }
+
+    this.tieneButacaVip = this.butacasSeleccionadas().some(b => b.tipo === 'vip');
+    this.cdr.detectChanges();
+  }
+
   toggleButaca(butaca: Butaca) {
     if (butaca.estado === 'ocupada') return;
 

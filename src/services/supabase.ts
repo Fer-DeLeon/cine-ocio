@@ -75,24 +75,35 @@ export class SupabaseService {
     }
   }
 
-  async actualizarDescuentoGlobal(nuevoDescuento: number) {
-    const { error } = await this.supabase.from('configuraciones').update({ descuento_primera_compra: nuevoDescuento }).eq('id', 1);
+  /**
+   * Supabase NO devuelve error cuando una política RLS bloquea un UPDATE: simplemente modifica 0 filas.
+   * Por eso pedimos las filas modificadas con .select() y, si no vino ninguna, lo tratamos como error.
+   */
+  private verificarGuardado(data: any[] | null, error: any) {
     if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error('No se guardó ningún cambio: no tenés permiso para modificar esto (revisar políticas RLS).');
+    }
+  }
+
+  async actualizarDescuentoGlobal(nuevoDescuento: number) {
+    const { data, error } = await this.supabase.from('configuraciones').update({ descuento_primera_compra: nuevoDescuento }).eq('id', 1).select('id');
+    this.verificarGuardado(data, error);
     await this.registrarActividad(`Cambió el descuento de 1ra compra a ${nuevoDescuento}%`);
     this.descuentoGlobal.set(nuevoDescuento);
   }
 
   async actualizarDescuentoEdad(porcentaje: number, edad: number) {
-    const { error } = await this.supabase.from('configuraciones').update({ descuento_edad: porcentaje, edad_minima: edad }).eq('id', 1);
-    if (error) throw error;
+    const { data, error } = await this.supabase.from('configuraciones').update({ descuento_edad: porcentaje, edad_minima: edad }).eq('id', 1).select('id');
+    this.verificarGuardado(data, error);
     await this.registrarActividad(`Cambió el descuento por edad a ${porcentaje}% para mayores de ${edad}`);
     this.descuentoEdad.set(porcentaje);
     this.edadMinima.set(edad);
   }
 
   async actualizarPreciosEntradas(datos: any) {
-    const { error } = await this.supabase.from('configuraciones').update(datos).eq('id', 1);
-    if (error) throw error;
+    const { data, error } = await this.supabase.from('configuraciones').update(datos).eq('id', 1).select('id');
+    this.verificarGuardado(data, error);
     await this.registrarActividad(`Actualizó los precios generales de las entradas`);
     this.precioComun.set(datos.precio_comun);
     this.puntosComun.set(datos.puntos_comun);
@@ -103,8 +114,8 @@ export class SupabaseService {
   }
 
   async actualizarPrecioCombo(nuevoPrecio: number) {
-    const { error } = await this.supabase.from('configuraciones').update({ precio_combo_destacado: nuevoPrecio }).eq('id', 1);
-    if (error) throw error;
+    const { data, error } = await this.supabase.from('configuraciones').update({ precio_combo_destacado: nuevoPrecio }).eq('id', 1).select('id');
+    this.verificarGuardado(data, error);
     this.precioComboDestacado.set(nuevoPrecio);
     await this.registrarActividad(`Modificó el precio del combo destacado a $${nuevoPrecio}`);
   }
@@ -350,14 +361,18 @@ export class SupabaseService {
 
   async agregarProductoCandy(producto: any) {
     const { error } = await this.supabase.from('productos_candy').insert([producto]);
-    if (error) throw error;
+    if (error) {
+      console.error('Error de Supabase al agregar producto:', error);
+      throw error;
+    }
     await this.registrarActividad(`Agregó un nuevo producto al Candy: ${producto.nombre}`);
     return true;
   }
 
   async actualizarProductoCandy(id: number, producto: any) {
-    const { error } = await this.supabase.from('productos_candy').update(producto).eq('id', id);
+    const { data, error } = await this.supabase.from('productos_candy').update(producto).eq('id', id).select('id');
     if (error) throw error;
+    if (!data || data.length === 0) throw new Error('No se modificó ningún producto (revisar permisos RLS de productos_candy).');
     await this.registrarActividad(`Modificó el producto del Candy ID: ${id}`);
     return true;
   }
@@ -657,12 +672,22 @@ export class SupabaseService {
         return { exito: false, mensaje: '¡ALERTA! Esta entrada YA FUE USADA anteriormente.' };
       }
 
-      const { error: errorUpdate } = await this.supabase
+      // Solo marca la entrada si TODAVÍA no estaba usada (.eq('usado', false)).
+      // Así, si dos empleados escanean la misma entrada a la vez, solo uno la valida.
+      // El .select() devuelve las filas modificadas: si vuelve vacío, NO se validó
+      // (ya estaba usada, o las políticas RLS bloquearon el UPDATE sin dar error).
+      const { data: actualizados, error: errorUpdate } = await this.supabase
         .from('tickets')
         .update({ usado: true })
-        .eq('id', ticketId);
+        .eq('id', ticketId)
+        .or('usado.is.null,usado.eq.false')
+        .select('id');
 
       if (errorUpdate) throw errorUpdate;
+
+      if (!actualizados || actualizados.length === 0) {
+        return { exito: false, mensaje: 'No se pudo validar la entrada: ya fue usada o no tenés permiso para validar.' };
+      }
       await this.registrarActividad(`Validó el QR de la entrada #${ticketId}`);
 
       return { exito: true, mensaje: 'Entrada validada correctamente. ¡Puede ingresar!', ticket: ticket };
@@ -756,8 +781,8 @@ export class SupabaseService {
   }
 
   async actualizarDescuentoPreventa(peliculaId: string, porcentaje: number, titulo: string) {
-    const { error } = await this.supabase.from('peliculas').update({ descuento_preventa: porcentaje }).eq('id', peliculaId);
-    if (error) throw error;
+    const { data, error } = await this.supabase.from('peliculas').update({ descuento_preventa: porcentaje }).eq('id', peliculaId).select('id');
+    this.verificarGuardado(data, error);
     await this.registrarActividad(`Fijó el descuento de preventa de "${titulo}" en ${porcentaje}%`);
     return true;
   }
