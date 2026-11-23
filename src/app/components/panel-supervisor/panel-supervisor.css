@@ -313,7 +313,8 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-/* ===== Fechas del cronograma (sin calendario) ===== */
+
+
 .btn-fecha {
   width: 100%;
   background-color: #2a2a2a;

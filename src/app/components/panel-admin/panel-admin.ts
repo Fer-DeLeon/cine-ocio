@@ -480,8 +480,6 @@ export class PanelAdminComponent implements OnInit {
     }
   }
 
-  // ===== CONFIGURAR PERMISOS DE ROLES =====
-
   async cargarConfiguracionRoles() {
     this.cargandoPermisosRoles = true;
     this.cdr.detectChanges();

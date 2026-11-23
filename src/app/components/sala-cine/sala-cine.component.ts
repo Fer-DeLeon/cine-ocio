@@ -173,7 +173,6 @@ export class SalaCineComponent implements OnInit, OnDestroy {
           const idAsiento = `${letra}${numeroButacaGlobal}`;
           let estaOcupada = this.asientosOcupadosDb.includes(idAsiento);
           
-          // ---> CANDADO SEGURO MÚLTIPLE (CORREGIDO) <---
           // Si la butaca está libre, PERO hay usuarios notificados, Y yo NO soy uno de ellos -> la veo ocupada.
           if (!estaOcupada && this.turnosBloqueoIds.length > 0 && !this.turnosBloqueoIds.includes(this.usuarioActualId!)) {
             estaOcupada = true;
@@ -304,7 +303,6 @@ export class SalaCineComponent implements OnInit, OnDestroy {
     this.location.back();
   }
 
-  // ===== Herramienta de prueba: solo el Administrador General =====
   // Sirve para agotar una función de un clic y probar la lista de espera.
   get esAdministrador(): boolean {
     return this.supabase.rolDelUsuario === 'admin';

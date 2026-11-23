@@ -2,14 +2,6 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { SupabaseService } from '../services/supabase';
 
-/**
- * Guard de permisos.
- * Cada ruta indica en data.permisos qué permisos habilitan la entrada (alcanza con tener UNO).
- * Los permisos de cada rol se configuran desde el Panel Admin → "Configurar permisos de roles".
- *
- * Ejemplo en app.routes.ts:
- *   canActivate: [roleGuard], data: { permisos: ['facturacion'] }
- */
 export const roleGuard: CanActivateFn = async (route, state) => {
   const supabase = inject(SupabaseService);
   const router = inject(Router);

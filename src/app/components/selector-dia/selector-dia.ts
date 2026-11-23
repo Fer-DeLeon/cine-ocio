@@ -2,24 +2,14 @@ import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from
 import { CommonModule } from '@angular/common';
 
 interface DiaBoton {
-  iso: string;          // 'YYYY-MM-DD'
-  diaSemana: string;    // 'JUE'
-  numero: number;       // 26
-  mes: string;          // 'NOV'
+  iso: string;          
+  diaSemana: string;    
+  numero: number;       
+  mes: string;          
   deshabilitado: boolean;
   esHoy: boolean;
 }
 
-/**
- * Selector de días SIN calendario ni scroll (pedido del cliente en el mail del 28/02).
- * Muestra una semana como botones y flechas para pasar de semana.
- *
- * Uso (two-way binding, igual que ngModel):
- *   <app-selector-dia [(valor)]="fecha"></app-selector-dia>
- *   <app-selector-dia [valor]="x" (valorChange)="x = $event" [minimo]="otraFecha" [permitirVacio]="true"></app-selector-dia>
- *
- * Los valores son strings 'YYYY-MM-DD' (el mismo formato que usaba <input type="date">).
- */
 @Component({
   selector: 'app-selector-dia',
   standalone: true,
@@ -28,16 +18,12 @@ interface DiaBoton {
   styleUrl: './selector-dia.css'
 })
 export class SelectorDiaComponent implements OnChanges {
-  /** Día elegido ('YYYY-MM-DD') o null. */
   @Input() valor: string | null = null;
   @Output() valorChange = new EventEmitter<string | null>();
 
-  /** Primer día que se puede elegir. Por defecto: hoy. */
   @Input() minimo: string | null = null;
-  /** Último día que se puede elegir (opcional). */
   @Input() maximo: string | null = null;
 
-  /** Muestra la opción para dejar el día vacío (ej: fecha de fin "sin fecha"). */
   @Input() permitirVacio = false;
   @Input() textoVacio = 'Sin fecha';
 
@@ -48,9 +34,7 @@ export class SelectorDiaComponent implements OnChanges {
   private formatoTitulo = new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'numeric' });
 
   ngOnChanges(cambios: SimpleChanges) {
-    // Al recibir un valor (o un mínimo nuevo) arrancamos mostrando la semana de ese día
     if (cambios['valor'] || cambios['minimo']) {
-      // Si el día elegido ya está a la vista, no movemos la semana (evita que "salte" al hacer clic)
       if (this.valor && this.estaVisible(this.valor) && this.inicioSemana >= this.fechaMinima()) return;
 
       const base = this.valor ? this.desdeIso(this.valor) : this.fechaMinima();
@@ -58,7 +42,6 @@ export class SelectorDiaComponent implements OnChanges {
     }
   }
 
-  // ---------- Datos para el template ----------
 
   get dias(): DiaBoton[] {
     const hoyIso = this.aIso(this.hoy());
@@ -84,7 +67,6 @@ export class SelectorDiaComponent implements OnChanges {
     return texto.charAt(0).toUpperCase() + texto.slice(1);
   }
 
-  /** Texto corto de una fecha 'YYYY-MM-DD' → 'JUE 26 NOV'. Sirve para mostrarla en otros componentes. */
   static formatear(iso: string | null | undefined, textoVacio = 'Sin fecha'): string {
     if (!iso) return textoVacio;
     const [anio, mes, dia] = iso.slice(0, 10).split('-').map(Number);
@@ -105,8 +87,6 @@ export class SelectorDiaComponent implements OnChanges {
     ultimoVisible.setDate(ultimoVisible.getDate() + 6);
     return ultimoVisible < this.desdeIso(this.maximo);
   }
-
-  // ---------- Acciones ----------
 
   semanaAnterior() {
     if (!this.puedeRetroceder) return;
@@ -132,8 +112,6 @@ export class SelectorDiaComponent implements OnChanges {
     this.valor = null;
     this.valorChange.emit(null);
   }
-
-  // ---------- Utilidades de fecha (en hora LOCAL, no UTC) ----------
 
   private hoy(): Date {
     const d = new Date();

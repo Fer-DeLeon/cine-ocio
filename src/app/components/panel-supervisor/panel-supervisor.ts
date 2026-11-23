@@ -36,12 +36,10 @@ export class PanelSupervisorComponent implements OnInit {
   mensajeExito = signal<boolean>(false);
 
   fechaCancelacion = signal<string>(this.hoyIso());
-
-  // Cronograma: qué fecha se está editando (fila + campo). Se despliega el selector debajo de la fila.
   editandoRef: any = null;
   editandoCampo: 'fecha_inicio' | 'fecha_fin' | null = null;
 
-  /** Hoy en formato 'YYYY-MM-DD' en hora LOCAL (toISOString usa UTC y después de las 21 hs daba "mañana"). */
+  /** Hoy en formato 'YYYY-MM-DD' en hora LOCAL. */
   hoyIso(): string {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

@@ -158,12 +158,10 @@
   align-items: center;
 }
 
-/* Separa la tarjeta de validación del buscador de arriba */
 .resultado-tarjeta {
   margin-top: 30px; 
 }
 
-/* Estilos para el nuevo botón OK */
 .btn-ok {
   background-color: var(--ochre-light, #d8af0c);
   color: black;

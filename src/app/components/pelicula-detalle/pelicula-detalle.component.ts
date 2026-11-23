@@ -37,7 +37,6 @@ export class PeliculaDetalleComponent implements OnInit {
 
   diasDisponibles: { valor: Date, formatoTexto: string }[] = [];
 
-  // Preventa: la venta abre DIAS_PREVENTA días antes del estreno
   ventaHabilitada = true;
   fechaAperturaVenta = '';
   diaSeleccionado: Date | null = null;
@@ -53,7 +52,6 @@ export class PeliculaDetalleComponent implements OnInit {
       this.pelicula = await this.supabase.getPeliculaById(idNumerico as any);
       
         if (this.pelicula) {
-        // --- NUEVO: Obtener funciones canceladas para esta película ---
         const { data: canceladas } = await this.supabase.Sup
           .from('funciones_canceladas')
           .select('*')
@@ -190,8 +188,7 @@ export class PeliculaDetalleComponent implements OnInit {
         }
       });
 
-      // 0. FILTRO DE VIGENCIA: el horario solo se ofrece entre su "día de comienzo" y su "día final"
-      //    (los que configura el supervisor en el cronograma). Sin fecha = sin límite.
+
       if (this.diaSeleccionado) {
         const d = this.diaSeleccionado;
         const diaIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

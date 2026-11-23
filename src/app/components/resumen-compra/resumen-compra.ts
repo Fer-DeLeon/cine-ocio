@@ -33,14 +33,6 @@ export class ResumenCompraComponent implements OnInit {
   ticketGeneradoId = signal<string | null>(null);
   procesandoCompra = signal<boolean>(false);
 
-  // ===================== PRECIOS Y DESCUENTOS =====================
-  // Orden de aplicación:
-  //   1) Precio de lista de cada butaca (común / VIP / accesible)
-  //   2) Preventa: porcentaje configurado por película, se aplica a CADA tipo de butaca
-  //   3) Combo destacado: las entradas quedan incluidas en el precio fijo del combo
-  //   4) Cupones (1ra compra y mayores de X años): sobre lo que realmente se paga por las entradas
-  //   5) Canjes de puntos y crédito: al final, sobre el total
-
   // 1) Subtotales a precio de lista
   subtotalComunes = computed(() => this.carrito().entradasComunes * this.carrito().precioComun);
   subtotalVip = computed(() => this.carrito().entradasVip * this.carrito().precioVip);
@@ -96,8 +88,7 @@ export class ResumenCompraComponent implements OnInit {
   totalCandy = computed(() => this.carrito().candy.reduce((total, p) => total + (p.precio * p.cantidad), 0));
   totalGeneral = computed(() => this.totalEntradas() + this.totalCandy());
 
-  // Precio real de UNA entrada de cada tipo (con preventa y cupones), para que el canje
-  // de puntos descuente exactamente lo que esa entrada cuesta en esta compra.
+
   private precioRealEntrada(precioLista: number): number {
     const conPreventa = precioLista * (1 - this.porcentajePreventa() / 100);
     const base = this.totalEntradasSinCupones();
@@ -276,10 +267,7 @@ export class ResumenCompraComponent implements OnInit {
     };
     const butacas = carritoGuardado.asientosSeleccionados;
 
-    // PASO 1: Reservar las butacas ANTES de crear el ticket.
-    // La base tiene una restricción UNIQUE por (función + butaca): si otra persona
-    // compró alguna de estas butacas un instante antes, el insert falla con el código 23505
-    // y no se cobra nada.
+
     try {
       await this.supabase.ocuparAsientos(funcion, butacas);
     } catch (error: any) {

@@ -120,13 +120,13 @@
 .header-panel {
   display: flex;
   align-items: center;
-  justify-content: center; /* Centra el título en el medio de la pantalla */
+  justify-content: center; 
   width: 100%;
-  position: relative; /* Nos permite anclar el botón a la izquierda independientemente del texto */
+  position: relative;
   margin-bottom: 30px;
 }
 
-/* Clava el botón a la izquierda sin importar dónde esté el título */
+
 .header-panel app-boton-volver {
   position: absolute;
   left: 0;
@@ -134,5 +134,5 @@
 
 .titulo-caja {
   margin: 0; 
-  text-transform: uppercase; /* Opcional: lo pone en mayúsculas para que quede igual a "PANEL DE ADMINISTRACIÓN" */
+  text-transform: uppercase;
 }

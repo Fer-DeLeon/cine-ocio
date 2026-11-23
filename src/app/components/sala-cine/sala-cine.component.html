@@ -75,7 +75,8 @@
       <button class="btn-volver" (click)="volver()">
         Volver
       </button>
-      <!-- Solo Administrador General y fuera del combo: seleccionar todas (para probar la lista de espera) -->
+      
+      <!-- Seleccionar todas -->
       @if (esAdministrador && !esPromoCombo) {
         <button class="btn-volver" style="border-color: #cda434; color: #cda434;" (click)="seleccionarTodasLasButacas()">
           {{ todasSeleccionadas ? 'Deseleccionar todas' : 'Seleccionar todas' }}

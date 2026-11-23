@@ -75,10 +75,7 @@ export class SupabaseService {
     }
   }
 
-  /**
-   * Supabase NO devuelve error cuando una política RLS bloquea un UPDATE: simplemente modifica 0 filas.
-   * Por eso pedimos las filas modificadas con .select() y, si no vino ninguna, lo tratamos como error.
-   */
+
   private verificarGuardado(data: any[] | null, error: any) {
     if (error) throw error;
     if (!data || data.length === 0) {
@@ -178,11 +175,6 @@ export class SupabaseService {
     return this.usuarioActual?.rol || 'cliente';
   }
 
-
-  // ROLES Y PERMISOS
-  // Los permisos de cada rol se guardan en la tabla rol_permisos y el admin los edita desde el panel.
-  // El Administrador General siempre tiene todos (no se puede quitar desde la pantalla).
-  /** Cuántos días antes del estreno se abre la venta (preventa). */
   static readonly DIAS_PREVENTA = 7;
 
   static readonly TODOS_LOS_PERMISOS =['cartelera', 'salas', 'candy', 'precios', 'facturacion', 'validar'];
@@ -230,14 +222,8 @@ export class SupabaseService {
     return data;
   }
 
-  /** Los 7 roles originales del sistema (los que ya estaban fijos en el desplegable). */
   static readonly ROLES_BASE = ['admin', 'supervisor', 'controlador_cartelera', 'gerente_precios', 'facturacion', 'empleado', 'cliente'];
 
-  /**
-   * Crea un rol nuevo a partir del nombre que escribe el admin.
-   * El identificador interno se arma solo: "Encargado de Turno" → "encargado_de_turno".
-   * El rol nace sin permisos; se le marcan en la grilla.
-   */
   async crearRol(etiqueta: string) {
     const nombreVisible = (etiqueta || '').trim().replace(/\s+/g, ' ');
     if (nombreVisible.length < 3) throw new Error('El nombre del rol debe tener al menos 3 letras.');
@@ -246,7 +232,7 @@ export class SupabaseService {
     const identificador = nombreVisible
       .normalize('NFD').replace(/[̀-ͯ]/g, '')   // saca tildes
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_')                        // espacios y símbolos → _
+      .replace(/[^a-z0-9]+/g, '_')                        // espacios y símbolos
       .replace(/^_+|_+$/g, '');
     if (!identificador) throw new Error('El nombre del rol tiene que tener letras o números.');
 
@@ -444,7 +430,6 @@ export class SupabaseService {
     return data.id;
   }
 
-  // ===== Helpers de clasificación y conteo de entradas =====
 
   /** Edad mínima según la clasificación de la película ('+13', '+18', 'ATP'...). 0 = sin restricción. */
   edadMinimaPelicula(pelicula: any): number {
@@ -634,11 +619,6 @@ export class SupabaseService {
     return asientosLimpios; 
   } 
 
-  /**
-   * Ocupa las butacas de una función guardando UNA FILA POR BUTACA.
-   * Es un solo insert: si alguna butaca ya estaba ocupada, la restricción UNIQUE de la base
-   * rechaza el insert completo (error 23505) y no se guarda ninguna.
-   */
   async ocuparAsientos(funcion: { pelicula: string, dia: string, horario: string, sala: string }, butacas: string[]) {
     const filas = butacas.map(butaca => ({ ...funcion, butaca_id: butaca.trim() }));
     const { error } = await this.supabase.from('asientos_ocupados').insert(filas);
@@ -660,10 +640,6 @@ export class SupabaseService {
     return data || [];
   }
 
-  /**
-   * Escucha en tiempo real las butacas que se OCUPAN (INSERT) y las que se LIBERAN (DELETE).
-   * Para que el DELETE traiga los datos de la fila borrada, la tabla necesita REPLICA IDENTITY FULL.
-   */
   suscribirseAsientosEnVivo(
     alOcupar: (asiento: any) => void,
     alLiberar?: (asiento: any) => void
@@ -709,10 +685,6 @@ export class SupabaseService {
         return { exito: false, mensaje: '¡ALERTA! Esta entrada YA FUE USADA anteriormente.' };
       }
 
-      // Solo marca la entrada si TODAVÍA no estaba usada (.eq('usado', false)).
-      // Así, si dos empleados escanean la misma entrada a la vez, solo uno la valida.
-      // El .select() devuelve las filas modificadas: si vuelve vacío, NO se validó
-      // (ya estaba usada, o las políticas RLS bloquearon el UPDATE sin dar error).
       const { data: actualizados, error: errorUpdate } = await this.supabase
         .from('tickets')
         .update({ usado: true })

@@ -43,7 +43,7 @@
         REVISAR PROPUESTAS DE CLIENTES
       </div>
 
-      <!-- --- NUEVA SECCIÓN: CONTROL DE FILAS DE ESPERA --- -->
+      <!-- --- CONTROL DE FILAS DE ESPERA --- -->
       <div class="menu-item" (click)="toggleAcordeon('salaEspera')">
         CONTROL DE FILAS DE ESPERA
       </div>
@@ -68,7 +68,8 @@
         </div>
       }
     }
-    <!-- SECCIÓN: PERMISO "GERENCIAR PRECIOS" -->
+
+    <!-- PERMISO "GERENCIAR PRECIOS" -->
     @if (supabase.tienePermiso('precios')) {
       <!-- PRECIO COMBO DESTACADO -->
       <div class="menu-item" (click)="toggleAcordeon('comboDestacado')">
@@ -151,7 +152,7 @@
 
     }
 
-    <!-- SECCIÓN: PERMISO "CONTROL DE CANDY" -->
+    <!-- "CONTROL DE CANDY" -->
     @if (supabase.tienePermiso('candy')) {
       <!-- CONTROL DE CANDY -->
       <div class="menu-item" routerLink="/admin/modificar-candy">
@@ -159,7 +160,7 @@
       </div>
     }
 
-    <!-- SECCIÓN: PERMISO "GERENCIAR PRECIOS" (continuación) -->
+    <!-- "GERENCIAR PRECIOS" -->
     @if (supabase.tienePermiso('precios')) {
       <!-- CONFIGURAR ENTRADAS -->
       <div class="menu-item" (click)="toggleAcordeon('preciosEntradas')">
@@ -207,7 +208,7 @@
       }
     }
 
-    <!-- SECCIÓN: PERMISO "FACTURACIÓN" -->
+    <!-- "FACTURACIÓN" -->
     @if (supabase.tienePermiso('facturacion')) {
       <!-- Reporte de Facturación -->
       <div class="menu-item" (click)="toggleAcordeon('reportes')">
@@ -278,7 +279,7 @@
       }
     }
 
-    <!-- SECCIÓN: EXCLUSIVA DEL ADMINISTRADOR GENERAL-->
+    <!--  ADMINISTRADOR GENERAL-->
     @if (rolActual === 'admin') {
       <!-- ASIGNAR ROLES -->
       <div class="menu-item" (click)="toggleAcordeon('asignarRoles')">
