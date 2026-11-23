@@ -94,18 +94,51 @@
                 <span class="badge-sala">{{ item.horarioRef.sala }}</span>
                 <span class="hora">{{ item.horarioRef.hora }} hs</span>
               </div>
+              <!-- Fechas: botón con la fecha; al tocarlo se despliega la semana debajo de la fila (sin calendario ni scroll) -->
               <div>
-                <input type="date" class="input-oscuro" [(ngModel)]="item.horarioRef.fecha_inicio">
+                <button type="button" class="btn-fecha"
+                  [class.activo]="editandoRef === item.horarioRef && editandoCampo === 'fecha_inicio'"
+                  [class.vacio]="!item.horarioRef.fecha_inicio"
+                  (click)="abrirEditorFecha(item, 'fecha_inicio')">
+                  {{ formatearFecha(item.horarioRef.fecha_inicio, 'Elegir día') }} <span>▼</span>
+                </button>
               </div>
               
               <div>
-                <input type="date" class="input-oscuro" [(ngModel)]="item.horarioRef.fecha_fin">
+                <button type="button" class="btn-fecha"
+                  [class.activo]="editandoRef === item.horarioRef && editandoCampo === 'fecha_fin'"
+                  [class.vacio]="!item.horarioRef.fecha_fin"
+                  (click)="abrirEditorFecha(item, 'fecha_fin')">
+                  {{ formatearFecha(item.horarioRef.fecha_fin, 'Sin fecha') }} <span>▼</span>
+                </button>
               </div>
               <div style="text-align: center;">
                 <button class="btn-borrar-cruz" (click)="abrirModalBorrar(item)">✖</button>
               </div>
 
             </div>
+
+            @if (editandoRef === item.horarioRef && editandoCampo) {
+              <div class="editor-fecha">
+                <span class="editor-fecha-titulo">
+                  {{ editandoCampo === 'fecha_inicio' ? 'Día de comienzo' : 'Día final' }} — {{ item.titulo }} ({{ item.horarioRef.hora }} hs)
+                </span>
+                @if (editandoCampo === 'fecha_inicio') {
+                  <app-selector-dia
+                    [valor]="item.horarioRef.fecha_inicio"
+                    (valorChange)="elegirFecha(item, 'fecha_inicio', $event)">
+                  </app-selector-dia>
+                } @else {
+                  <app-selector-dia
+                    [valor]="item.horarioRef.fecha_fin"
+                    [minimo]="item.horarioRef.fecha_inicio"
+                    [permitirVacio]="true"
+                    textoVacio="Sin fecha de fin (sigue en cartelera)"
+                    (valorChange)="elegirFecha(item, 'fecha_fin', $event)">
+                  </app-selector-dia>
+                }
+              </div>
+            }
           }
   
           @if (funcionesDeLaSala.length === 0) {
@@ -138,12 +171,15 @@
       <div style="background: #2a2a2a; padding: 15px; border-radius: 6px; margin-bottom: 20px; text-align: left;">
         <label style="color: #d8af0c; font-weight: bold; display: block; margin-bottom: 10px;">1. Suspender Función.</label>
         <p style="color: #999; font-size: 13px; margin-bottom: 10px;">Cancelar la función solo para este día y reembolsar a los clientes</p>
-        <div style="display: flex; gap: 10px;">
-          <input type="date" [ngModel]="fechaCancelacion()" (ngModelChange)="fechaCancelacion.set($event)" class="input-oscuro" style="flex: 1;">
-          <button class="btn-confirmar-rojo" (click)="suspenderFuncion()" [disabled]="eliminando()" style="padding: 10px 15px; font-size: 14px;">
-            {{ eliminando() ? 'PROCESANDO...' : 'SUSPENDER' }}
-          </button>
-        </div>
+        <app-selector-dia
+          [valor]="fechaCancelacion()"
+          [minimo]="minimoSuspension"
+          [maximo]="maximoSuspension"
+          (valorChange)="fechaCancelacion.set($event || '')">
+        </app-selector-dia>
+        <button class="btn-confirmar-rojo" (click)="suspenderFuncion()" [disabled]="eliminando() || !fechaCancelacion()" style="padding: 10px 15px; font-size: 14px; width: 100%; margin-top: 10px;">
+          {{ eliminando() ? 'PROCESANDO...' : 'SUSPENDER EL ' + formatearFecha(fechaCancelacion(), '') }}
+        </button>
       </div>
 
       <!-- Opción 2: Borrado Permanente -->

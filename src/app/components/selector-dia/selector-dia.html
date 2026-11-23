@@ -1,0 +1,27 @@
+<div class="selector-dia">
+    <div class="panel-semana">
+      <div class="cabecera">
+        <button type="button" class="nav" (click)="semanaAnterior()" [disabled]="!puedeRetroceder" aria-label="Semana anterior">◀</button>
+        <span class="titulo">{{ tituloSemana }}</span>
+        <button type="button" class="nav" (click)="semanaSiguiente()" [disabled]="!puedeAvanzar" aria-label="Semana siguiente">▶</button>
+      </div>
+
+      <div class="dias">
+        @for (dia of dias; track dia.iso) {
+          <button type="button" class="dia"
+            [class.seleccionado]="dia.iso === valor"
+            [class.hoy]="dia.esHoy"
+            [disabled]="dia.deshabilitado"
+            (click)="elegir(dia)">
+            <span class="dia-semana">{{ dia.diaSemana }}</span>
+            <span class="dia-numero">{{ dia.numero }}</span>
+            <span class="dia-mes">{{ dia.mes }}</span>
+          </button>
+        }
+      </div>
+
+      @if (permitirVacio) {
+        <button type="button" class="vaciar" [class.seleccionado]="!valor" (click)="dejarVacio()">{{ textoVacio }}</button>
+      }
+    </div>
+</div>

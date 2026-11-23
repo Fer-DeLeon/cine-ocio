@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SupabaseService } from '../../../services/supabase';
 import { AlertaService } from '../../../services/alerta.service';
+import { SelectorDiaComponent } from '../selector-dia/selector-dia';
 
 @Component({
   selector: 'app-panel-supervisor',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, SelectorDiaComponent],
   templateUrl: './panel-supervisor.html',
   styleUrl: './panel-supervisor.css'
 })
@@ -34,7 +35,53 @@ export class PanelSupervisorComponent implements OnInit {
   guardando = signal<boolean>(false);
   mensajeExito = signal<boolean>(false);
 
-  fechaCancelacion = signal<string>(new Date().toISOString().split('T')[0]);
+  fechaCancelacion = signal<string>(this.hoyIso());
+
+  // Cronograma: qué fecha se está editando (fila + campo). Se despliega el selector debajo de la fila.
+  editandoRef: any = null;
+  editandoCampo: 'fecha_inicio' | 'fecha_fin' | null = null;
+
+  /** Hoy en formato 'YYYY-MM-DD' en hora LOCAL (toISOString usa UTC y después de las 21 hs daba "mañana"). */
+  hoyIso(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  formatearFecha(iso: string | null | undefined, textoVacio = 'Sin fecha'): string {
+    return SelectorDiaComponent.formatear(iso, textoVacio);
+  }
+
+  abrirEditorFecha(item: any, campo: 'fecha_inicio' | 'fecha_fin') {
+    const yaAbierto = this.editandoRef === item.horarioRef && this.editandoCampo === campo;
+    this.editandoRef = yaAbierto ? null : item.horarioRef;
+    this.editandoCampo = yaAbierto ? null : campo;
+  }
+
+  elegirFecha(item: any, campo: 'fecha_inicio' | 'fecha_fin', iso: string | null) {
+    item.horarioRef[campo] = iso;
+
+    // Si el nuevo inicio queda después del fin, el fin se borra para no dejar un rango inválido
+    const { fecha_inicio, fecha_fin } = item.horarioRef;
+    if (campo === 'fecha_inicio' && fecha_inicio && fecha_fin && fecha_fin < fecha_inicio) {
+      item.horarioRef.fecha_fin = null;
+      this.alertaService.mostrar('La fecha de fin quedaba antes del nuevo inicio, así que se borró. Elegila de nuevo.', 'info');
+    }
+
+    this.editandoRef = null;
+    this.editandoCampo = null;
+  }
+
+  /** Primer día que se puede suspender: hoy, o el inicio de la función si todavía no empezó. */
+  get minimoSuspension(): string {
+    const inicio = this.itemABorrar()?.horarioRef?.fecha_inicio;
+    const hoy = this.hoyIso();
+    return inicio && inicio > hoy ? inicio : hoy;
+  }
+
+  /** Último día que se puede suspender: el fin de la función (si tiene). */
+  get maximoSuspension(): string | null {
+    return this.itemABorrar()?.horarioRef?.fecha_fin || null;
+  }
 
   async ngOnInit() {
     const data = await this.supabase.obtenerConfiguracionSala(1);
@@ -111,6 +158,7 @@ export class PanelSupervisorComponent implements OnInit {
 
   abrirModalBorrar(item: any) {
     this.itemABorrar.set(item);
+    this.fechaCancelacion.set(this.minimoSuspension);   // por defecto, el primer día válido
     this.mostrarModalBorrar.set(true);
   }
 
@@ -159,7 +207,11 @@ async suspenderFuncion() {
     const item = this.itemABorrar();
     const fechaISO = this.fechaCancelacion();
     
-    if (!item || !fechaISO) return;
+    if (!item) return;
+    if (!fechaISO) {
+      this.alertaService.mostrar('Elegí el día que querés suspender.', 'info');
+      return;
+    }
 
     this.eliminando.set(true); 
 

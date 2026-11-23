@@ -190,6 +190,17 @@ export class PeliculaDetalleComponent implements OnInit {
         }
       });
 
+      // 0. FILTRO DE VIGENCIA: el horario solo se ofrece entre su "día de comienzo" y su "día final"
+      //    (los que configura el supervisor en el cronograma). Sin fecha = sin límite.
+      if (this.diaSeleccionado) {
+        const d = this.diaSeleccionado;
+        const diaIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        todosLosHorarios = todosLosHorarios.filter((h: any) =>
+          (!h.fecha_inicio || h.fecha_inicio <= diaIso) &&
+          (!h.fecha_fin || diaIso <= h.fecha_fin)
+        );
+      }
+
       const horariosUnicos = todosLosHorarios.filter((horario, index, self) =>
         index === self.findIndex((t) => (t.hora === horario.hora))
       );

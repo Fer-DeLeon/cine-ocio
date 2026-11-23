@@ -313,3 +313,38 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* ===== Fechas del cronograma (sin calendario) ===== */
+.btn-fecha {
+  width: 100%;
+  background-color: #2a2a2a;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-fecha span { font-size: 10px; color: #d8af0c; }
+.btn-fecha:hover,
+.btn-fecha.activo { border-color: #d8af0c; }
+.btn-fecha.vacio { color: #888; font-weight: normal; }
+
+.editor-fecha {
+  margin: 5px 0 15px;
+  padding: 12px;
+  border-left: 3px solid #d8af0c;
+  background-color: #161616;
+  border-radius: 4px;
+}
+
+.editor-fecha-titulo {
+  display: block;
+  color: #ccc;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
