@@ -298,6 +298,10 @@
               <option value="controlador_cartelera">Controlador de Cartelera</option>
               <option value="supervisor">Supervisor</option>
               <option value="admin">Administrador General</option>
+              <!-- Roles creados desde "Configurar permisos de roles" -->
+              @for (rol of rolesNuevos; track rol.nombre) {
+                <option [value]="rol.nombre">{{ rol.etiqueta }}</option>
+              }
             </select>
             <button class="btn-guardar" style="background-color: #f3c220;" (click)="asignarRol()">Actualizar Rol</button>
           </div>
@@ -353,6 +357,21 @@
                 {{ guardandoPermisosRoles ? 'Guardando...' : 'Guardar permisos' }}
               </button>
             </div>
+
+            <!-- CREAR ROL NUEVO -->
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 25px; padding-top: 20px; border-top: 1px solid #333;">
+              <label style="color: #ccc; white-space: nowrap;">Rol nuevo:</label>
+              <input type="text" [(ngModel)]="nombreRolNuevo" (keyup.enter)="crearRolNuevo()"
+                placeholder="Ej: Encargado de Turno" maxlength="40"
+                class="input-oscuro" style="flex: 1; min-width: 200px; padding: 10px;"
+                [disabled]="creandoRol">
+              <button class="btn-guardar" (click)="crearRolNuevo()" [disabled]="creandoRol">
+                {{ creandoRol ? 'Creando...' : 'Crear rol' }}
+              </button>
+            </div>
+            <p style="color: #888; font-size: 13px; margin-top: 8px;">
+              El rol se crea sin permisos: marcale sus casillas en la grilla y tocá "Guardar permisos". Después lo vas a poder asignar desde "Asignar roles a usuarios".
+            </p>
           }
         </div>
       }

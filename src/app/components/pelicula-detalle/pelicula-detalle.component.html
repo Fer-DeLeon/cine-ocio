@@ -47,7 +47,14 @@
         </div>
       } 
       
-      @if (pelicula.funciones && pelicula.funciones.length > 0) {
+      @if (!ventaHabilitada) {
+        <!-- Preventa todavía no habilitada -->
+        <div style="border: 2px solid #d8af0c; color: white; text-align: center; padding: 20px; border-radius: 5px; margin-top: 20px;">
+          <strong style="color: #d8af0c; font-size: 18px;">LA VENTA TODAVÍA NO ESTÁ HABILITADA</strong>
+          <br>
+          <span>La preventa de esta película abre el <strong>{{ fechaAperturaVenta }}</strong>, una semana antes del estreno.</span>
+        </div>
+      } @else if (pelicula.funciones && pelicula.funciones.length > 0) {
         <div class="contenedor-pasos">
           <!-- DÍA -->
           <div class="fila-paso">
@@ -121,16 +128,19 @@
         </p>
       }
 
-      <!-- Botón Continuar  -->
+      <!-- Botón Continuar (oculto si la preventa todavía no abrió) -->
+      @if (ventaHabilitada) {
       <div class="accion-continuar">
         <button 
           class="btn-continuar" [disabled]="!idiomaSeleccionado || !formatoSeleccionado || !horarioSeleccionado" (click)="continuarCompra()">
           Continuar
         </button>
       </div>
+      }
     </section>
 
-    <!-- Botón COMBO DESTACADO -->
+    <!-- Botón COMBO DESTACADO (oculto si la preventa todavía no abrió) -->
+    @if (ventaHabilitada) {
       <div class="accion-continuar" style="margin-top: 15px;">
         <button 
           style="background-color: #d8af0c; color: black; font-weight: bold; padding: 15px; border-radius: 8px; width: 100%; cursor: pointer; border: none; text-transform: uppercase;"
@@ -140,6 +150,7 @@
           <span style="font-size: 12px; font-weight: normal;">(2 Entradas + Pochoclos Grandes y 2 Bebidas Grandes)</span>
         </button>
       </div>
+    }
 
   </main>
 </div>

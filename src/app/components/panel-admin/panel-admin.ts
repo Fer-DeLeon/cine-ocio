@@ -72,6 +72,11 @@ export class PanelAdminComponent implements OnInit {
   matrizPermisos: { [rol: string]: { [permiso: string]: boolean } } = {};
   cargandoPermisosRoles = false;
   guardandoPermisosRoles = false;
+  nombreRolNuevo = '';
+  creandoRol = false;
+
+  // Roles creados por el admin (los que no son de los 7 originales), para el desplegable de "Asignar roles"
+  rolesNuevos: any[] = [];
 
   async toggleAcordeon(menu: string) {
     if (this.menuAbierto === menu) {
@@ -96,6 +101,9 @@ export class PanelAdminComponent implements OnInit {
       }
       if (menu === 'configurarRoles') {
         await this.cargarConfiguracionRoles();
+      }
+      if (menu === 'asignarRoles') {
+        await this.cargarRolesNuevos();
       }
       if (menu === 'precioPreventa') {
         const todasLasPeliculas = await this.supabase.getPeliculas();
@@ -500,6 +508,35 @@ export class PanelAdminComponent implements OnInit {
 
     this.cargandoPermisosRoles = false;
     this.cdr.detectChanges();
+  }
+
+  async cargarRolesNuevos() {
+    const roles = await this.supabase.getRoles();
+    this.rolesNuevos = roles.filter((r: any) => !SupabaseService.ROLES_BASE.includes(r.nombre));
+    this.cdr.detectChanges();
+  }
+
+  async crearRolNuevo() {
+    if (!this.nombreRolNuevo.trim()) {
+      this.alerta.mostrar('Escribí el nombre del rol nuevo.', 'info');
+      return;
+    }
+
+    this.creandoRol = true;
+    this.cdr.detectChanges();
+    try {
+      const rol = await this.supabase.crearRol(this.nombreRolNuevo);
+      this.alerta.mostrar(`¡Rol "${rol.etiqueta}" creado! Marcale sus permisos en la grilla y guardá.`, 'exito');
+      this.nombreRolNuevo = '';
+      await this.cargarConfiguracionRoles();
+      await this.cargarRolesNuevos();
+    } catch (error: any) {
+      console.error('Error al crear el rol:', error);
+      this.alerta.mostrar(error?.message || 'No se pudo crear el rol.', 'error');
+    } finally {
+      this.creandoRol = false;
+      this.cdr.detectChanges();
+    }
   }
 
   togglePermisoRol(rol: string, permiso: string, event: Event) {

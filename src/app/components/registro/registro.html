@@ -59,7 +59,7 @@
         <input type="text" formControlName="colorOjos" placeholder="COLOR DE OJOS" class="input-estilo">
         @if (registroForm.get('colorOjos')?.invalid && registroForm.get('colorOjos')?.touched) {
           <span class="error-texto">
-            {{ registroForm.get('colorOjos')?.hasError('required') ? 'El color de ojos es obligatorio.' : 'Ingresá un color de ojos válido.' }}
+            {{ registroForm.get('colorOjos')?.hasError('required') ? 'El color de ojos es obligatorio.' : 'Ingresá un color de ojos válido (solo letras).' }}
           </span>
         }
       </div>

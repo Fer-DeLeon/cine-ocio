@@ -182,7 +182,10 @@ export class SupabaseService {
   // ROLES Y PERMISOS
   // Los permisos de cada rol se guardan en la tabla rol_permisos y el admin los edita desde el panel.
   // El Administrador General siempre tiene todos (no se puede quitar desde la pantalla).
-  static readonly TODOS_LOS_PERMISOS = ['cartelera', 'salas', 'candy', 'precios', 'facturacion', 'validar'];
+  /** Cuántos días antes del estreno se abre la venta (preventa). */
+  static readonly DIAS_PREVENTA = 7;
+
+  static readonly TODOS_LOS_PERMISOS =['cartelera', 'salas', 'candy', 'precios', 'facturacion', 'validar'];
 
   permisos = signal<Set<string>>(new Set());
   private rolPermisosCargado: string | null = null;
@@ -225,6 +228,40 @@ export class SupabaseService {
     const { data, error } = await this.supabase.from('roles').select('*').order('orden');
     if (error) return [];
     return data;
+  }
+
+  /** Los 7 roles originales del sistema (los que ya estaban fijos en el desplegable). */
+  static readonly ROLES_BASE = ['admin', 'supervisor', 'controlador_cartelera', 'gerente_precios', 'facturacion', 'empleado', 'cliente'];
+
+  /**
+   * Crea un rol nuevo a partir del nombre que escribe el admin.
+   * El identificador interno se arma solo: "Encargado de Turno" → "encargado_de_turno".
+   * El rol nace sin permisos; se le marcan en la grilla.
+   */
+  async crearRol(etiqueta: string) {
+    const nombreVisible = (etiqueta || '').trim().replace(/\s+/g, ' ');
+    if (nombreVisible.length < 3) throw new Error('El nombre del rol debe tener al menos 3 letras.');
+    if (nombreVisible.length > 40) throw new Error('El nombre del rol no puede superar los 40 caracteres.');
+
+    const identificador = nombreVisible
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')   // saca tildes
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')                        // espacios y símbolos → _
+      .replace(/^_+|_+$/g, '');
+    if (!identificador) throw new Error('El nombre del rol tiene que tener letras o números.');
+
+    const roles = await this.getRoles();
+    const repetido = roles.some((r: any) =>
+      r.nombre === identificador || String(r.etiqueta).toLowerCase() === nombreVisible.toLowerCase()
+    );
+    if (repetido) throw new Error(`Ya existe un rol llamado "${nombreVisible}".`);
+
+    const orden = Math.max(0, ...roles.map((r: any) => Number(r.orden) || 0)) + 1;
+    const { error } = await this.supabase.from('roles').insert([{ nombre: identificador, etiqueta: nombreVisible, orden }]);
+    if (error) throw error;
+
+    await this.registrarActividad(`Creó el rol nuevo "${nombreVisible}"`);
+    return { nombre: identificador, etiqueta: nombreVisible };
   }
 
   async getCatalogoPermisos() {

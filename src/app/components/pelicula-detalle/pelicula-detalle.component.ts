@@ -36,6 +36,10 @@ export class PeliculaDetalleComponent implements OnInit {
   horarioSeleccionado: any = null; 
 
   diasDisponibles: { valor: Date, formatoTexto: string }[] = [];
+
+  // Preventa: la venta abre DIAS_PREVENTA días antes del estreno
+  ventaHabilitada = true;
+  fechaAperturaVenta = '';
   diaSeleccionado: Date | null = null;
   diaTextoSeleccionado: string = '';
 
@@ -101,10 +105,27 @@ export class PeliculaDetalleComponent implements OnInit {
     let fechaInicio = new Date();
     fechaInicio.setHours(0, 0, 0, 0);
 
-    if (this.pelicula && this.pelicula.fecha_estreno) {  
+    // La venta abre 7 días antes del estreno (preventa). Antes de eso no se puede comprar.
+    this.ventaHabilitada = true;
+    this.fechaAperturaVenta = '';
+
+    if (this.pelicula && this.pelicula.fecha_estreno) {
       const fechaEstreno = new Date(this.pelicula.fecha_estreno + 'T00:00:00');
+
+      const aperturaVenta = new Date(fechaEstreno);
+      aperturaVenta.setDate(aperturaVenta.getDate() - SupabaseService.DIAS_PREVENTA);
+
+      if (fechaInicio < aperturaVenta) {
+        this.ventaHabilitada = false;
+        this.fechaAperturaVenta = new Intl.DateTimeFormat('es-AR', {
+          weekday: 'long', day: 'numeric', month: 'long'
+        }).format(aperturaVenta);
+        this.diasDisponibles = [];
+        return;
+      }
+
       if (fechaEstreno > fechaInicio) {
-        fechaInicio = fechaEstreno; 
+        fechaInicio = fechaEstreno;
       }
     }
 
@@ -232,6 +253,7 @@ export class PeliculaDetalleComponent implements OnInit {
   }
 
   continuarCompra() {
+    if (!this.ventaHabilitada) return;   // todavía no abrió la preventa
     if (this.diaTextoSeleccionado && this.idiomaSeleccionado && this.formatoSeleccionado && this.horarioSeleccionado) {
       this.supabase.carrito.update(estadoActual => ({
         ...estadoActual,
@@ -248,6 +270,7 @@ export class PeliculaDetalleComponent implements OnInit {
   }
 
   comprarComboDestacado() {
+    if (!this.ventaHabilitada) return;   // todavía no abrió la preventa
     if (this.diaTextoSeleccionado && this.idiomaSeleccionado && this.formatoSeleccionado && this.horarioSeleccionado) {
       this.supabase.carrito.update(estadoActual => ({
         ...estadoActual,
