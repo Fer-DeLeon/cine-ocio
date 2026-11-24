@@ -9,7 +9,8 @@ import { BotonVolverComponent } from '../boton-volver/boton-volver';
   selector: 'app-admin-propuestas',
   standalone: true,
   imports: [CommonModule, BotonVolverComponent],
-  templateUrl: './admin-propuestas.html'
+  templateUrl: './admin-propuestas.html',
+  styleUrl: './admin-propuestas.css'
 })
 export class AdminPropuestasComponent implements OnInit {
   supabase = inject(SupabaseService);

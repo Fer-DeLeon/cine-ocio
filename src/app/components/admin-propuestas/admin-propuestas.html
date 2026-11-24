@@ -1,21 +1,21 @@
 <app-boton-volver></app-boton-volver>
-<div style="padding: 20px; max-width: 800px; margin: 0 auto;">
-  <h2 style="color: white; text-transform: uppercase;">Propuestas Pendientes</h2>
-  
+<div class="contenedor-propuestas">
+  <h2 class="titulo-seccion">Propuestas Pendientes</h2>
+
   @if (propuestasPendientes.length === 0) {
-    <p style="color: #888; font-style: italic;">No hay propuestas de clientes para revisar.</p>
+    <p class="texto-vacio">No hay propuestas de clientes para revisar.</p>
   }
 
-  <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;">
+  <div class="lista-propuestas">
     @for (prop of propuestasPendientes; track prop.id) {
-      <div style="background-color: #2a2a2a; padding: 15px; border-radius: 8px; border-left: 4px solid var(--ochre-light, #f3c220);">
-        <h3 style="color: white; margin-top: 0; text-transform: uppercase;">{{ prop.titulo }}</h3>
-        <p style="color: #ccc; font-size: 14px; margin-bottom: 5px;"><strong>Descripción:</strong> {{ prop.descripcion }}</p>
-        <p style="color: #ccc; font-size: 14px; margin-bottom: 15px;"><strong>Motivo:</strong> {{ prop.explicacion }}</p>
-        
-        <div style="display: flex; gap: 10px;">
-          <button style="background-color: #f3c220; color: black; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;" (click)="aceptarPropuesta(prop)">Aceptar y Agregar Película</button>
-          <button style="background-color: #c62828; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;" (click)="rechazarPropuesta(prop.id)">Rechazar Propuesta</button>
+      <div class="tarjeta-propuesta">
+        <h3 class="titulo-propuesta">{{ prop.titulo }}</h3>
+        <p class="dato-propuesta"><strong>Descripción:</strong> {{ prop.descripcion }}</p>
+        <p class="dato-propuesta ultimo"><strong>Motivo:</strong> {{ prop.explicacion }}</p>
+
+        <div class="acciones">
+          <button class="btn-aceptar" (click)="aceptarPropuesta(prop)">Aceptar y Agregar Película</button>
+          <button class="btn-rechazar" (click)="rechazarPropuesta(prop.id)">Rechazar Propuesta</button>
         </div>
       </div>
     }

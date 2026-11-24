@@ -1,27 +1,27 @@
 <app-boton-volver></app-boton-volver>
-<div style="padding: 20px;">
-  <h2 style="text-align: center; color: var(--ochre-light, #d8af0c); text-transform: uppercase;">Proponer una Película</h2>
-  <p style="text-align: center; color: #ccc; margin-bottom: 30px;">Tu opinión es fundamental para nosotros. Contanos qué película querés ver en nuestras salas.</p>
+<div class="contenedor-proponer">
+  <h2 class="titulo-seccion">Proponer una Película</h2>
+  <p class="subtitulo">Tu opinión es fundamental para nosotros. Contanos qué película querés ver en nuestras salas.</p>
 
   @if (cargando) {
-    <p style="text-align: center; color: white;">Verificando estado...</p>
+    <p class="texto-cargando">Verificando estado...</p>
   } @else {
     @if (yaTienePropuesta) {
-      <div style="background: rgba(216, 175, 12, 0.1); border: 1px solid var(--ochre-light, #d8af0c); padding: 20px; text-align: center; border-radius: 8px; max-width: 600px; margin: 0 auto;">
-        <h3 style="color: var(--ochre-light, #d8af0c); margin-top: 0;">Ya enviaste una propuesta.</h3>
-        <p style="color: white; margin-bottom: 0;">Solo se permite enviar una sugerencia a la vez. Cuando se acepte o rechace tu propuesta actual, podrás enviar una nueva.</p>
+      <div class="aviso-propuesta">
+        <h3 class="aviso-titulo">Ya enviaste una propuesta.</h3>
+        <p class="aviso-texto">Solo se permite enviar una sugerencia a la vez. Cuando se acepte o rechace tu propuesta actual, podrás enviar una nueva.</p>
       </div>
     } @else {
       <div class="form-container">
         <form [formGroup]="propuestaForm" (ngSubmit)="onSubmit()">
-          
-          <label style="color: #ccc; font-size: 14px;">Título de la Película</label>
+
+          <label class="etiqueta">Título de la Película</label>
           <input type="text" formControlName="titulo" class="input-estilo" placeholder="Ej: Interestelar">
 
-          <label style="color: #ccc; font-size: 14px;">Breve Sinopsis / Descripción</label>
+          <label class="etiqueta">Breve Sinopsis / Descripción</label>
           <textarea formControlName="descripcion" class="input-estilo" placeholder="¿De qué trata?"></textarea>
 
-          <label style="color: #ccc; font-size: 14px;">¿Por qué querés verla en Cine Ocio?</label>
+          <label class="etiqueta">¿Por qué querés verla en Cine Ocio?</label>
           <textarea formControlName="explicacion" class="input-estilo" placeholder="Contanos tu motivo..."></textarea>
 
           <button type="submit" class="btn-principal" [disabled]="propuestaForm.invalid">Enviar Propuesta</button>

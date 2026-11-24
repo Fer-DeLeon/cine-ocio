@@ -10,13 +10,7 @@ import { BotonVolverComponent } from '../boton-volver/boton-volver';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, BotonVolverComponent],
   templateUrl: './proponer-pelicula.html',
-  styles: [`
-    .form-container { background: #1a1a1a; padding: 30px; border-radius: 8px; max-width: 600px; margin: 0 auto; border: 1px solid #333; }
-    .input-estilo { width: 100%; padding: 12px; margin-bottom: 15px; background: #333; border: 1px solid #555; color: white; border-radius: 4px; }
-    textarea.input-estilo { resize: vertical; min-height: 100px; }
-    .btn-principal { background: var(--ochre-light, #d8af0c); color: black; padding: 15px; border: none; font-weight: bold; width: 100%; cursor: pointer; text-transform: uppercase; }
-    .btn-principal:disabled { opacity: 0.5; cursor: not-allowed; }
-  `]
+  styleUrl: './proponer-pelicula.css'
 })
 
 export class ProponerPeliculaComponent implements OnInit {
@@ -73,7 +67,7 @@ export class ProponerPeliculaComponent implements OnInit {
       await this.supabase.enviarPropuesta(datos);
       this.alerta.mostrar('Propuesta enviada. Muchas gracias por darnos tu opinión.', 'exito');
       this.yaTienePropuesta = true;
-      this.cdr.detectChanges(); 
+      this.cdr.detectChanges();
     } catch (error) {
       this.alerta.mostrar('Ocurrió un error al enviar la propuesta.', 'error');
     }

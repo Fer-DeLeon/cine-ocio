@@ -1,0 +1,69 @@
+.contenedor-propuestas {
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.titulo-seccion {
+  color: white;
+  text-transform: uppercase;
+}
+
+.texto-vacio {
+  color: #888;
+  font-style: italic;
+}
+
+.lista-propuestas {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.tarjeta-propuesta {
+  background-color: #2a2a2a;
+  padding: 15px;
+  border-radius: 8px;
+  border-left: 4px solid var(--ochre-light, #f3c220);
+}
+
+.titulo-propuesta {
+  color: white;
+  margin-top: 0;
+  text-transform: uppercase;
+}
+
+.dato-propuesta {
+  color: #ccc;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.dato-propuesta.ultimo {
+  margin-bottom: 15px;
+}
+
+.acciones {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-aceptar,
+.btn-rechazar {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn-aceptar {
+  background-color: #f3c220;
+  color: black;
+}
+
+.btn-rechazar {
+  background-color: #c62828;
+  color: white;
+}
