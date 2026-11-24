@@ -795,6 +795,7 @@ export class SupabaseService {
     await this.registrarActividad(`Fijó el descuento de preventa de "${titulo}" en ${porcentaje}%`);
     return true;
   }
+  
   async verificarPropuestaPendiente(usuarioId: string) {
     const { data, error } = await this.supabase
       .from('propuestas_peliculas')

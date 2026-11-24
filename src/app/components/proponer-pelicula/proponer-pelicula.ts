@@ -18,6 +18,7 @@ import { BotonVolverComponent } from '../boton-volver/boton-volver';
     .btn-principal:disabled { opacity: 0.5; cursor: not-allowed; }
   `]
 })
+
 export class ProponerPeliculaComponent implements OnInit {
   fb = inject(FormBuilder);
   supabase = inject(SupabaseService);
@@ -39,8 +40,6 @@ export class ProponerPeliculaComponent implements OnInit {
 
   async verificarPropuestas() {
     this.cargando = true;
-
-    // Capa de seguridad: Si la página se recargó y no está el usuario en memoria, lo buscamos
     if (!this.supabase.usuarioActual) {
       const sesion = await this.supabase.obtenerSesion();
       if (sesion) {
@@ -48,13 +47,12 @@ export class ProponerPeliculaComponent implements OnInit {
       }
     }
 
-    // Ahora sí verificamos en la base de datos
     if (this.supabase.usuarioActual) {
-      this.yaTienePropuesta = await this.supabase.verificarPropuestaPendiente(this.supabase.usuarioActual.id);
+      this.yaTienePropuesta = await this.supabase.verificarPropuestaPendiente(this.supabase.usuarioActual.id); //tiene propuesta?
     }
 
     this.cargando = false;
-    this.cdr.detectChanges(); // Le avisamos a Angular que ya terminó y debe mostrar el formulario
+    this.cdr.detectChanges();
   }
 
   async onSubmit() {

@@ -30,7 +30,7 @@
               
               <!-- PANEL ADMIN: con cualquiera de estos permisos -->
               @if (supabase.tieneAlgunPermiso(['cartelera', 'precios', 'candy', 'facturacion'])) {
-                  <button routerLink="/admin" (click)="toggleMenu()">Panel Admin</button>
+                  <button routerLink="/admin" (click)="toggleMenu()">Panel Funciones</button>
                 }
 
               <!-- PANEL SUPERVISOR: permiso de salas y funciones -->
