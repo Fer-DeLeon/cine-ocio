@@ -22,6 +22,13 @@ export const roleGuard: CanActivateFn = async (route, state) => {
     await supabase.cargarPermisos();
   }
 
+  // Rutas exclusivas del Administrador General (ej: el log de actividad)
+  if (route.data['soloAdmin']) {
+    if (supabase.rolDelUsuario === 'admin') return true;
+    router.navigate(['/home']);
+    return false;
+  }
+
   if (supabase.tieneAlgunPermiso(permisosRequeridos)) {
     return true;
   }

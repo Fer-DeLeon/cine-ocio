@@ -1,0 +1,52 @@
+<div class="contenedor-pagina">
+  <div class="header-pagina">
+    <app-boton-volver></app-boton-volver>
+    <h2 class="titulo-pagina">REPORTE DE FACTURACIÓN</h2>
+  </div>
+
+  <div class="tarjeta">
+    @if (cargando) {
+      <p class="texto-cargando">Cargando reporte...</p>
+    } @else {
+      <!-- Esta caja blanca es la que se exporta a PDF -->
+      <div id="tabla-reporte-pdf" class="hoja-reporte">
+        <h3 class="hoja-titulo">Reporte de Ventas por Día</h3>
+        <p class="hoja-subtitulo">Cine Ocio - Facturación de Tickets</p>
+        <table class="tabla-reporte">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Entradas vendidas</th>
+              <th>Recaudación</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (dia of reporteDiario; track dia.fecha) {
+              <tr>
+                <td>{{ dia.fecha }}</td>
+                <td>{{ dia.cantidad }}</td>
+                <td class="monto">$ {{ dia.facturacion }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" class="sin-ventas">No hay ventas registradas.</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>TOTAL HISTÓRICO</td>
+              <td>{{ entradasHistoricas }}</td>
+              <td class="monto-total">$ {{ totalHistorico }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="botones-exportar">
+        <button class="btn-formato pdf" (click)="descargarReporte('pdf')">Exportar PDF</button>
+        <button class="btn-formato excel" (click)="descargarReporte('excel')">Exportar a Excel</button>
+      </div>
+    }
+  </div>
+</div>

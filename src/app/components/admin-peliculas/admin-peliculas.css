@@ -223,3 +223,161 @@
 .fila-cronograma input[type="date"] {
   width: 100%;
 }
+
+.seccion-vigencia {
+  margin-bottom: 25px;
+  padding-top: 20px;
+  border-top: 1px solid #333;
+}
+
+.titulo-seccion {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: bold;
+  color: #ccc;
+}
+
+.fechas-grupo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.campo-fecha span {
+  display: block;
+  color: #888;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.btn-fecha {
+  width: 100%;
+  background-color: #2a2a2a;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-fecha:hover,
+.btn-fecha.activo {
+  border-color: #f3c220;
+}
+
+.btn-fecha.vacio {
+  color: #888;
+  font-weight: normal;
+}
+
+.btn-fecha .flechita {
+  display: inline;
+  margin: 0;
+  font-size: 10px;
+  color: #f3c220;
+}
+
+.editor-fecha {
+  margin-top: 12px;
+  padding: 12px;
+  border-left: 3px solid #f3c220;
+  background-color: #0c0c0c;
+  border-radius: 6px;
+}
+
+.resumen-vigencia {
+  font-weight: normal;
+  color: #888;
+  font-size: 13px;
+}
+
+
+.seccion-cargadas {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #333;
+}
+
+.sin-funciones {
+  color: #666;
+  font-style: italic;
+}
+
+.lista-cargadas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fila-cargada {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background-color: #0c0c0c;
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+
+.vigencia-texto {
+  color: #888;
+  font-size: 13px;
+  margin-left: auto;
+}
+
+.pantalla-completa {
+  min-height: 100vh;
+  background-color: #111;
+  padding: 40px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
+.header-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  position: relative;
+  margin-bottom: 30px;
+}
+
+.header-panel app-boton-volver {
+  position: absolute;
+  left: 0;
+}
+
+.titulo-caja {
+  margin: 0;
+  color: white;
+  text-transform: uppercase;
+}
+
+.pantalla-completa .admin-panel {
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+
+.fila-cargada.finalizada {
+  opacity: 0.45;
+}
+
+.etiqueta-finalizada {
+  background-color: #444;
+  color: #ddd;
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+}

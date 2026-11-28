@@ -143,11 +143,11 @@
     @if (ventaHabilitada) {
       <div class="accion-continuar" style="margin-top: 15px;">
         <button 
-          style="background-color: #d8af0c; color: black; font-weight: bold; padding: 15px; border-radius: 8px; width: 100%; cursor: pointer; border: none; text-transform: uppercase;"
+          class="btn-combo"
           [disabled]="!idiomaSeleccionado || !formatoSeleccionado || !horarioSeleccionado" 
           (click)="comprarComboDestacado()">
            COMPRAR COMBO DESTACADO <br>
-          <span style="font-size: 12px; font-weight: normal;">(2 Entradas + Pochoclos Grandes y 2 Bebidas Grandes)</span>
+          <span class="btn-combo-detalle">(2 Entradas + Pochoclos Grandes y 2 Bebidas Grandes)</span>
         </button>
       </div>
     }

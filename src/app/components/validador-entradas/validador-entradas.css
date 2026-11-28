@@ -179,3 +179,61 @@
   background-color: #e0b820;
   transform: scale(1.05);
 }
+/* ===== Validación por separado: entrada y candy ===== */
+.zona-accion {
+  margin-top: 15px;
+  text-align: center;
+}
+
+.btn-validar-item {
+  background-color: var(--ochre-light, #d8af0c);
+  color: black;
+  border: none;
+  padding: 12px 30px;
+  font-size: 1.05rem;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+  text-transform: uppercase;
+  min-width: 240px;
+  transition: background-color 0.2s;
+}
+
+.btn-validar-item:hover:not(:disabled) {
+  background-color: #e5c02a;
+}
+
+.btn-validar-item:disabled {
+  background-color: #555;
+  color: #888;
+  cursor: not-allowed;
+}
+
+/* Ya venía validado al escanear */
+.estado-ya-validado {
+  display: inline-block;
+  color: #e74c3c;
+  border: 2px solid #e74c3c;
+  background-color: rgba(231, 76, 60, 0.1);
+  padding: 10px 25px;
+  border-radius: 4px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+/* Se acaba de validar en esta pantalla */
+.estado-ok {
+  display: inline-block;
+  color: #2ecc71;
+  border: 2px solid #2ecc71;
+  background-color: rgba(46, 204, 113, 0.1);
+  padding: 10px 25px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.error-accion {
+  color: #e74c3c;
+  font-weight: bold;
+  margin-top: 15px;
+}

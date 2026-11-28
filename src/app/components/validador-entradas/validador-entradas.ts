@@ -26,6 +26,13 @@ export class ValidadorEntradasComponent implements AfterViewInit, OnDestroy {
   mensajeValidacion = signal<string>('');
   ticketValidado = signal<any>(null);
 
+  // Validación por separado: entrada (puerta de la sala) y candy (mostrador)
+  validandoEntrada = signal<boolean>(false);
+  validandoCandy = signal<boolean>(false);
+  entradaValidadaAhora = signal<boolean>(false);   // true = se validó en esta pantalla (verde); false + usado = ya venía validada (rojo)
+  candyValidadoAhora = signal<boolean>(false);
+  errorAccion = signal<string>('');
+
   @ViewChild('inputCodigo') inputElemento!: ElementRef;
   @ViewChild('video') videoElemento!: ElementRef<HTMLVideoElement>;
 
@@ -132,10 +139,10 @@ export class ValidadorEntradasComponent implements AfterViewInit, OnDestroy {
     if (!codigo) return;
 
     this.procesando.set(true);
-    this.estadoValidacion.set(null);
-    this.ticketValidado.set(null);
+    this.limpiarResultado();
 
-    const resultado = await this.supabase.validarTicket(codigo);
+    // Escanear solo BUSCA el ticket: la entrada y el candy se validan con sus botones
+    const resultado = await this.supabase.buscarTicketParaValidar(codigo);
 
     if (resultado.exito) {
       this.estadoValidacion.set('exito');
@@ -150,10 +157,90 @@ export class ValidadorEntradasComponent implements AfterViewInit, OnDestroy {
     this.enfocarInput();
   }
 
-  reiniciarValidador() {
+  // ----- Estado del ticket mostrado -----
+
+  get tieneCandy(): boolean {
+    const candy = this.ticketValidado()?.candy;
+    return Array.isArray(candy) && candy.length > 0;
+  }
+
+  get entradaUsada(): boolean {
+    return this.ticketValidado()?.usado === true;
+  }
+
+  get candyEntregado(): boolean {
+    return this.ticketValidado()?.candy_entregado === true;
+  }
+
+  /** true cuando no queda nada por validar (solo se muestra el botón OK). */
+  get todoValidado(): boolean {
+    return this.entradaUsada && (!this.tieneCandy || this.candyEntregado);
+  }
+
+  /** El ticket ya venía usado por completo al escanearlo (no se validó nada en esta pantalla). */
+  get yaVeniaUsado(): boolean {
+    return this.todoValidado && !this.entradaValidadaAhora() && !this.candyValidadoAhora();
+  }
+
+  /** Color de la tarjeta: rojo si hubo error o si el ticket ya venía usado por completo; verde si no. */
+  get claseTarjeta(): 'exito' | 'error' {
+    return this.estadoValidacion() === 'error' || this.yaVeniaUsado ? 'error' : 'exito';
+  }
+
+  get tituloTarjeta(): string {
+    if (this.estadoValidacion() === 'error') return this.mensajeValidacion();
+    if (this.yaVeniaUsado) return '¡ALERTA! Este ticket ya fue usado por completo.';
+    if (this.todoValidado) return 'Todo validado correctamente.';
+    return 'Ticket encontrado. Validá lo que corresponda.';
+  }
+
+  // ----- Acciones -----
+
+  async validarEntrada() {
+    const ticket = this.ticketValidado();
+    if (!ticket || this.entradaUsada || this.validandoEntrada()) return;
+
+    this.validandoEntrada.set(true);
+    this.errorAccion.set('');
+    const resultado = await this.supabase.validarEntrada(ticket.id);
+
+    if (resultado.exito) {
+      this.ticketValidado.set({ ...ticket, usado: true });
+      this.entradaValidadaAhora.set(true);
+    } else {
+      this.errorAccion.set(resultado.mensaje);
+    }
+    this.validandoEntrada.set(false);
+  }
+
+  async validarCandy() {
+    const ticket = this.ticketValidado();
+    if (!ticket || this.candyEntregado || this.validandoCandy()) return;
+
+    this.validandoCandy.set(true);
+    this.errorAccion.set('');
+    const resultado = await this.supabase.validarCandy(ticket.id);
+
+    if (resultado.exito) {
+      this.ticketValidado.set({ ...this.ticketValidado(), candy_entregado: true });
+      this.candyValidadoAhora.set(true);
+    } else {
+      this.errorAccion.set(resultado.mensaje);
+    }
+    this.validandoCandy.set(false);
+  }
+
+  private limpiarResultado() {
     this.estadoValidacion.set(null);
     this.ticketValidado.set(null);
     this.mensajeValidacion.set('');
+    this.entradaValidadaAhora.set(false);
+    this.candyValidadoAhora.set(false);
+    this.errorAccion.set('');
+  }
+
+  reiniciarValidador() {
+    this.limpiarResultado();
     this.codigoInput.set('');
     this.enfocarInput(); 
   }

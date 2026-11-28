@@ -81,7 +81,44 @@
   background-color: #1e1e1e;
 }
 
-.input-file {
+/* ===== Selector de imagen (reemplaza al botón nativo "Elegir archivo") ===== */
+.input-file-oculto {
+  display: none;
+}
+
+.selector-archivo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.btn-archivo {
+  background-color: transparent;
+  border: 1px solid #cda434;
+  color: #cda434;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-archivo:hover {
+  background-color: #cda434;
+  color: #000;
+}
+
+.nombre-archivo {
+  color: white;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nombre-archivo.vacio {
   color: #888;
 }
 

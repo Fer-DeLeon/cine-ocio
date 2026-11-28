@@ -56,25 +56,40 @@
       </button>
     </div>
 
-  <!-- RESULTADO DE LA VALIDACIÓN -->
+  <!-- RESULTADO: datos del ticket + validación de ENTRADA y de CANDY por separado -->
   @if (estadoValidacion() !== null) {
-    <div class="resultado-tarjeta" [ngClass]="estadoValidacion()">
+    <div class="resultado-tarjeta" [ngClass]="claseTarjeta">
       
       <div class="icono-resultado">
-        @if (estadoValidacion() === 'exito') { <span>✓</span> } 
+        @if (claseTarjeta === 'exito') { <span>✓</span> } 
         @else { <span>✕</span> }
       </div>
 
-      <h3 class="mensaje-texto">{{ mensajeValidacion() }}</h3>
+      <h3 class="mensaje-texto">{{ tituloTarjeta }}</h3>
 
       @if (estadoValidacion() === 'exito' && ticketValidado()) {
         <div class="ticket-detalles">
+
+          <!-- ===== ENTRADA (puerta de la sala) ===== -->
           <p><strong>Película:</strong> {{ ticketValidado().pelicula }}</p>
           <p><strong>Función:</strong> {{ ticketValidado().fecha_funcion }} - {{ ticketValidado().horario }}</p>
           <p><strong>Sala:</strong> {{ ticketValidado().sala }}</p>
           <p><strong>Butacas:</strong> {{ ticketValidado().asientos || ticketValidado().butacas }}</p>
-          
-          @if (ticketValidado().candy && ticketValidado().candy.length > 0) {
+
+          <div class="zona-accion">
+            @if (!entradaUsada) {
+              <button class="btn-validar-item" (click)="validarEntrada()" [disabled]="validandoEntrada()">
+                {{ validandoEntrada() ? 'Validando...' : 'Validar entrada' }}
+              </button>
+            } @else if (entradaValidadaAhora()) {
+              <span class="estado-ok">✓ Entrada validada. ¡Puede ingresar!</span>
+            } @else {
+              <span class="estado-ya-validado">Entrada YA validada</span>
+            }
+          </div>
+
+          <!-- ===== CANDY (mostrador) ===== -->
+          @if (tieneCandy) {
             <div class="candy-incluido">
               <p><strong>Candy Bar para entregar:</strong></p>
               <ul>
@@ -82,10 +97,27 @@
                   <li>{{ item.cantidad }}x {{ item.nombre }}</li>
                 }
               </ul>
+
+              <div class="zona-accion">
+                @if (!candyEntregado) {
+                  <button class="btn-validar-item" (click)="validarCandy()" [disabled]="validandoCandy()">
+                    {{ validandoCandy() ? 'Validando...' : 'Validar candy' }}
+                  </button>
+                } @else if (candyValidadoAhora()) {
+                  <span class="estado-ok">✓ Candy validado. ¡Puede retirarlo!</span>
+                } @else {
+                  <span class="estado-ya-validado">Candy YA entregado</span>
+                }
+              </div>
             </div>
           }
         </div>
+
+        @if (errorAccion()) {
+          <p class="error-accion">{{ errorAccion() }}</p>
+        }
       }
+
       <div style="text-align: center; margin-top: 25px;">
         <button class="btn-ok" (click)="reiniciarValidador()">OK</button>
       </div>

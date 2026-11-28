@@ -21,8 +21,6 @@ export class PanelSupervisorComponent implements OnInit {
   seccionAbierta = signal<string>('');
   salaSeleccionada = signal<string>('Sala 1');
   peliculasCartelera = signal<any[]>([]);
-  guardandoFechas = signal<boolean>(false);
-  mensajeFechas = signal<boolean>(false);
   mostrarModalBorrar = signal<boolean>(false);
   itemABorrar = signal<any>(null);
   eliminando = signal<boolean>(false);
@@ -36,8 +34,6 @@ export class PanelSupervisorComponent implements OnInit {
   mensajeExito = signal<boolean>(false);
 
   fechaCancelacion = signal<string>(this.hoyIso());
-  editandoRef: any = null;
-  editandoCampo: 'fecha_inicio' | 'fecha_fin' | null = null;
 
   /** Hoy en formato 'YYYY-MM-DD' en hora LOCAL. */
   hoyIso(): string {
@@ -47,26 +43,6 @@ export class PanelSupervisorComponent implements OnInit {
 
   formatearFecha(iso: string | null | undefined, textoVacio = 'Sin fecha'): string {
     return SelectorDiaComponent.formatear(iso, textoVacio);
-  }
-
-  abrirEditorFecha(item: any, campo: 'fecha_inicio' | 'fecha_fin') {
-    const yaAbierto = this.editandoRef === item.horarioRef && this.editandoCampo === campo;
-    this.editandoRef = yaAbierto ? null : item.horarioRef;
-    this.editandoCampo = yaAbierto ? null : campo;
-  }
-
-  elegirFecha(item: any, campo: 'fecha_inicio' | 'fecha_fin', iso: string | null) {
-    item.horarioRef[campo] = iso;
-
-    // Si el nuevo inicio queda después del fin, el fin se borra para no dejar un rango inválido
-    const { fecha_inicio, fecha_fin } = item.horarioRef;
-    if (campo === 'fecha_inicio' && fecha_inicio && fecha_fin && fecha_fin < fecha_inicio) {
-      item.horarioRef.fecha_fin = null;
-      this.alertaService.mostrar('La fecha de fin quedaba antes del nuevo inicio, así que se borró. Elegila de nuevo.', 'info');
-    }
-
-    this.editandoRef = null;
-    this.editandoCampo = null;
   }
 
   /** Primer día que se puede suspender: hoy, o el inicio de la función si todavía no empezó. */
@@ -110,9 +86,33 @@ export class PanelSupervisorComponent implements OnInit {
     }
   }
 
+  /**
+   * Primer día real en que se proyecta la función: el más tardío entre su "día de comienzo"
+   * y el estreno de la película (no se puede proyectar antes de que se estrene).
+   */
+  inicioDe(item: any): string | null {
+    const inicio = item.horarioRef?.fecha_inicio || null;
+    const estreno = item.peliculaData?.fecha_estreno || null;
+    if (inicio && estreno) return inicio > estreno ? inicio : estreno;
+    return inicio || estreno;
+  }
+
+  /** ¿La función todavía no empezó? (para mostrar el cartel "Estreno" / "Comienza el") */
+  empiezaMasAdelante(item: any): boolean {
+    const inicio = this.inicioDe(item);
+    return !!inicio && inicio > this.hoyIso();
+  }
+
+  /** true si lo que todavía no llegó es el estreno de la película (y no solo el comienzo de esta función). */
+  esPorEstreno(item: any): boolean {
+    const estreno = item.peliculaData?.fecha_estreno;
+    return !!estreno && estreno > this.hoyIso() && this.inicioDe(item) === estreno;
+  }
+
   get funcionesDeLaSala() {
     let lista: any[] = [];
     const salaFiltro = this.salaSeleccionada();
+    const hoy = this.hoyIso();
 
     for (let peli of this.peliculasCartelera()) {
       if (!peli.funciones) continue;
@@ -124,7 +124,9 @@ export class PanelSupervisorComponent implements OnInit {
             hor = { hora: hor, sala: 'Sala 1' };
             func.horarios[i] = hor; 
           }
-          if (hor.sala === salaFiltro) {
+          // Las funciones que ya terminaron (día final anterior a hoy) no se muestran en el cronograma
+          const finalizada = !!hor.fecha_fin && hor.fecha_fin < hoy;
+          if (hor.sala === salaFiltro && !finalizada) {
             lista.push({
               peliculaId: peli.id,
               peliculaData: peli,
@@ -140,20 +142,6 @@ export class PanelSupervisorComponent implements OnInit {
     return lista.sort((a, b) => a.horarioRef.hora.localeCompare(b.horarioRef.hora));
   }
 
-  async guardarFechas() {
-    this.guardandoFechas.set(true);
-
-    const peliculasAActualizar = [...new Set(this.funcionesDeLaSala.map(f => f.peliculaData))];
-
-    for (let peli of peliculasAActualizar) {
-      await this.supabase.actualizarFuncionesPelicula(peli.id, peli.funciones);
-    }
-
-    this.guardandoFechas.set(false);
-    this.mensajeFechas.set(true);
-    setTimeout(() => this.mensajeFechas.set(false), 3000);
-  }
-
   abrirModalBorrar(item: any) {
     this.itemABorrar.set(item);
     this.fechaCancelacion.set(this.minimoSuspension);   // por defecto, el primer día válido
@@ -163,6 +151,19 @@ export class PanelSupervisorComponent implements OnInit {
   cerrarModalBorrar() {
     this.mostrarModalBorrar.set(false);
     this.itemABorrar.set(null);
+  }
+
+  /** "Sacar de cartelera": borra ese horario de forma permanente (pide confirmación). */
+  async sacarDeCartelera(item: any) {
+    const confirmar = await this.alertaService.confirmar(
+      `¿Sacar de cartelera la función de "${item.titulo}" de las ${item.horarioRef.hora} hs (${item.horarioRef.sala})? ` +
+      'Se borra este horario de forma permanente. Las entradas ya vendidas no se modifican.'
+    );
+    if (!confirmar) return;
+
+    this.itemABorrar.set(item);
+    await this.confirmarBorrado();
+    this.alertaService.mostrar('Función sacada de la cartelera.', 'exito');
   }
 
   async confirmarBorrado() {

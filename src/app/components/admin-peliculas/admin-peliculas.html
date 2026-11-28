@@ -1,9 +1,13 @@
-<app-boton-volver></app-boton-volver>
+<div class="pantalla-completa">
+<div class="header-panel">
+  <app-boton-volver></app-boton-volver>
+  <h2 class="titulo-caja">Agregar Funciones</h2>
+</div>
+
 <div class="admin-panel">
-  <h2>Modificar Películas en Cartelera</h2>
   <p>Seleccioná la película:</p>
   
-  <select [(ngModel)]="peliculaAEditar" class="input-oscuro" style="width: 100%; margin-bottom: 20px;">
+  <select [(ngModel)]="peliculaAEditar" (ngModelChange)="alCambiarPelicula()" class="input-oscuro" style="width: 100%; margin-bottom: 20px;">
     <option [ngValue]="null">Elegir película...</option>
     @for (pelicula of peliculasEnCartelera; track pelicula.id) {
       <option [ngValue]="pelicula">{{ pelicula.titulo }}</option>
@@ -14,6 +18,7 @@
     <div class="panel-edicion">
       <h3>Configurar: {{ peliculaAEditar.titulo }}</h3>
       
+      <!-- 1. LENGUAJE -->
       <div class="seccion-opciones">
         <label>Lenguaje:</label>
         <div class="botones-grupo">
@@ -22,6 +27,7 @@
         </div>
       </div>
 
+      <!-- 2. TIPO -->
       <div class="seccion-opciones">
         <label>Tipo:</label>
         <div class="botones-grupo">
@@ -32,6 +38,43 @@
         </div>
       </div>
 
+      <!-- 3. VIGENCIA: desde cuándo y hasta cuándo se proyectan estas funciones -->
+      <div class="seccion-vigencia">
+        <label class="titulo-seccion">Vigencia de las funciones:</label>
+        <div class="fechas-grupo">
+          <div class="campo-fecha">
+            <span>Día de comienzo</span>
+            <button type="button" class="btn-fecha" [class.activo]="editandoFecha === 'inicio'" [class.vacio]="!fechaInicio" (click)="toggleEditorFecha('inicio')">
+              {{ formatearFecha(fechaInicio, 'Elegir día') }} <span class="flechita">▼</span>
+            </button>
+          </div>
+          <div class="campo-fecha">
+            <span>Día final</span>
+            <button type="button" class="btn-fecha" [class.activo]="editandoFecha === 'fin'" [class.vacio]="!fechaFin" (click)="toggleEditorFecha('fin')">
+              {{ formatearFecha(fechaFin, 'Sin fecha de fin') }} <span class="flechita">▼</span>
+            </button>
+          </div>
+        </div>
+
+        @if (editandoFecha === 'inicio') {
+          <div class="editor-fecha">
+            <app-selector-dia [valor]="fechaInicio" (valorChange)="elegirFechaInicio($event)"></app-selector-dia>
+          </div>
+        }
+        @if (editandoFecha === 'fin') {
+          <div class="editor-fecha">
+            <app-selector-dia
+              [valor]="fechaFin"
+              [minimo]="fechaInicio"
+              [permitirVacio]="true"
+              textoVacio="Sin fecha de fin (sigue en cartelera)"
+              (valorChange)="elegirFechaFin($event)">
+            </app-selector-dia>
+          </div>
+        }
+      </div>
+
+      <!-- 4. HORARIOS -->
       <div class="seccion-horarios">
         <label>Agregar Horario:</label>
         <div class="input-grupo">
@@ -40,7 +83,12 @@
         </div>
 
         <div class="preview-funciones">
-          <h4 class="titulo-funcion">{{ formatoSeleccionado }} · {{ idiomaSeleccionado | uppercase }}</h4>
+          <h4 class="titulo-funcion">
+            {{ formatoSeleccionado }} · {{ idiomaSeleccionado | uppercase }}
+            <span class="resumen-vigencia">
+              · del {{ formatearFecha(fechaInicio, '—') }} {{ fechaFin ? 'al ' + formatearFecha(fechaFin) : 'en adelante' }}
+            </span>
+          </h4>
           
           <div class="lista-horarios">
             @for (horario of horarios; track horario.hora) {
@@ -55,8 +103,33 @@
         </div>
       </div>
 
-      <button class="btn-guardar-final" (click)="guardarCambios()">Guardar Cambios de la Película</button>
+      <button class="btn-guardar-final" (click)="guardarCambios()">Guardar Funciones</button>
+
+      <!-- 5. FUNCIONES QUE LA PELÍCULA YA TIENE -->
+      <div class="seccion-cargadas">
+        <label class="titulo-seccion">Funciones ya cargadas:</label>
+        @if (funcionesCargadas.length === 0) {
+          <span class="sin-funciones">Esta película todavía no tiene funciones.</span>
+        } @else {
+          <div class="lista-cargadas">
+            @for (f of funcionesCargadas; track $index) {
+              <div class="fila-cargada" [class.finalizada]="estaFinalizada(f)">
+                @if (estaFinalizada(f)) { <span class="etiqueta-finalizada">Finalizada</span> }
+                <span class="badge-formato">{{ f.formato }} · {{ f.idioma }}</span>
+                <strong>{{ f.hora }} hs</strong>
+                <span class="badge-sala">{{ f.sala }}</span>
+                <span class="vigencia-texto">
+                  {{ f.fecha_inicio ? 'Desde ' + formatearFecha(f.fecha_inicio) : 'Sin fechas establecidas' }}
+                  {{ f.fecha_fin ? ' hasta ' + formatearFecha(f.fecha_fin) : '' }}
+                </span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
       <button (click)="eliminarPelicula()" class="boton-eliminar">Borrar película de la cartelera</button>
     </div>
   }
+</div>
 </div>

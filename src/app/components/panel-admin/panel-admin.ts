@@ -5,7 +5,6 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { SupabaseService } from '../../../services/supabase';
 import { AlertaService } from '../../../services/alerta.service';
-import html2pdf from 'html2pdf.js'; 
 
 @Component({
   selector: 'app-panel-admin',
@@ -47,16 +46,11 @@ export class PanelAdminComponent implements OnInit {
     { id: 'vip', nombre: 'Entrada VIP', puntos: 700 }
   ];
 
-  reporteDiario: any[] = [];
-  totalHistorico: number = 0;
-  entradasHistoricas: number = 0;
 
   peliculasEnCartelera: any[] = [];
   peliculaPreventaSeleccionada: any = null;
   porcentajePreventaAsignado: number = 0;
 
-  logsActividad: any[] = [];
-  cargandoLogs = false;
 
   propuestasPendientes: any[] = [];
   rolActual: string = '';
@@ -86,12 +80,6 @@ export class PanelAdminComponent implements OnInit {
       
       if (menu === 'puntos') {
         this.listaProductosCandyPuntos = await this.supabase.getProductosCandy();
-      }
-      if (menu === 'reportes') {
-        await this.generarReporteDiario();
-      }
-      if (menu === 'actividades') {
-        await this.cargarLogs();
       }
       if (menu === 'propuestas') {
         this.propuestasPendientes = await this.supabase.getPropuestasPendientes();
@@ -156,6 +144,7 @@ export class PanelAdminComponent implements OnInit {
     this.http.get<any>(url).subscribe((respuesta: any) => {
       if (respuesta.results && respuesta.results.length > 0) {
         this.peliculaEncontrada = respuesta.results[0];
+        this.cdr.detectChanges(); 
         
         const detallesUrl = `https://api.themoviedb.org/3/movie/${this.peliculaEncontrada.id}?api_key=${this.apiKey}&language=es-ES&append_to_response=release_dates`;
         
@@ -203,10 +192,12 @@ export class PanelAdminComponent implements OnInit {
           }
           
           this.peliculaEncontrada.restriccion_edad = certificacionFinal;
+          this.cdr.detectChanges();
         });
 
       } else {
         this.peliculaEncontrada = null;
+        this.cdr.detectChanges();
         this.alerta.mostrar('No se encontraron películas con ese nombre.', 'info');
       }
     });
@@ -317,79 +308,6 @@ export class PanelAdminComponent implements OnInit {
       console.error(error);
       this.alerta.mostrar('Hubo un error al guardar la configuración de entradas.', 'error');
     }
-  }
-
-  async generarReporteDiario() {
-    const tickets = await this.supabase.getReporteFacturacion();
-    const agrupado: { [fecha: string]: { total: number, cantidad: number } } = {};
-
-    this.totalHistorico = 0;
-    this.entradasHistoricas = 0;
-
-    tickets.forEach((t: any) => {
-      const campoFecha = t.fecha_compra || t.created_at;
-      const fecha = campoFecha ? campoFecha.split('T')[0] : 'Sin Fecha';
-
-      if (!agrupado[fecha]) {
-        agrupado[fecha] = { total: 0, cantidad: 0 };
-      }
-      
-      const entradas = this.supabase.contarEntradas(t);   // 1 ticket con 4 butacas = 4 entradas
-
-      agrupado[fecha].total += (t.total || 0);
-      agrupado[fecha].cantidad += entradas;
-
-      this.totalHistorico += (t.total || 0);
-      this.entradasHistoricas += entradas;
-    });
-
-    this.reporteDiario = Object.keys(agrupado).map(fecha => ({
-      fecha,
-      cantidad: agrupado[fecha].cantidad,
-      facturacion: agrupado[fecha].total
-    })).sort((a, b) => b.fecha.localeCompare(a.fecha));
-
-    this.cdr.detectChanges();
-  }
-
-  descargarReporte(formato: string) {
-    if (formato === 'pdf') {
-      const elemento = document.getElementById('tabla-reporte-pdf');
-      if (!elemento) return;
-
-      const opcionesPdf: any = {
-        margin: 10,
-        filename: 'Reporte_Facturacion_CineOcio.pdf',
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      html2pdf().set(opcionesPdf).from(elemento).save();
-    } 
-    else if (formato === 'excel') {
-      let csv = 'Fecha;Entradas vendidas;Facturacion Total ($)\n';
-      
-      this.reporteDiario.forEach(fila => {
-        csv += `${fila.fecha};${fila.cantidad};${fila.facturacion}\n`;
-      });
-      csv += `TOTAL HISTORICO;${this.entradasHistoricas};${this.totalHistorico}\n`;
-
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Reporte_Facturacion_CineOcio.csv';
-      a.click();
-      window.URL.revokeObjectURL(url);
-    }
-  }
-
-  async cargarLogs() {
-    this.cargandoLogs = true;
-    this.logsActividad = await this.supabase.getLogsActividad();
-    this.cargandoLogs = false;
-    this.cdr.detectChanges();
   }
 
   seleccionarPeliculaPreventa(event: any) {

@@ -5,6 +5,7 @@ import { SupabaseService } from '../services/supabase';
 import { CommonModule, Location } from '@angular/common';
 import { ModalAlertaComponent } from './components/modal-alerta/modal-alerta';
 import { SpinnerComponent } from './components/gif-carga/spinner';
+import { salirDeModoInvitado } from '../services/acceso';
 
 @Component({
   selector: 'app-root',
@@ -76,6 +77,7 @@ export class App implements OnInit {
 
   async cerrarSesion() {
     await this.supabase.cerrarSesion();
+    salirDeModoInvitado();   // al salir, tiene que volver a elegir cómo entrar
     this.menuAbierto = false;
     this.router.navigate(['/login']);
   }

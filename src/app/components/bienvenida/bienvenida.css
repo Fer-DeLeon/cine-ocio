@@ -1,0 +1,143 @@
+/* Tapa toda la página (barra superior y costados incluidos) */
+.bienvenida-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background:
+    /* 1) Brillo dorado suave detrás de la caja (el que ya tenías) */
+    radial-gradient(circle at center, rgba(205, 164, 52, 0.12) 0%, rgba(0, 0, 0, 0) 60%),
+    /* 2) Velo oscuro para que la caja resalte sobre la imagen */
+    linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)),
+    /* 3) La imagen de fondo */
+    url('/fondo-bienvenida.png') center bottom / cover no-repeat,
+    /* 4) Color de respaldo mientras carga */
+    #0d0d0d;
+}
+
+.bienvenida-caja {
+  width: 100%;
+  max-width: 840px;
+  background-color: var(--brown-dark);
+  border: 1px solid #333;
+  border-top: 4px solid var(--ochre-light, #cda434);
+  border-radius: 10px;
+  padding: 80px 35px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+  text-align: center;
+  animation: aparecer 0.4s ease-out;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(15px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ----- Marca ----- */
+.marca {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.marca h1 {
+  margin: 0;
+  color: white;
+  font-size: 3.2rem;
+  letter-spacing: 2px;
+}
+
+.logo {
+  height: 60px;
+}
+
+.saludo {
+  color: #FFFF;
+  font-size: 1.15rem;
+  margin: 0 0 30px;
+}
+
+/* ----- Botones (mismo estilo que el login) ----- */
+.opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.btn-principal,
+.btn-secundario,
+.btn-invitado {
+  padding: 15px;
+  border-radius: 4px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s, transform 0.1s;
+}
+
+.btn-principal {
+  background-color: var(--ochre-light, #cda434);
+  color: #000;
+  border: none;
+  font-size: 1.25rem;
+}
+
+.btn-principal:hover {
+  background-color: #e5b940;
+}
+
+.btn-secundario {
+  background-color: transparent;
+  color: var(--ochre-light, #cda434);
+  border: 1px solid var(--ochre-light, #cda434);
+  font-size: 1.25rem;
+}
+
+.btn-secundario:hover {
+  background-color: rgba(205, 164, 52, 0.15);
+}
+
+.btn-invitado {
+  background-color: #2a2a2a;
+  color: white;
+  border: 1px solid #444;
+}
+
+.btn-invitado:hover {
+  background-color: #333;
+  border-color: #666;
+}
+
+.btn-principal:active,
+.btn-secundario:active,
+.btn-invitado:active {
+  transform: scale(0.98);
+}
+
+.separador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #666;
+  font-size: 0.85rem;
+  margin: 6px 0;
+}
+
+.separador::before,
+.separador::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #333;
+}
+
+.aclaracion {
+  color: #FFFF;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  margin: 4px 0 0;
+}

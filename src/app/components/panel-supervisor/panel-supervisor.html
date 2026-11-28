@@ -76,8 +76,7 @@
         <div class="grilla-funciones header-grilla">
           <div>PELÍCULA</div>
           <div>SALA / HORARIO</div>
-          <div>DÍA COMIENZO</div>
-          <div>DÍA FINAL</div>
+          <div style="text-align: right;">ACCIONES</div>
         </div>
 
         <!-- Lista de Funciones -->
@@ -89,56 +88,32 @@
               <div class="info-pelicula">
                 <strong>{{ item.titulo }}</strong>
                 <span class="badge-formato">{{ item.formato }} {{ item.idioma }}</span>
+
+                <!-- Vigencia: avisa si todavía no empezó y hasta cuándo va -->
+                @if (empiezaMasAdelante(item) || item.horarioRef.fecha_fin) {
+                  <div class="vigencia-fila">
+                    @if (empiezaMasAdelante(item)) {
+                      <span class="badge-comienza">
+                        {{ esPorEstreno(item) ? 'Estreno:' : 'Comienza el' }} {{ formatearFecha(inicioDe(item)) }}
+                      </span>
+                    }
+                    @if (item.horarioRef.fecha_fin) {
+                      <span class="badge-hasta">Hasta el {{ formatearFecha(item.horarioRef.fecha_fin) }}</span>
+                    }
+                  </div>
+                }
               </div>
               <div class="info-horario">
                 <span class="badge-sala">{{ item.horarioRef.sala }}</span>
                 <span class="hora">{{ item.horarioRef.hora }} hs</span>
               </div>
-              <!-- Fechas: botón con la fecha; al tocarlo se despliega la semana debajo de la fila (sin calendario ni scroll) -->
-              <div>
-                <button type="button" class="btn-fecha"
-                  [class.activo]="editandoRef === item.horarioRef && editandoCampo === 'fecha_inicio'"
-                  [class.vacio]="!item.horarioRef.fecha_inicio"
-                  (click)="abrirEditorFecha(item, 'fecha_inicio')">
-                  {{ formatearFecha(item.horarioRef.fecha_inicio, 'Elegir día') }} <span>▼</span>
-                </button>
-              </div>
-              
-              <div>
-                <button type="button" class="btn-fecha"
-                  [class.activo]="editandoRef === item.horarioRef && editandoCampo === 'fecha_fin'"
-                  [class.vacio]="!item.horarioRef.fecha_fin"
-                  (click)="abrirEditorFecha(item, 'fecha_fin')">
-                  {{ formatearFecha(item.horarioRef.fecha_fin, 'Sin fecha') }} <span>▼</span>
-                </button>
-              </div>
-              <div style="text-align: center;">
-                <button class="btn-borrar-cruz" (click)="abrirModalBorrar(item)">✖</button>
+              <!-- Acciones: cancelar un día (con reembolso) o sacar el horario de la cartelera -->
+              <div class="acciones-fila">
+                <button class="btn-cancelar-funcion" (click)="abrirModalBorrar(item)">Cancelar función</button>
+                <button class="btn-sacar-cartelera" (click)="sacarDeCartelera(item)" [disabled]="eliminando()">Sacar de cartelera</button>
               </div>
 
             </div>
-
-            @if (editandoRef === item.horarioRef && editandoCampo) {
-              <div class="editor-fecha">
-                <span class="editor-fecha-titulo">
-                  {{ editandoCampo === 'fecha_inicio' ? 'Día de comienzo' : 'Día final' }} — {{ item.titulo }} ({{ item.horarioRef.hora }} hs)
-                </span>
-                @if (editandoCampo === 'fecha_inicio') {
-                  <app-selector-dia
-                    [valor]="item.horarioRef.fecha_inicio"
-                    (valorChange)="elegirFecha(item, 'fecha_inicio', $event)">
-                  </app-selector-dia>
-                } @else {
-                  <app-selector-dia
-                    [valor]="item.horarioRef.fecha_fin"
-                    [minimo]="item.horarioRef.fecha_inicio"
-                    [permitirVacio]="true"
-                    textoVacio="Sin fecha de fin (sigue en cartelera)"
-                    (valorChange)="elegirFecha(item, 'fecha_fin', $event)">
-                  </app-selector-dia>
-                }
-              </div>
-            }
           }
   
           @if (funcionesDeLaSala.length === 0) {
@@ -146,12 +121,6 @@
           }
         </div>
 
-        <div class="acciones">
-          @if (mensajeFechas()) { <span class="msj-verde">¡Fechas actualizadas!</span> }
-          <button class="btn-guardar" (click)="guardarFechas()" [disabled]="guardandoFechas() || funcionesDeLaSala.length === 0">
-            {{ guardandoFechas() ? 'GUARDANDO...' : 'GUARDAR CRONOGRAMA' }}
-          </button>
-        </div>
 
       </div>
     }
@@ -162,14 +131,14 @@
 @if (mostrarModalBorrar()) {
   <div class="modal-overlay">
     <div class="modal-contenido" style="max-width: 500px;">
-      <h3 style="color: #d8af0c; margin-top: 0;">OPCIONES DE CANCELACIÓN</h3>
+      <h3 style="color: #d8af0c; margin-top: 0;">CANCELAR FUNCIÓN</h3>
       <p style="color: #ccc; margin-bottom: 20px;">
         Gestión de <strong>{{ itemABorrar()?.titulo }}</strong> ({{ itemABorrar()?.horarioRef.hora }} hs - {{ itemABorrar()?.horarioRef.sala }})
       </p>
       
       <!-- Opción 1: Suspender por Avería (Reembolso) -->
       <div style="background: #2a2a2a; padding: 15px; border-radius: 6px; margin-bottom: 20px; text-align: left;">
-        <label style="color: #d8af0c; font-weight: bold; display: block; margin-bottom: 10px;">1. Suspender Función.</label>
+        <label style="color: #d8af0c; font-weight: bold; display: block; margin-bottom: 10px;">Elegí el día a cancelar</label>
         <p style="color: #999; font-size: 13px; margin-bottom: 10px;">Cancelar la función solo para este día y reembolsar a los clientes</p>
         <app-selector-dia
           [valor]="fechaCancelacion()"
@@ -182,17 +151,8 @@
         </button>
       </div>
 
-      <!-- Opción 2: Borrado Permanente -->
-      <div style="background: #2a2a2a; padding: 15px; border-radius: 6px; text-align: left;">
-        <label style="color: #d8af0c; font-weight: bold; display: block; margin-bottom: 10px;">2. Eliminar de Cartelera</label>
-        <p style="color: #999; font-size: 13px; margin-bottom: 10px;">Borra este horario de forma permanente de la grilla de la película. <br> No afecta a las compras.</p>
-        <button style="background: #d8af0c; color: black; border: none; padding: 10px; width: 100%; border-radius: 4px; cursor: pointer; font-weight: bold;" (click)="confirmarBorrado()" [disabled]="eliminando()">
-          {{ eliminando() ? 'BORRANDO...' : 'BORRAR PERMANENTEMENTE' }}
-        </button>
-      </div>
-
       <div style="margin-top: 20px; text-align: center;">
-        <button class="btn-cancelar" (click)="cerrarModalBorrar()">CANCELAR</button>
+        <button class="btn-cancelar" (click)="cerrarModalBorrar()">VOLVER</button>
       </div>
     </div>
   </div>

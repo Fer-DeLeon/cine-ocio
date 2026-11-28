@@ -1,0 +1,27 @@
+<!-- Pantalla de entrada: tapa toda la página hasta que la persona elige cómo entrar -->
+<div class="bienvenida-fondo">
+  <div class="bienvenida-caja">
+
+    <div class="marca">
+      <h1>CINE OCIO</h1>
+      <img src="/Logo.png" alt="Logo Cine Ocio" class="logo">
+    </div>
+
+    <p class="saludo">¡Bienvenido! ¿Cómo querés ingresar?</p>
+
+    <div class="opciones">
+      <button type="button" class="btn-principal" (click)="iniciarSesion()">INICIAR SESIÓN</button>
+      <button type="button" class="btn-secundario" (click)="registrarse()">REGISTRARME</button>
+
+      <div class="separador"><span>o</span></div>
+
+      <button type="button" class="btn-invitado" (click)="entrarComoInvitado()">
+        ENTRAR COMO CLIENTE ANÓNIMO
+      </button>
+      <p class="aclaracion">
+        ¡Tené en cuenta que si te registras accedes a muchos mas beneficios!
+      </p>
+    </div>
+
+  </div>
+</div>

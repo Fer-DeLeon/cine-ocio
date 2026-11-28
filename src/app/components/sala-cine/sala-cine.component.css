@@ -44,7 +44,7 @@
 }
 
 .bloque-butacas.central.accesible-centro {
-  gap: 30px; 
+  justify-content: space-evenly;
 }
 
 .butaca {
@@ -181,4 +181,24 @@
 
 .btn-volver:hover {
   background-color: #444;
+}
+/* ===== Fila para personas con discapacidad (J) =====
+   Reemplaza a las filas J y K: 2 - 10 - 2 butacas que ocupan el mismo espacio que las dos filas.
+   Ancho: (124px del bloque lateral - 8px de separación) / 2 = 58px  →  10 butacas centrales: 10*58 + 9*8 = 652px
+   Alto:  25px + 10px (separación entre filas) + 25px = 60px */
+.fila-accesible .butaca.accesible {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px 6px 14px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fila-accesible .butaca.accesible .icono-discapacidad {
+  font-size: 24px;
+}
+
+.fila-accesible .butaca.accesible:hover:not(.ocupada) {
+  transform: scale(1.05);
 }

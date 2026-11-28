@@ -1,0 +1,129 @@
+/* ===== Página (mismo estilo que el Panel de Administrador) ===== */
+.contenedor-pagina {
+  max-width: 1400px;
+  margin: 40px auto;
+  font-family: Arial, sans-serif;
+}
+
+.header-pagina {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin-bottom: 40px;
+  width: 100%;
+}
+
+.titulo-pagina {
+  margin: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+}
+
+.tarjeta {
+  background-color: #141414;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  padding: 20px;
+  color: #cccccc;
+}
+
+.texto-cargando {
+  color: white;
+  padding: 10px;
+}
+
+/* ===== Hoja blanca del reporte (es la que se exporta a PDF) ===== */
+.hoja-reporte {
+  background: white;
+  color: black;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.hoja-titulo {
+  text-align: center;
+  margin-top: 0;
+  color: #333;
+}
+
+.hoja-subtitulo {
+  text-align: center;
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.tabla-reporte {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tabla-reporte th,
+.tabla-reporte td {
+  padding: 10px;
+}
+
+.tabla-reporte thead tr {
+  border-bottom: 2px solid;
+}
+
+.tabla-reporte tbody tr {
+  border-bottom: 1px solid #ddd;
+}
+
+.tabla-reporte .monto {
+  font-weight: bold;
+}
+
+.tabla-reporte .sin-ventas {
+  text-align: center;
+  font-style: italic;
+}
+
+.tabla-reporte tfoot tr {
+  background: #f5f5f5;
+  border-top: 2px solid #333;
+  font-weight: bold;
+}
+
+.tabla-reporte .monto-total {
+  font-size: 16px;
+}
+
+/* ===== Botones de exportación ===== */
+.botones-exportar {
+  display: flex;
+  gap: 15px;
+}
+
+.btn-formato {
+  background-color: #333333;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  flex-grow: 1;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.btn-formato:hover {
+  background-color: #444;
+}
+
+.pdf { border-left: 4px solid #e74c3c; }
+
+.excel {
+  border-left: 4px solid #2ecc71;
+  background-color: #2e7d32;
+}
+
+.excel:hover {
+  background-color: #388e3c;
+}

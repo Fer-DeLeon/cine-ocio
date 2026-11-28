@@ -251,3 +251,32 @@
   margin: 0; 
   text-align: center;
 }
+
+/* ===== Botón Combo Destacado: apagado hasta elegir la función (igual que "Continuar") ===== */
+.btn-combo {
+  background-color: #d8af0c;
+  color: black;
+  font-weight: bold;
+  padding: 15px;
+  border-radius: 8px;
+  width: 100%;
+  cursor: pointer;
+  border: none;
+  text-transform: uppercase;
+  transition: 0.2s;
+}
+
+.btn-combo:hover:not(:disabled) {
+  background-color: #e5c02a;
+}
+
+.btn-combo:disabled {
+  background-color: #333;
+  color: #777;
+  cursor: not-allowed;
+}
+
+.btn-combo-detalle {
+  font-size: 12px;
+  font-weight: normal;
+}

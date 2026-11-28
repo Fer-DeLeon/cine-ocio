@@ -325,6 +325,33 @@ export class SupabaseService {
     return !error;
   }
   
+  /** ¿Ya existe una película con ese título? (sin distinguir mayúsculas) */
+  async existePeliculaConTitulo(titulo: string): Promise<boolean> {
+    const { data } = await this.supabase.from('peliculas').select('id').ilike('titulo', titulo.trim()).limit(1);
+    return !!data && data.length > 0;
+  }
+
+  /** Crea una película cargada a mano (sin TMDB). Devuelve su id para seguir con los horarios. */
+  async crearPeliculaManual(pelicula: any): Promise<number> {
+    const { data, error } = await this.supabase.from('peliculas').insert([pelicula]).select('id').single();
+    if (error) throw error;
+    await this.registrarActividad(`Creó desde cero la película "${pelicula.titulo}"`);
+    return data.id;
+  }
+
+  /** Sube el póster o el banner de una película al bucket "peliculas-imagenes" y devuelve la URL pública. */
+  async subirImagenPelicula(file: File, carpeta: 'posters' | 'banners'): Promise<string> {
+    const extension = file.name.split('.').pop();
+    const ruta = `${carpeta}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+    const { error } = await this.supabase.storage.from('peliculas-imagenes').upload(ruta, file);
+    if (error) {
+      console.error('Error al subir la imagen de la película:', error);
+      throw new Error('No se pudo subir la imagen. Revisá que exista el bucket "peliculas-imagenes" y sus permisos.');
+    }
+    const { data } = this.supabase.storage.from('peliculas-imagenes').getPublicUrl(ruta);
+    return data.publicUrl;
+  }
+
   async eliminarPelicula(id: number) {
     const { error } = await this.supabase.from('peliculas').delete().eq('id', id);
     if (error) throw error;
@@ -432,6 +459,18 @@ export class SupabaseService {
 
 
   /** Edad mínima según la clasificación de la película ('+13', '+18', 'ATP'...). 0 = sin restricción. */
+  /** Edad en años cumplidos a partir de 'YYYY-MM-DD'. Devuelve null si no hay fecha. */
+  calcularEdad(fechaNacimiento: string | null | undefined): number | null {
+    if (!fechaNacimiento) return null;
+    const [anio, mes, dia] = String(fechaNacimiento).slice(0, 10).split('-').map(Number);
+    if (!anio || !mes || !dia) return null;
+    const hoy = new Date();
+    let edad = hoy.getFullYear() - anio;
+    // Si todavía no cumplió años este año, resta uno
+    if (hoy.getMonth() + 1 < mes || (hoy.getMonth() + 1 === mes && hoy.getDate() < dia)) edad--;
+    return edad;
+  }
+
   edadMinimaPelicula(pelicula: any): number {
     const restriccion = String(pelicula?.restriccion_edad || '').replace('+', '').trim();
     const edad = parseInt(restriccion, 10);
@@ -665,45 +704,70 @@ export class SupabaseService {
     }
   }
 
-  async validarTicket(ticketId: string): Promise<{ exito: boolean, mensaje: string, ticket?: any }> {
+  // ===== VALIDACIÓN DE ENTRADAS Y CANDY (por separado) =====
+  // Escanear el QR solo BUSCA el ticket. Después el empleado valida la entrada y/o el candy con su botón.
+  // - tickets.usado            → la entrada ya se usó para ingresar a la sala
+  // - tickets.candy_entregado  → el candy ya se entregó en el mostrador
+
+  async buscarTicketParaValidar(ticketId: string): Promise<{ exito: boolean, mensaje: string, ticket?: any }> {
     try {
-      const { data: ticket, error: errorBusqueda } = await this.supabase
+      const { data: ticket, error } = await this.supabase
         .from('tickets')
         .select('*')
         .eq('id', ticketId)
         .single();
 
-      if (errorBusqueda || !ticket) {
+      if (error || !ticket) {
         return { exito: false, mensaje: 'Entrada no encontrada o código inválido.' };
       }
-
       if (ticket.estado === 'cancelado') {
         return { exito: false, mensaje: 'Esta entrada fue CANCELADA y se devolvió el dinero.' };
       }
-
-      if (ticket.usado === true) {
-        return { exito: false, mensaje: '¡ALERTA! Esta entrada YA FUE USADA anteriormente.' };
-      }
-
-      const { data: actualizados, error: errorUpdate } = await this.supabase
-        .from('tickets')
-        .update({ usado: true })
-        .eq('id', ticketId)
-        .or('usado.is.null,usado.eq.false')
-        .select('id');
-
-      if (errorUpdate) throw errorUpdate;
-
-      if (!actualizados || actualizados.length === 0) {
-        return { exito: false, mensaje: 'No se pudo validar la entrada: ya fue usada o no tenés permiso para validar.' };
-      }
-      await this.registrarActividad(`Validó el QR de la entrada #${ticketId}`);
-
-      return { exito: true, mensaje: 'Entrada validada correctamente. ¡Puede ingresar!', ticket: ticket };
+      return { exito: true, mensaje: 'Ticket encontrado.', ticket };
     } catch (error) {
-      console.error('Error validando ticket:', error);
-      return { exito: false, mensaje: 'Error de conexión al validar.' };
+      console.error('Error buscando ticket:', error);
+      return { exito: false, mensaje: 'Error de conexión al buscar la entrada.' };
     }
+  }
+
+  /** Marca la ENTRADA como usada. Solo si todavía no lo estaba (si dos empleados validan a la vez, gana uno). */
+  async validarEntrada(ticketId: string): Promise<{ exito: boolean, mensaje: string }> {
+    const { data, error } = await this.supabase
+      .from('tickets')
+      .update({ usado: true })
+      .eq('id', ticketId)
+      .or('usado.is.null,usado.eq.false')
+      .select('id');
+
+    if (error) {
+      console.error('Error validando entrada:', error);
+      return { exito: false, mensaje: 'Error de conexión al validar la entrada.' };
+    }
+    if (!data || data.length === 0) {
+      return { exito: false, mensaje: 'No se pudo validar: la entrada ya fue usada o no tenés permiso para validar.' };
+    }
+    await this.registrarActividad(`Validó la entrada #${ticketId}`);
+    return { exito: true, mensaje: 'Entrada validada. ¡Puede ingresar!' };
+  }
+
+  /** Marca el CANDY como entregado. Solo si todavía no lo estaba. */
+  async validarCandy(ticketId: string): Promise<{ exito: boolean, mensaje: string }> {
+    const { data, error } = await this.supabase
+      .from('tickets')
+      .update({ candy_entregado: true })
+      .eq('id', ticketId)
+      .or('candy_entregado.is.null,candy_entregado.eq.false')
+      .select('id');
+
+    if (error) {
+      console.error('Error validando candy:', error);
+      return { exito: false, mensaje: 'Error de conexión al validar el candy.' };
+    }
+    if (!data || data.length === 0) {
+      return { exito: false, mensaje: 'No se pudo validar: el candy ya fue entregado o no tenés permiso para validar.' };
+    }
+    await this.registrarActividad(`Entregó el candy de la entrada #${ticketId}`);
+    return { exito: true, mensaje: 'Candy validado. ¡Puede retirarlo!' };
   }
 
   async obtenerConfiguracionSala(salaId: number = 1) {

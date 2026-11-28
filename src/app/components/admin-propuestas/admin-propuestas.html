@@ -1,6 +1,10 @@
-<app-boton-volver></app-boton-volver>
+<div class="pantalla-completa">
+<div class="header-panel">
+  <app-boton-volver></app-boton-volver>
+  <h2 class="titulo-caja">Propuestas Pendientes</h2>
+</div>
+
 <div class="contenedor-propuestas">
-  <h2 class="titulo-seccion">Propuestas Pendientes</h2>
 
   @if (propuestasPendientes.length === 0) {
     <p class="texto-vacio">No hay propuestas de clientes para revisar.</p>
@@ -20,4 +24,5 @@
       </div>
     }
   </div>
+</div>
 </div>

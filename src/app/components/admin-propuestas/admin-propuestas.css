@@ -67,3 +67,40 @@
   background-color: #c62828;
   color: white;
 }
+
+.pantalla-completa {
+  min-height: 100vh;
+  background-color: #111;
+  padding: 40px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ===== Encabezado igual al de "Control de Candy": volver a la izquierda + título centrado ===== */
+.header-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  position: relative;
+  margin-bottom: 30px;
+}
+
+.header-panel app-boton-volver {
+  position: absolute;
+  left: 0;
+}
+
+.titulo-caja {
+  margin: 0;
+  color: white;
+  text-transform: uppercase;
+}
+
+.pantalla-completa .contenedor-propuestas {
+  width: 100%;
+  box-sizing: border-box;
+  padding-top: 0;
+}

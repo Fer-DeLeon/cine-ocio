@@ -151,7 +151,9 @@ export class SalaCineComponent implements OnInit, OnDestroy {
   }
 
   generarMapa() {
-    const letras = 'ABCDEFGHIJKLMNOPQRST'.split('');
+    // Las filas J y K se reemplazaron por UNA sola fila para personas con discapacidad (la J),
+    // con 2 - 10 - 2 butacas más grandes que ocupan el mismo espacio que las dos filas originales.
+    const letras = 'ABCDEFGHIJLMNOPQRST'.split('');
     let numeroButacaGlobal = 1;
     let totalButacas = 0;
     let butacasOcupadas = 0;
@@ -160,7 +162,7 @@ export class SalaCineComponent implements OnInit, OnDestroy {
       let cantIzq = 4, cantCentro = 20, cantDer = 4;
       let tipoButaca: 'normal' | 'vip' | 'accesible' = 'normal';
 
-      if (letra === 'J' || letra === 'K') {
+      if (letra === 'J') {
         cantIzq = 2; cantCentro = 10; cantDer = 2; tipoButaca = 'accesible';
       }
       if (letra === 'R' || letra === 'S' || letra === 'T') {

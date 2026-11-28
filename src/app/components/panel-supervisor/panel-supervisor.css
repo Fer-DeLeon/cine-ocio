@@ -168,8 +168,8 @@
 
 .grilla-funciones {
   display: grid;
-  /* Agregamos una 5ta columna de 40px para la cruz */
-  grid-template-columns: 2fr 1.5fr 1fr 1fr 40px; 
+  /* Película | Sala/Horario | Acciones (Cancelar función / Sacar de cartelera) */
+  grid-template-columns: 2fr 1fr auto; 
   gap: 15px;
   align-items: center;
 }
@@ -226,24 +226,6 @@
   color: white;
   font-weight: bold;
   font-size: 1.1rem;
-}
-
-.fila-cronograma input[type="date"] {
-  width: 100%;
-}
-
-.btn-borrar-cruz {
-  background: transparent;
-  color: #e74c3c;
-  border: none;
-  font-size: 1.3rem;
-  cursor: pointer;
-  transition: color 0.2s, transform 0.2s;
-}
-
-.btn-borrar-cruz:hover {
-  color: #c0392b;
-  transform: scale(1.2);
 }
 
 .modal-overlay {
@@ -315,37 +297,79 @@
 }
 
 
-.btn-fecha {
-  width: 100%;
-  background-color: #2a2a2a;
-  color: white;
-  border: 1px solid #444;
-  border-radius: 4px;
-  padding: 10px;
-  font-weight: bold;
-  cursor: pointer;
+/* ===== Acciones de cada función ===== */
+.acciones-fila {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
+  gap: 10px;
+  justify-content: flex-end;
 }
 
-.btn-fecha span { font-size: 10px; color: #d8af0c; }
-.btn-fecha:hover,
-.btn-fecha.activo { border-color: #d8af0c; }
-.btn-fecha.vacio { color: #888; font-weight: normal; }
-
-.editor-fecha {
-  margin: 5px 0 15px;
-  padding: 12px;
-  border-left: 3px solid #d8af0c;
-  background-color: #161616;
+.btn-cancelar-funcion,
+.btn-sacar-cartelera {
+  padding: 8px 14px;
   border-radius: 4px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
 }
 
-.editor-fecha-titulo {
-  display: block;
-  color: #ccc;
-  font-size: 13px;
-  margin-bottom: 10px;
+/* Cancelar un día (con reembolso): borde rojo */
+.btn-cancelar-funcion {
+  background: transparent;
+  border: 1px solid #e74c3c;
+  color: #e74c3c;
+}
+
+.btn-cancelar-funcion:hover {
+  background-color: #e74c3c;
+  color: white;
+}
+
+/* Borrar el horario para siempre: rojo lleno */
+.btn-sacar-cartelera {
+  background-color: #c0392b;
+  border: 1px solid #c0392b;
+  color: white;
+}
+
+.btn-sacar-cartelera:hover:not(:disabled) {
+  background-color: #a93226;
+}
+
+.btn-sacar-cartelera:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===== Vigencia de cada función en el cronograma ===== */
+.vigencia-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.badge-comienza,
+.badge-hasta {
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+/* Todavía no empezó: dorado, para que se note */
+.badge-comienza {
+  background-color: rgba(216, 175, 12, 0.15);
+  border: 1px solid #d8af0c;
+  color: #d8af0c;
+}
+
+/* Hasta cuándo va: gris, solo informativo */
+.badge-hasta {
+  background-color: #2a2a2a;
+  border: 1px solid #444;
+  color: #aaa;
 }

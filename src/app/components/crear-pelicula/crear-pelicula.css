@@ -1,0 +1,261 @@
+/* ===== Mismo estilo que "Modificar Películas" (admin-peliculas) ===== */
+.admin-panel {
+  max-width: 700px;
+  margin: 40px auto;
+  background-color: #1e1e1e;
+  padding: 30px;
+  border-radius: 12px;
+  color: white;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+.subtitulo {
+  color: #ccc;
+  margin-bottom: 20px;
+}
+
+.panel-edicion {
+  background-color: #141414;
+  padding: 25px;
+  border-radius: 8px;
+  border: 1px solid #333;
+}
+
+.seccion-opciones {
+  margin-bottom: 25px;
+}
+
+.seccion-opciones label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: bold;
+  color: #ccc;
+}
+
+.input-oscuro {
+  background-color: #2a2a2a;
+  border: 1px solid #444;
+  color: white;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-family: Arial, sans-serif;
+}
+
+.input-oscuro:focus {
+  outline: none;
+  border-color: #f3c220;
+}
+
+.ancho-completo {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.input-con-unidad {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ccc;
+}
+
+.input-chico {
+  width: 110px;
+}
+
+.botones-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-opcion {
+  background-color: #2a2a2a;
+  color: white;
+  border: 2px solid transparent;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.btn-opcion:hover {
+  background-color: #333;
+}
+
+.btn-opcion.activo {
+  border-color: #f3c220;
+  background-color: rgba(243, 194, 32, 0.1);
+  color: #f3c220;
+}
+
+.btn-guardar-final {
+  background-color: #f3c220;
+  color: #1e1e1e;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.btn-guardar-final:hover:not(:disabled) {
+  background-color: #e0b11a;
+}
+
+.btn-guardar-final:disabled {
+  background-color: #555;
+  color: #888;
+  cursor: not-allowed;
+}
+
+/* ===== Textos de ayuda y errores ===== */
+.ayuda {
+  font-weight: normal;
+  color: #888;
+  font-size: 13px;
+}
+
+.ayuda.bloque {
+  display: block;
+  margin-top: 8px;
+}
+
+.ayuda strong {
+  color: #f3c220;
+}
+
+.error-texto {
+  display: block;
+  color: #e74c3c;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.aviso-propuesta {
+  background: rgba(243, 194, 32, 0.1);
+  border: 1px solid #f3c220;
+  color: #f3c220;
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+/* ===== Imágenes (mismo botón que el candy) ===== */
+.seccion-imagenes {
+  border-top: 1px solid #333;
+  padding-top: 20px;
+}
+
+.input-file-oculto {
+  display: none;
+}
+
+.selector-archivo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.btn-archivo {
+  background-color: transparent;
+  border: 1px solid #f3c220;
+  color: #f3c220;
+  padding: 8px 14px;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-archivo:hover {
+  background-color: #f3c220;
+  color: #000;
+}
+
+.nombre-archivo {
+  color: white;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nombre-archivo.vacio {
+  color: #888;
+}
+
+.btn-quitar {
+  background: transparent;
+  border: none;
+  color: #e74c3c;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.preview-poster {
+  display: block;
+  margin-top: 12px;
+  width: 140px;
+  border-radius: 6px;
+  border: 1px solid #333;
+}
+
+.preview-banner {
+  display: block;
+  margin-top: 12px;
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #333;
+}
+
+.pantalla-completa {
+  min-height: 100vh;
+  background-color: #111;
+  padding: 40px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ===== Encabezado igual al de "Control de Candy": volver a la izquierda + título centrado ===== */
+.header-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  position: relative;
+  margin-bottom: 30px;
+}
+
+.header-panel app-boton-volver {
+  position: absolute;
+  left: 0;
+}
+
+.titulo-caja {
+  margin: 0;
+  color: white;
+  text-transform: uppercase;
+}
+
+.pantalla-completa .admin-panel {
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+}

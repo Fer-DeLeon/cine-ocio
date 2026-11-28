@@ -1,0 +1,76 @@
+/* ===== Página (mismo estilo que el Panel de Administrador) ===== */
+.contenedor-pagina {
+  max-width: 1400px;
+  margin: 40px auto;
+  font-family: Arial, sans-serif;
+}
+
+.header-pagina {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin-bottom: 40px;
+  width: 100%;
+}
+
+.titulo-pagina {
+  margin: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+}
+
+.tarjeta {
+  background-color: #141414;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  padding: 20px;
+  color: #cccccc;
+}
+
+.texto-cargando {
+  color: white;
+  padding: 10px;
+}
+
+/* ===== Tabla del log ===== */
+.tabla-logs {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.tabla-logs th,
+.tabla-logs td {
+  padding: 10px;
+}
+
+.tabla-logs thead tr {
+  border-bottom: 2px solid #555;
+  text-align: left;
+}
+
+.tabla-logs th {
+  color: #ccc;
+  text-align: left;
+}
+
+.tabla-logs tbody tr {
+  border-bottom: 1px solid #333;
+}
+
+.tabla-logs td {
+  color: white;
+}
+
+.tabla-logs tbody tr:hover {
+  background-color: #1e1e1e;
+}
+
+.tabla-logs .sin-actividad {
+  text-align: center;
+  padding: 20px;
+  color: #888;
+  font-style: italic;
+}

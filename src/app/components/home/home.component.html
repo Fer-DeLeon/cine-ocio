@@ -5,9 +5,18 @@
     <button class="flecha flecha-izq" (click)="desplazar(-1)">&#10094;</button>
     
     <div class="carrusel-contenedor" #carrusel>
-      @for (pelicula of topPeliculas; track pelicula.id) {
+      @for (pelicula of topPeliculas; track pelicula.id; let i = $index) {
         <div class="carrusel-slide">
           <img [src]="pelicula.banner || pelicula.imagen" [alt]="pelicula.titulo" class="slide-imagen">
+
+          <!-- Sombra arriba a la izquierda para que el texto se lea sobre cualquier imagen -->
+          <div class="sombra-sello"></div>
+
+          <!-- "Las más vistas": mismo formato que el Combo Destacado -->
+          <div class="sello-top">
+            <h3>Películas más vistas</h3>
+          </div>
+
           <div class="slide-overlay">
             <h2>{{ pelicula.titulo }}</h2>
             <button class="btn-comprar" [routerLink]="['/peliculas', pelicula.id]">Comprar Entrada

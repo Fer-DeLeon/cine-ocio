@@ -1,20 +1,45 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from '../services/role';
+import { accesoGuard } from '../services/acceso';
 
 export const routes: Routes = [
   {
+    path: 'bienvenida',
+    loadComponent: () => import('./components/bienvenida/bienvenida').then(m => m.BienvenidaComponent)
+  },
+  {
     path: 'home',
-    loadComponent: () => import('./components/home/home.component').then(m => m.HomeComponent)
+    loadComponent: () => import('./components/home/home.component').then(m => m.HomeComponent),
+    canActivate: [accesoGuard]
   },
   {
     path: 'cartelera',
-    loadComponent: () => import('./components/cartelera/cartelera.component').then(m => m.CarteleraComponent)
+    loadComponent: () => import('./components/cartelera/cartelera.component').then(m => m.CarteleraComponent),
+    canActivate: [accesoGuard]
   },
   {
     path: 'admin',
     loadComponent: () => import('./components/panel-admin/panel-admin').then(m => m.PanelAdminComponent),
     canActivate: [roleGuard],
     data: { permisos: ['cartelera', 'precios', 'candy', 'facturacion'] }
+  },
+  {
+    path: 'admin/reporte-facturacion',
+    loadComponent: () => import('./components/reporte-facturacion/reporte-facturacion').then(m => m.ReporteFacturacionComponent),
+    canActivate: [roleGuard],
+    data: { permisos: ['facturacion'] }
+  },
+  {
+    path: 'admin/actividades',
+    loadComponent: () => import('./components/panel-actividades/panel-actividades').then(m => m.PanelActividadesComponent),
+    canActivate: [roleGuard],
+    data: { soloAdmin: true }   // el log de actividad es solo para el Administrador General
+  },
+  {
+    path: 'admin/crear-pelicula',
+    loadComponent: () => import('./components/crear-pelicula/crear-pelicula').then(m => m.CrearPeliculaComponent),
+    canActivate: [roleGuard],
+    data: { permisos: ['cartelera'] }
   },
   {
     path: 'admin/modificar-peliculas',
@@ -24,7 +49,8 @@ export const routes: Routes = [
   },
   {
     path: 'peliculas/:id',
-    loadComponent: () => import('./components/pelicula-detalle/pelicula-detalle.component').then(m => m.PeliculaDetalleComponent)
+    loadComponent: () => import('./components/pelicula-detalle/pelicula-detalle.component').then(m => m.PeliculaDetalleComponent),
+    canActivate: [accesoGuard]
   },
     {
     path: 'login',
@@ -40,11 +66,13 @@ export const routes: Routes = [
   },
   {
     path: 'sala-cine',
-    loadComponent: () => import('./components/sala-cine/sala-cine.component').then(m => m.SalaCineComponent)
+    loadComponent: () => import('./components/sala-cine/sala-cine.component').then(m => m.SalaCineComponent),
+    canActivate: [accesoGuard]
   },
   {
     path: 'candy-bar',
-    loadComponent: () => import('./components/candy-bar/candy-bar.component').then(m => m.CandyBarComponent)
+    loadComponent: () => import('./components/candy-bar/candy-bar.component').then(m => m.CandyBarComponent),
+    canActivate: [accesoGuard]
   },
   {
     path: 'admin/modificar-candy',
@@ -60,7 +88,8 @@ export const routes: Routes = [
   },
   {
     path: 'resumen',
-    loadComponent: () => import('./components/resumen-compra/resumen-compra').then(m => m.ResumenCompraComponent)
+    loadComponent: () => import('./components/resumen-compra/resumen-compra').then(m => m.ResumenCompraComponent),
+    canActivate: [accesoGuard]
   },
     {
     path: 'graficos/vistas',
@@ -82,7 +111,8 @@ export const routes: Routes = [
   },
   {
     path: 'proximamente',
-    loadComponent: () => import('./components/proximamente/proximamente').then(m => m.ProximamenteComponent)
+    loadComponent: () => import('./components/proximamente/proximamente').then(m => m.ProximamenteComponent),
+    canActivate: [accesoGuard]
   },
   {
     path: 'proponer',
@@ -96,7 +126,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: 'home',
+    redirectTo: 'bienvenida',
     pathMatch: 'full'
   }
 ];

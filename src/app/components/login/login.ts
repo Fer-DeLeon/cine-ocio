@@ -1,3 +1,4 @@
+import { entrarComoInvitado } from '../../../services/acceso';
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -26,6 +27,23 @@ export class LoginComponent {
   cargando = false;
   mostrarModalError = false;
 
+  // ===== INGRESO RÁPIDO (para probar y para la corrección) =====asdasdsa
+  // Completá con los usuarios de PRUEBA de cada rol.
+  // OJO: estos datos quedan visibles en el código y en la página publicada.
+  // No uses tu cuenta personal: creá cuentas solo para esto.
+  accesosRapidos = [
+    { etiqueta: 'Admin',    email: 'fer@gmail.com',    password: '123456789' },
+    { etiqueta: 'Empleado', email: 'nico@gmail.com', password: 'A123456' },
+    { etiqueta: 'Cliente',  email: 'thomas@gmail.com',  password: '123456' }
+  ];
+
+  /** Completa el formulario con el usuario elegido e inicia sesión directamente. */
+  ingresoRapido(acceso: { email: string, password: string }) {
+    if (this.cargando) return;
+    this.loginForm.setValue({ email: acceso.email, password: acceso.password });
+    this.onSubmit();
+  }
+
   async onSubmit() {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
@@ -40,7 +58,7 @@ export class LoginComponent {
       if (!respuesta || !respuesta.user) {
         this.mostrarModalError = true;
       } else {
-        this.router.navigate(['/']);
+        this.router.navigate(['/home']);
         this.supabase.solicitarSuscripcionPush(respuesta.user.id);
       }
       
@@ -56,6 +74,12 @@ export class LoginComponent {
   cerrarModalError() {
     this.mostrarModalError = false; 
     this.loginForm.reset(); 
+  }
+
+  /** Entra sin cuenta (cliente anónimo) y va al home. */
+  seguirComoInvitado() {
+    entrarComoInvitado();
+    this.router.navigate(['/home']);
   }
 
   irARegistro() {

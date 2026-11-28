@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { SupabaseService } from '../../../services/supabase';
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
 import { Router } from '@angular/router';
+import { AlertaService } from '../../../services/alerta.service';
 
 @Component({
   selector: 'app-pelicula-detalle',
@@ -17,6 +18,7 @@ export class PeliculaDetalleComponent implements OnInit {
   route = inject(ActivatedRoute);
   supabase = inject(SupabaseService);
   router = inject(Router);
+  alerta = inject(AlertaService);
   
   pelicula: any; 
   cargando = true; 
@@ -260,8 +262,32 @@ export class PeliculaDetalleComponent implements OnInit {
     this.horarioSeleccionado = null; 
   }
 
-  continuarCompra() {
+  /**
+   * Restricción de edad: si el usuario está REGISTRADO y no tiene la edad mínima de la película,
+   * no puede comprar. (Al anónimo no se le puede verificar la edad: lo controla el empleado en la puerta.)
+   */
+  private async cumpleEdadMinima(): Promise<boolean> {
+    const edadMinima = this.supabase.edadMinimaPelicula(this.pelicula);
+    if (edadMinima === 0) return true;   // película apta para todo público
+
+    const sesion = await this.supabase.obtenerSesion();
+    if (!sesion?.user?.id) return true;  // anónimo
+
+    const perfil = this.supabase.usuarioActual?.id === sesion.user.id
+      ? this.supabase.usuarioActual
+      : await this.supabase.getPerfilUsuario(sesion.user.id);
+
+    const edad = this.supabase.calcularEdad(perfil?.fecha_nacimiento);
+    if (edad !== null && edad < edadMinima) {
+      this.alerta.mostrar(`Película para mayor de ${edadMinima} años. Usted no tiene la edad necesaria para comprar estas entradas.`, 'error');
+      return false;
+    }
+    return true;
+  }
+
+  async continuarCompra() {
     if (!this.ventaHabilitada) return;   // todavía no abrió la preventa
+    if (!(await this.cumpleEdadMinima())) return;
     if (this.diaTextoSeleccionado && this.idiomaSeleccionado && this.formatoSeleccionado && this.horarioSeleccionado) {
       this.supabase.carrito.update(estadoActual => ({
         ...estadoActual,
@@ -277,8 +303,9 @@ export class PeliculaDetalleComponent implements OnInit {
     }
   }
 
-  comprarComboDestacado() {
+  async comprarComboDestacado() {
     if (!this.ventaHabilitada) return;   // todavía no abrió la preventa
+    if (!(await this.cumpleEdadMinima())) return;
     if (this.diaTextoSeleccionado && this.idiomaSeleccionado && this.formatoSeleccionado && this.horarioSeleccionado) {
       this.supabase.carrito.update(estadoActual => ({
         ...estadoActual,

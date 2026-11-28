@@ -17,6 +17,14 @@
       <a routerLink="/proximamente" routerLinkActive="activo" class="nav-link">PRÓXIMAMENTE</a>
       
       @if (sesionActiva) {
+        <!-- Accesos según el rol / permiso -->
+        @if (miRol === 'cliente') {
+          <a routerLink="/proponer" routerLinkActive="activo" class="nav-link">PROPONER PELÍCULA</a>
+        }
+        @if (supabase.tienePermiso('validar')) {
+          <a routerLink="/empleado/validar" routerLinkActive="activo" class="nav-link">VALIDAR ENTRADAS</a>
+        }
+
         <a routerLink="/perfil" routerLinkActive="activo" class="nav-link">MI PERFIL</a>
         
         <div class="contenedor-usuario">
@@ -36,15 +44,6 @@
               <!-- PANEL SUPERVISOR: permiso de salas y funciones -->
               @if (supabase.tienePermiso('salas')) {
                 <button routerLink="/supervisor" (click)="toggleMenu()">Panel Supervisor</button>
-              }
-              
-              <!-- VALIDAR ENTRADAS: permiso de validación de QR -->
-              @if (supabase.tienePermiso('validar')) {
-                <button routerLink="/empleado/validar" (click)="toggleMenu()">Validar Entradas</button>
-              }
-              <!-- SOLO CLIENTES -->
-              @if (miRol === 'cliente') {
-                <button routerLink="/proponer" (click)="toggleMenu()">Proponer Película</button>
               }
 
               <button (click)="cerrarSesion()">Cerrar Sesión</button>

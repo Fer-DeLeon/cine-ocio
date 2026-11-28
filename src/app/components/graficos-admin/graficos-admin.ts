@@ -18,9 +18,19 @@ export class GraficosAdminComponent implements OnInit {
   cdr = inject(ChangeDetectorRef);
 
   tipoReporte: string = 'vistas'; 
-  filtroTiempo: string = 'semana';   
+  filtroTiempo: 'semana' | 'mes' = 'semana';   
   datosTablaCandy: { nombre: string, cantidad: number }[] = [];
   chartInstancia: any;
+
+  // ===== Navegación por períodos =====
+  // desplazamiento = 0 → semana/mes actual; -1 → el anterior; -2 → el anterior a ese...
+  desplazamiento = 0;
+  etiquetaPeriodo = '';
+  hayDatos = true;
+  private todosLosTickets: any[] = [];
+
+  /** Día en que empieza la semana: 1 = lunes (si se quisiera la semana del cine, 4 = jueves). */
+  private static readonly INICIO_SEMANA = 1;
 
   // Hace el gráfico.
   @ViewChild('graficoCanvas') graficoCanvas!: ElementRef;
@@ -31,25 +41,26 @@ export class GraficosAdminComponent implements OnInit {
       this.tipoReporte = urlSegment[urlSegment.length - 1].path; //urlSegment[1] porque la ruta es graficos/vistas (posición 1) 
     });
 
-    // 2. Leemos los QueryParams para saber si es semana o mes
+    // 2. Leemos los QueryParams para saber si arranca por semana o por mes
     this.route.queryParams.subscribe(async params => {
-      this.filtroTiempo = params['filtro'] || 'semana';
+      this.filtroTiempo = params['filtro'] === 'mes' ? 'mes' : 'semana';
+      this.desplazamiento = 0;
       await this.generarEstadisticas();
     });
   }
 
   async generarEstadisticas() {
-    const tickets = await this.supabase.getReporteFacturacion(); // Traemos todos los tickets
-    
-    // Filtramos matemáticamente por fechas
-    const ahora = new Date();
-    const diasRestar = this.filtroTiempo === 'semana' ? 7 : 30;
-    const fechaLimite = new Date();
-    fechaLimite.setDate(ahora.getDate() - diasRestar);
+    // Traemos los tickets UNA sola vez; al cambiar de período solo se vuelve a filtrar
+    if (this.todosLosTickets.length === 0) {
+      this.todosLosTickets = await this.supabase.getReporteFacturacion();
+    }
 
-    const ticketsFiltrados = tickets.filter((t: any) => {
+    const { desde, hasta } = this.calcularRango();
+    this.etiquetaPeriodo = this.armarEtiqueta(desde, hasta);
+
+    const ticketsFiltrados = this.todosLosTickets.filter((t: any) => {
       const fechaTicket = new Date(t.created_at || t.fecha_compra);
-      return fechaTicket >= fechaLimite;
+      return fechaTicket >= desde && fechaTicket < hasta;
     });
 
     // Derivamos la lógica según la pantalla
@@ -58,6 +69,59 @@ export class GraficosAdminComponent implements OnInit {
     } else {
       this.procesarVentasCandy(ticketsFiltrados);
     }
+    this.cdr.detectChanges();
+  }
+
+  // ===== Controles de período =====
+
+  periodoAnterior() {
+    this.desplazamiento--;
+    this.generarEstadisticas();
+  }
+
+  periodoSiguiente() {
+    if (this.desplazamiento >= 0) return;   // no hay datos a futuro
+    this.desplazamiento++;
+    this.generarEstadisticas();
+  }
+
+  irAlPeriodoActual() {
+    this.desplazamiento = 0;
+    this.generarEstadisticas();
+  }
+
+  /** Rango [desde, hasta) del período elegido. 'hasta' NO se incluye (es el inicio del período siguiente). */
+  private calcularRango(): { desde: Date, hasta: Date } {
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+
+    if (this.filtroTiempo === 'semana') {
+      const diasDesdeInicio = (hoy.getDay() - GraficosAdminComponent.INICIO_SEMANA + 7) % 7;
+      const desde = new Date(hoy);
+      desde.setDate(hoy.getDate() - diasDesdeInicio + this.desplazamiento * 7);
+      const hasta = new Date(desde);
+      hasta.setDate(desde.getDate() + 7);
+      return { desde, hasta };
+    }
+
+    const desde = new Date(hoy.getFullYear(), hoy.getMonth() + this.desplazamiento, 1);
+    const hasta = new Date(hoy.getFullYear(), hoy.getMonth() + this.desplazamiento + 1, 1);
+    return { desde, hasta };
+  }
+
+  private armarEtiqueta(desde: Date, hasta: Date): string {
+    if (this.filtroTiempo === 'mes') {
+      const texto = new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'numeric' }).format(desde);
+      return texto.charAt(0).toUpperCase() + texto.slice(1);
+    }
+
+    const ultimoDia = new Date(hasta);
+    ultimoDia.setDate(hasta.getDate() - 1);
+    const mes = (d: Date) => new Intl.DateTimeFormat('es-AR', { month: 'short' }).format(d).replace('.', '');
+    const mismoMes = desde.getMonth() === ultimoDia.getMonth();
+    return mismoMes
+      ? `Del ${desde.getDate()} al ${ultimoDia.getDate()} de ${mes(ultimoDia)} ${ultimoDia.getFullYear()}`
+      : `Del ${desde.getDate()} de ${mes(desde)} al ${ultimoDia.getDate()} de ${mes(ultimoDia)} ${ultimoDia.getFullYear()}`;
   }
 
   procesarVistas(tickets: any[]) {
@@ -72,6 +136,16 @@ export class GraficosAdminComponent implements OnInit {
 
     const labels = Object.keys(conteoPeliculas);
     const data = Object.values(conteoPeliculas);
+
+    this.hayDatos = labels.length > 0;
+    if (!this.hayDatos) {
+      // Sin ventas en el período: borramos el gráfico anterior
+      if (this.chartInstancia) {
+        this.chartInstancia.destroy();
+        this.chartInstancia = null;
+      }
+      return;
+    }
 
     setTimeout(() => this.dibujarGrafico(labels, data), 100);
   }

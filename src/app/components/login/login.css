@@ -168,3 +168,84 @@
   line-height: 1.5;
   margin-bottom: 25px;
 }
+/* ===== Ingreso rápido (arriba a la derecha del título) ===== */
+.ingreso-rapido {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.ingreso-rapido-titulo {
+  color: #ccc;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.ingreso-rapido-botones {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-rapido {
+  background-color: transparent;
+  border: 1px solid var(--ochre-light, #cda434);
+  color: var(--ochre-light, #cda434);
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-rapido:hover:not(:disabled) {
+  background-color: var(--ochre-light, #cda434);
+  color: #000;
+}
+
+.btn-rapido:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* En pantallas angostas el bloque pasa debajo del título para no taparlo */
+@media (max-width: 900px) {
+  .encabezado-formulario {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .ingreso-rapido {
+    position: static;
+    transform: none;
+    align-items: center;
+  }
+}
+
+.btn-invitado {
+  background-color: #2a2a2a;
+  color: white;
+  border: 1px solid #444;
+  padding: 15px;
+  border-radius: 4px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s, transform 0.1s;
+}
+
+.btn-invitado:hover {
+  background-color: #333;
+  border-color: #666;
+  color: var(--ochre-light, #cda434);
+}
+
+.btn-invitado:active {
+  transform: scale(0.98);
+}

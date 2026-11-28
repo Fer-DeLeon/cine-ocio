@@ -4,16 +4,19 @@ import { FormsModule } from '@angular/forms';
 import { SupabaseService } from '../../../services/supabase';
 import { AlertaService } from '../../../services/alerta.service';
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
+import { ActivatedRoute } from '@angular/router';
+import { SelectorDiaComponent } from '../selector-dia/selector-dia';
 
 @Component({
   selector: 'app-admin-peliculas',
   standalone: true,
-  imports: [CommonModule, FormsModule, BotonVolverComponent],
+  imports: [CommonModule, FormsModule, BotonVolverComponent, SelectorDiaComponent],
   templateUrl: './admin-peliculas.html',
   styleUrl: './admin-peliculas.css'
 })
 export class AdminPeliculasComponent implements OnInit {
   supabase = inject(SupabaseService);
+  route = inject(ActivatedRoute);
   alerta = inject(AlertaService);
   cdr = inject(ChangeDetectorRef); 
 
@@ -26,12 +29,128 @@ export class AdminPeliculasComponent implements OnInit {
   nuevoHorario: string = '';
   horarios: any[] = []; 
 
+  // Vigencia de las funciones que se están agregando (antes estaba en el panel del supervisor)
+  fechaInicio: string | null = null;
+  fechaFin: string | null = null;
+  editandoFecha: 'inicio' | 'fin' | null = null;
+
   async ngOnInit() {
     this.peliculasEnCartelera = await this.supabase.getPeliculas();
+
+    // Si venimos de "Crear película" (?id=...), dejamos esa película elegida para cargarle los horarios
+    const id = this.route.snapshot.queryParamMap.get('id');
+    if (id) {
+      this.peliculaAEditar = this.peliculasEnCartelera.find((p: any) => String(p.id) === id) || null;
+      this.alCambiarPelicula();
+    }
     this.cdr.detectChanges();
   }
 
+  // ===== Película elegida =====
+
+  /** Al elegir otra película se limpia lo que se estaba cargando y la vigencia arranca en su primer día válido. */
+  alCambiarPelicula() {
+    this.horarios = [];
+    this.nuevoHorario = '';
+    this.fechaInicio = this.inicioPorDefecto();
+    this.fechaFin = null;
+    this.editandoFecha = null;
+  }
+
+  /** Funciones que la película ya tiene guardadas (para mostrarlas abajo). */
+  get funcionesCargadas(): any[] {
+    const lista: any[] = [];
+    for (const funcion of this.peliculaAEditar?.funciones || []) {
+      for (const horario of funcion.horarios || []) {
+        const h = typeof horario === 'string' ? { hora: horario, sala: 'Sala 1' } : horario;
+        lista.push({ formato: funcion.formato, idioma: funcion.idioma, ...h });
+      }
+    }
+    return lista.sort((a, b) => a.hora.localeCompare(b.hora));
+  }
+
+  // ===== Vigencia (día de comienzo y día final) =====
+
+  /** Por defecto: hoy, o el día del estreno si todavía no se estrenó. */
+  private inicioPorDefecto(): string {
+    const hoy = this.hoyIso();
+    const estreno = this.peliculaAEditar?.fecha_estreno;
+    return estreno && estreno > hoy ? estreno : hoy;
+  }
+
+  hoyIso(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  formatearFecha(iso: string | null | undefined, textoVacio = 'Sin fecha'): string {
+    return SelectorDiaComponent.formatear(iso, textoVacio);
+  }
+
+  toggleEditorFecha(campo: 'inicio' | 'fin') {
+    this.editandoFecha = this.editandoFecha === campo ? null : campo;
+  }
+
+  elegirFechaInicio(iso: string | null) {
+    this.fechaInicio = iso;
+    // Si el fin quedaba antes del nuevo comienzo, se borra para no dejar un rango inválido
+    if (iso && this.fechaFin && this.fechaFin < iso) {
+      this.fechaFin = null;
+      this.alerta.mostrar('El día final quedaba antes del nuevo comienzo, así que se borró. Elegilo de nuevo.', 'info');
+    }
+    this.editandoFecha = null;
+    this.reasignarSalas();
+  }
+
+  elegirFechaFin(iso: string | null) {
+    this.fechaFin = iso;
+    this.editandoFecha = null;
+    this.reasignarSalas();
+  }
+
  
+  /**
+   * ¿Se cruzan dos rangos de fechas 'YYYY-MM-DD'? null = sin límite de ese lado
+   * (sin inicio = desde siempre, sin fin = para siempre).
+   */
+  private rangosSeCruzan(inicioA: string | null, finA: string | null, inicioB: string | null, finB: string | null): boolean {
+    const aEmpiezaAntesDeQueTermineB = !inicioA || !finB || inicioA <= finB;
+    const bEmpiezaAntesDeQueTermineA = !inicioB || !finA || inicioB <= finA;
+    return aEmpiezaAntesDeQueTermineB && bEmpiezaAntesDeQueTermineA;
+  }
+
+  /**
+   * Si cambian las fechas con horarios ya cargados, las salas se vuelven a calcular
+   * con la nueva vigencia. Los que ya no tienen sala libre se quitan (y se avisa).
+   */
+  private reasignarSalas() {
+    if (this.horarios.length === 0) return;
+
+    const duracion = parseInt(this.peliculaAEditar?.duracion) || 120;
+    const anteriores = [...this.horarios];
+    const sinLugar: string[] = [];
+    this.horarios = [];
+
+    for (const h of anteriores) {
+      const resultado = this.encontrarSalaLibre(h.hora, duracion, this.formatoSeleccionado);
+      if (resultado.sala) {
+        this.horarios.push({ hora: h.hora, sala: resultado.sala });
+      } else {
+        sinLugar.push(h.hora);
+      }
+    }
+    this.horarios.sort((a, b) => a.hora.localeCompare(b.hora));
+
+    if (sinLugar.length > 0) {
+      this.alerta.mostrar(`Con las nuevas fechas no hay sala libre para: ${sinLugar.join(', ')} hs. Se quitaron de la lista.`, 'info');
+    }
+  }
+
+  /** ¿La función ya terminó? (su día final es anterior a hoy) */
+  estaFinalizada(funcion: any): boolean {
+    return !!funcion.fecha_fin && funcion.fecha_fin < this.hoyIso();
+  }
+
   encontrarSalaLibre(horaAperturaStr: string, duracionMinutos: number, formato: string): { sala: string | null, sugerencia: string } {
     const horaToMinutos = (hora: string) => {
       const [h, m] = hora.split(':').map(Number);
@@ -54,6 +173,12 @@ export class AdminPeliculasComponent implements OnInit {
           for (const horario of funcion.horarios) {
             const horaStr = typeof horario === 'string' ? horario : horario.hora;
             const salaStr = typeof horario === 'string' ? 'Sala 1' : horario.sala;
+
+            // Solo ocupa la sala si sus fechas se cruzan con las de las funciones que estamos cargando
+            // (ej: una función que terminó el 22/10 no bloquea una que empieza el 28/11)
+            const inicioExistente = typeof horario === 'string' ? null : horario.fecha_inicio;
+            const finExistente = typeof horario === 'string' ? null : horario.fecha_fin;
+            if (!this.rangosSeCruzan(this.fechaInicio, this.fechaFin, inicioExistente, finExistente)) continue;
             
             if (ocupacionesPorSala[salaStr]) {
               const inicio = horaToMinutos(horaStr);
@@ -169,7 +294,17 @@ export class AdminPeliculasComponent implements OnInit {
       return;
     }
 
-    const horariosClonados = [...this.horarios];
+    if (!this.fechaInicio) {
+      this.alerta.mostrar('Elegí el día de comienzo de las funciones.', 'info');
+      return;
+    }
+
+    // Cada horario guarda su vigencia: desde fechaInicio hasta fechaFin (null = sin fecha de fin)
+    const horariosClonados = this.horarios.map(h => ({
+      ...h,
+      fecha_inicio: this.fechaInicio,
+      fecha_fin: this.fechaFin
+    }));
 
     const nuevaFuncion = {
       idioma: this.idiomaSeleccionado,
@@ -195,6 +330,8 @@ export class AdminPeliculasComponent implements OnInit {
       
       // Limpiamos los campos para poder agregar otra sin que se pisen
       this.horarios = [];
+      this.editandoFecha = null;
+      this.cdr.detectChanges(); 
     } catch (error) {
       console.error('Error al guardar:', error);
       this.alerta.mostrar('Hubo un problema al guardar las funciones.', 'error');

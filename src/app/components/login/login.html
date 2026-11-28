@@ -1,6 +1,17 @@
 <div class="login-container">
   <div class="encabezado-formulario">
     <h2 class="titulo-login">INICIAR SESIÓN EN CINE OCIO</h2>
+
+    <!-- Ingreso rápido con usuarios de prueba -->
+    <div class="ingreso-rapido">
+      <div class="ingreso-rapido-botones">
+        @for (acceso of accesosRapidos; track acceso.etiqueta) {
+          <button type="button" class="btn-rapido" [disabled]="cargando" (click)="ingresoRapido(acceso)">
+            {{ acceso.etiqueta }}
+          </button>
+        }
+      </div>
+    </div>
   </div>
 
   <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="formulario-login">
@@ -33,6 +44,10 @@
       <button 
         type="button" class="btn-secundario" (click)="irARegistro()">
         REGISTRARSE
+      </button>
+
+      <button type="button" class="btn-invitado" (click)="seguirComoInvitado()">
+        ENTRAR COMO CLIENTE ANÓNIMO
       </button>
     </div>
   </form>

@@ -28,7 +28,10 @@ export class AdminPropuestasComponent implements OnInit {
   async aceptarPropuesta(propuesta: any) {
     try {
       await this.supabase.actualizarEstadoPropuesta(propuesta.id, 'aceptada');
-      this.router.navigate(['/admin'], { queryParams: { tituloPropuesto: propuesta.titulo } });
+      // Abrimos "Crear película" con el título y la descripción que mandó el cliente
+      this.router.navigate(['/admin/crear-pelicula'], {
+        queryParams: { titulo: propuesta.titulo, sinopsis: propuesta.descripcion }
+      });
     } catch (error) {
       this.alerta.mostrar('Error al aceptar la propuesta.', 'error');
     }

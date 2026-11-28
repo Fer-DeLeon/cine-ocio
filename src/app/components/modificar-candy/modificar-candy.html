@@ -70,7 +70,16 @@
 
         <div class="fila-formulario">
           <label>Imagen:</label>
-          <input type="file" accept="image/*" (change)="alSeleccionarArchivo($event)" class="input-candy input-file">
+          <!-- El input nativo queda oculto (su botón no se puede estilizar); lo abre nuestro botón -->
+          <input #inputArchivo type="file" accept="image/*" (change)="alSeleccionarArchivo($event)" class="input-file-oculto">
+          <div class="selector-archivo">
+            <button type="button" class="btn-archivo" (click)="inputArchivo.value = ''; inputArchivo.click()">
+              {{ archivoImagen ? 'Cambiar imagen' : 'Elegir imagen' }}
+            </button>
+            <span class="nombre-archivo" [class.vacio]="!archivoImagen">
+              {{ archivoImagen ? archivoImagen.name : 'Ningún archivo seleccionado' }}
+            </span>
+          </div>
         </div>
 
         <button type="submit" class="btn-accion w-100" [disabled]="candyForm.invalid || procesando">

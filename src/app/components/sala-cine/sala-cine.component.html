@@ -4,18 +4,20 @@
 
   <div class="mapa-butacas">
     @for (fila of mapaDelCine; track fila.letra) {
-      <div class="fila-cine">
+      <div class="fila-cine" [class.fila-accesible]="fila.letra === 'J'">
         <div class="letra-fila">{{ fila.letra }}</div>
         
         <!-- Bloque Izquierdo -->
         <div class="bloque-butacas izquierdo">
           @for (butaca of fila.izquierda; track butaca.id) {
-            <div class="butaca" [ngClass]="[butaca.estado, butaca.tipo]" (click)="toggleButaca(butaca)"></div>
+            <div class="butaca" [ngClass]="[butaca.estado, butaca.tipo]" (click)="toggleButaca(butaca)">
+              @if (butaca.tipo === 'accesible') { <span class="icono-discapacidad">♿</span> }
+            </div>
           }
         </div>
 
         <!-- Bloque Central -->
-        <div class="bloque-butacas central" [class.accesible-centro]="fila.letra === 'J' || fila.letra === 'K'">
+        <div class="bloque-butacas central" [class.accesible-centro]="fila.letra === 'J'">
           @for (butaca of fila.centro; track butaca.id) {
             <div class="butaca" [ngClass]="[butaca.estado, butaca.tipo]" (click)="toggleButaca(butaca)">
               
@@ -27,7 +29,9 @@
         <!-- Bloque Derecho -->
         <div class="bloque-butacas derecho">
           @for (butaca of fila.derecha; track butaca.id) {
-            <div class="butaca" [ngClass]="[butaca.estado, butaca.tipo]" (click)="toggleButaca(butaca)"></div>
+            <div class="butaca" [ngClass]="[butaca.estado, butaca.tipo]" (click)="toggleButaca(butaca)">
+              @if (butaca.tipo === 'accesible') { <span class="icono-discapacidad">♿</span> }
+            </div>
           }
         </div>
       </div>
