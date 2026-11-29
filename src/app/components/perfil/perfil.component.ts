@@ -98,7 +98,7 @@ export class PerfilComponent implements OnInit {
   }
 
   async cargarHistorialPeliculas(userId: string) {
-    const tickets = await this.supabase.getHistorialTickets(userId);
+    const tickets = (await this.supabase.getHistorialTickets(userId)).filter((t: any) => !this.supabase.esSoloCandy(t));
     const cartelera = await this.supabase.getPeliculas();
     const misResenas = await this.supabase.getResenasPorUsuario(userId);
 
@@ -174,7 +174,13 @@ export class PerfilComponent implements OnInit {
   }
 
   async cancelarEntrada(ticket: any) {
-    const estaSeguro = await this.alerta.confirmar(`¿Estás seguro de cancelar la entrada de ${ticket.pelicula}? Recibirás $${ticket.total} en crédito.`);
+    const creditoADevolver = (Number(ticket.total) || 0) + (Number(ticket.credito_usado) || 0);
+    const puntosADevolver = Number(ticket.puntos_usados) || 0;
+    const puntosARestar = Number(ticket.total) || 0;
+    let mensaje = `¿Estás seguro de cancelar la entrada de ${ticket.pelicula}? Recibirás $${creditoADevolver} en crédito`;
+    if (puntosADevolver > 0) mensaje += `, se te devolverán ${puntosADevolver} puntos canjeados`;
+    if (puntosARestar > 0) mensaje += ` y se descontarán los ${puntosARestar} puntos que ganaste con esta compra`;
+    const estaSeguro = await this.alerta.confirmar(mensaje + '.');
     
     if (!estaSeguro) {
       return; 
@@ -183,7 +189,7 @@ export class PerfilComponent implements OnInit {
     this.ticketsActivos = this.ticketsActivos.filter(t => t.id !== ticket.id);
 
     try {
-      await this.supabase.cancelarTicketYDevolverCredito(ticket.id, this.usuarioId, ticket.total);
+      await this.supabase.cancelarTicketYDevolverCredito(ticket.id, this.usuarioId);
       this.alerta.mostrar('¡Entrada cancelada! El crédito ya está disponible en tu cuenta.', 'exito');
       this.cargarDatosUsuario();
     } catch (error: any) {

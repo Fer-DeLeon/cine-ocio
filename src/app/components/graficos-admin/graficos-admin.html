@@ -7,7 +7,6 @@
   </div>
   
   <div class="caja-estadistica">
-    <!-- Elegir semana o mes, y moverse entre períodos con las flechas -->
     <div class="controles-periodo">
       <div class="navegador-periodo">
         <button type="button" class="flecha" (click)="periodoAnterior()"
@@ -31,11 +30,12 @@
       @if (!hayDatos) {
         <p class="sin-datos">No hay entradas vendidas en este período.</p>
       }
-      <!-- El canvas queda siempre en la página (lo necesita el @ViewChild); si no hay datos, se oculta -->
+
       <div class="canvas-container" [class.oculto]="!hayDatos">
-        <canvas #graficoCanvas></canvas> <!--usa el  @ViewChild del TS-->
+        <canvas #graficoCanvas></canvas> 
       </div>
     } 
+    
     <!-- TABLA para el Candy -->
     @else {
       <table class="tabla-candy">

@@ -4,14 +4,15 @@
   </div>
   <div class="menu-list">
 
-    <!-- SECCIÓN: PERMISO "CONTROL DE CARTELERA" -->
+    <!-- PERMISO -->
     @if (supabase.tienePermiso('cartelera')) {
-      <!-- 0. Crear Película desde cero (pantalla propia) -->
+
+      <!-- Crear Película -->
       <div class="menu-item" routerLink="/admin/crear-pelicula">
         CREAR PELÍCULA
       </div>
 
-      <!-- 1. Agregar Película (desde TMDB) -->
+      <!-- Agregar Película  -->
       <div class="menu-item" (click)="toggleAcordeon('agregarPelicula')">
         AGREGAR PELÍCULA
       </div>
@@ -38,7 +39,7 @@
         </div>
       }
 
-      <!-- 2. Agregar Funciones (horarios + vigencia) -->
+      <!-- Agregar Funciones -->
       <div class="menu-item" routerLink="/admin/modificar-peliculas">
         AGREGAR FUNCIONES
       </div>
@@ -74,8 +75,9 @@
       }
     }
 
-    <!-- PERMISO "GERENCIAR PRECIOS" -->
+    <!-- PERMISO PRECIOS -->
     @if (supabase.tienePermiso('precios')) {
+
       <!-- PRECIO COMBO DESTACADO -->
       <div class="menu-item" (click)="toggleAcordeon('comboDestacado')">
         PRECIO DE COMBO DESTACADO
@@ -157,7 +159,7 @@
 
     }
 
-    <!-- "CONTROL DE CANDY" -->
+    <!-- CONTROL DE CANDY -->
     @if (supabase.tienePermiso('candy')) {
       <!-- CONTROL DE CANDY -->
       <div class="menu-item" routerLink="/admin/modificar-candy">
@@ -165,7 +167,7 @@
       </div>
     }
 
-    <!-- "GERENCIAR PRECIOS" -->
+    <!-- GERENCIAR PRECIOS -->
     @if (supabase.tienePermiso('precios')) {
       <!-- CONFIGURAR ENTRADAS -->
       <div class="menu-item" (click)="toggleAcordeon('preciosEntradas')">
@@ -213,9 +215,9 @@
       }
     }
 
-    <!-- "FACTURACIÓN" -->
+    <!-- FACTURACIÓN -->
     @if (supabase.tienePermiso('facturacion')) {
-      <!-- Reporte de Facturación (pantalla propia: /admin/reporte-facturacion) -->
+
       <div class="menu-item" routerLink="/admin/reporte-facturacion">
         REPORTE DE FACTURACIÓN
       </div>
@@ -245,6 +247,7 @@
 
     <!--  ADMINISTRADOR GENERAL-->
     @if (rolActual === 'admin') {
+
       <!-- ASIGNAR ROLES -->
       <div class="menu-item" (click)="toggleAcordeon('asignarRoles')">
         ASIGNAR ROLES A USUARIOS
@@ -263,7 +266,7 @@
               <option value="controlador_cartelera">Controlador de Cartelera</option>
               <option value="supervisor">Supervisor</option>
               <option value="admin">Administrador General</option>
-              <!-- Roles creados desde "Configurar permisos de roles" -->
+
               @for (rol of rolesNuevos; track rol.nombre) {
                 <option [value]="rol.nombre">{{ rol.etiqueta }}</option>
               }
@@ -341,7 +344,7 @@
         </div>
       }
 
-      <!-- PANEL DE ACTIVIDADES (pantalla propia: /admin/actividades) -->
+      <!-- PANEL DE ACTIVIDADES -->
       <div class="menu-item" routerLink="/admin/actividades">
         PANEL DE ACTIVIDADES
       </div>

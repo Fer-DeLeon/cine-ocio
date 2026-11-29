@@ -78,7 +78,6 @@
   align-items: center;
 }
 
-/* ===== Encabezado igual al de "Control de Candy": volver a la izquierda + título centrado ===== */
 .header-panel {
   display: flex;
   align-items: center;

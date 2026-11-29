@@ -28,7 +28,7 @@ export class HomeComponent implements OnInit {
       const conteoVentas: { [titulo: string]: number } = {}; //cuantas entradas de cada pelicula
       
       tickets.forEach((ticket: any) => {
-        if (ticket.pelicula) {
+        if (ticket.pelicula && !this.supabase.esSoloCandy(ticket)) {
           conteoVentas[ticket.pelicula] = (conteoVentas[ticket.pelicula] || 0) + this.supabase.contarEntradas(ticket);
         }
       });

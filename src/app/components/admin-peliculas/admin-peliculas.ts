@@ -29,7 +29,6 @@ export class AdminPeliculasComponent implements OnInit {
   nuevoHorario: string = '';
   horarios: any[] = []; 
 
-  // Vigencia de las funciones que se están agregando (antes estaba en el panel del supervisor)
   fechaInicio: string | null = null;
   fechaFin: string | null = null;
   editandoFecha: 'inicio' | 'fin' | null = null;
@@ -46,9 +45,6 @@ export class AdminPeliculasComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  // ===== Película elegida =====
-
-  /** Al elegir otra película se limpia lo que se estaba cargando y la vigencia arranca en su primer día válido. */
   alCambiarPelicula() {
     this.horarios = [];
     this.nuevoHorario = '';
@@ -69,9 +65,7 @@ export class AdminPeliculasComponent implements OnInit {
     return lista.sort((a, b) => a.hora.localeCompare(b.hora));
   }
 
-  // ===== Vigencia (día de comienzo y día final) =====
-
-  /** Por defecto: hoy, o el día del estreno si todavía no se estrenó. */
+  /** Por defecto: hoy, o el día del estreno. */
   private inicioPorDefecto(): string {
     const hoy = this.hoyIso();
     const estreno = this.peliculaAEditar?.fecha_estreno;
@@ -108,21 +102,12 @@ export class AdminPeliculasComponent implements OnInit {
     this.reasignarSalas();
   }
 
- 
-  /**
-   * ¿Se cruzan dos rangos de fechas 'YYYY-MM-DD'? null = sin límite de ese lado
-   * (sin inicio = desde siempre, sin fin = para siempre).
-   */
   private rangosSeCruzan(inicioA: string | null, finA: string | null, inicioB: string | null, finB: string | null): boolean {
     const aEmpiezaAntesDeQueTermineB = !inicioA || !finB || inicioA <= finB;
     const bEmpiezaAntesDeQueTermineA = !inicioB || !finA || inicioB <= finA;
     return aEmpiezaAntesDeQueTermineB && bEmpiezaAntesDeQueTermineA;
   }
 
-  /**
-   * Si cambian las fechas con horarios ya cargados, las salas se vuelven a calcular
-   * con la nueva vigencia. Los que ya no tienen sala libre se quitan (y se avisa).
-   */
   private reasignarSalas() {
     if (this.horarios.length === 0) return;
 
@@ -146,7 +131,6 @@ export class AdminPeliculasComponent implements OnInit {
     }
   }
 
-  /** ¿La función ya terminó? (su día final es anterior a hoy) */
   estaFinalizada(funcion: any): boolean {
     return !!funcion.fecha_fin && funcion.fecha_fin < this.hoyIso();
   }
@@ -175,7 +159,6 @@ export class AdminPeliculasComponent implements OnInit {
             const salaStr = typeof horario === 'string' ? 'Sala 1' : horario.sala;
 
             // Solo ocupa la sala si sus fechas se cruzan con las de las funciones que estamos cargando
-            // (ej: una función que terminó el 22/10 no bloquea una que empieza el 28/11)
             const inicioExistente = typeof horario === 'string' ? null : horario.fecha_inicio;
             const finExistente = typeof horario === 'string' ? null : horario.fecha_fin;
             if (!this.rangosSeCruzan(this.fechaInicio, this.fechaFin, inicioExistente, finExistente)) continue;
@@ -241,11 +224,8 @@ export class AdminPeliculasComponent implements OnInit {
         if (tiempoLibre + duracionMinutos + 30 <= o.inicio) {
           break; 
         }
-        // Movemos el "tiempo libre" al final de la película actual (que ya incluye los 30 min extra)
         tiempoLibre = Math.max(tiempoLibre, o.fin);
       }
-
-      // Guardamos la sala que se libere más temprano
       if (tiempoLibre < sugerenciaMinutos) {
         sugerenciaMinutos = tiempoLibre;
       }
@@ -299,7 +279,7 @@ export class AdminPeliculasComponent implements OnInit {
       return;
     }
 
-    // Cada horario guarda su vigencia: desde fechaInicio hasta fechaFin (null = sin fecha de fin)
+    // Cada horario guarda su vigencia
     const horariosClonados = this.horarios.map(h => ({
       ...h,
       fecha_inicio: this.fechaInicio,
@@ -320,7 +300,7 @@ export class AdminPeliculasComponent implements OnInit {
     funcionesActuales.push(nuevaFuncion);
 
     try {
-      // Mandamos la lista COMPLETA (viejas + nuevas) a la base de datos
+      // Mandamos la lista COMPLETA a la base de datos
       await this.supabase.actualizarFunciones(this.peliculaAEditar.id, funcionesActuales);
       
       // Actualizamos el objeto local en pantalla para que también lo recuerde

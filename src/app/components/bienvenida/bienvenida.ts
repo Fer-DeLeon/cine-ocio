@@ -12,7 +12,6 @@ export class BienvenidaComponent {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
-  /** Página a la que quería ir antes de pasar por la bienvenida (por defecto, el home). */
   private get destino(): string {
     const volverA = this.route.snapshot.queryParamMap.get('volverA');
     return volverA && volverA.startsWith('/') && !volverA.startsWith('/bienvenida') ? volverA : '/home';

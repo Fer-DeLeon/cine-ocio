@@ -25,17 +25,8 @@ export class PanelSupervisorComponent implements OnInit {
   itemABorrar = signal<any>(null);
   eliminando = signal<boolean>(false);
 
-  configSala = signal<any>({
-    filas_vip: '', 
-    filas_accesibles: ''
-  });
-
-  guardando = signal<boolean>(false);
-  mensajeExito = signal<boolean>(false);
-
   fechaCancelacion = signal<string>(this.hoyIso());
 
-  /** Hoy en formato 'YYYY-MM-DD' en hora LOCAL. */
   hoyIso(): string {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -45,22 +36,18 @@ export class PanelSupervisorComponent implements OnInit {
     return SelectorDiaComponent.formatear(iso, textoVacio);
   }
 
-  /** Primer día que se puede suspender: hoy, o el inicio de la función si todavía no empezó. */
+
   get minimoSuspension(): string {
     const inicio = this.itemABorrar()?.horarioRef?.fecha_inicio;
     const hoy = this.hoyIso();
     return inicio && inicio > hoy ? inicio : hoy;
   }
 
-  /** Último día que se puede suspender: el fin de la función (si tiene). */
   get maximoSuspension(): string | null {
     return this.itemABorrar()?.horarioRef?.fecha_fin || null;
   }
 
   async ngOnInit() {
-    const data = await this.supabase.obtenerConfiguracionSala(1);
-    if (data) this.configSala.set(data);
-
     const peliculas = await this.supabase.obtenerTodasLasPeliculas();
     if (peliculas) this.peliculasCartelera.set(peliculas);
   }
@@ -73,23 +60,6 @@ export class PanelSupervisorComponent implements OnInit {
     this.seccionAbierta.set(this.seccionAbierta() === seccion ? '' : seccion);
   }
 
-  async guardarMatriz() {
-    this.guardando.set(true);
-    this.mensajeExito.set(false);
-
-    const exito = await this.supabase.actualizarConfiguracionSala(1, this.configSala());
-    
-    this.guardando.set(false);
-    if (exito) {
-      this.mensajeExito.set(true);
-      setTimeout(() => this.mensajeExito.set(false), 3000);
-    }
-  }
-
-  /**
-   * Primer día real en que se proyecta la función: el más tardío entre su "día de comienzo"
-   * y el estreno de la película (no se puede proyectar antes de que se estrene).
-   */
   inicioDe(item: any): string | null {
     const inicio = item.horarioRef?.fecha_inicio || null;
     const estreno = item.peliculaData?.fecha_estreno || null;
@@ -97,13 +67,11 @@ export class PanelSupervisorComponent implements OnInit {
     return inicio || estreno;
   }
 
-  /** ¿La función todavía no empezó? (para mostrar el cartel "Estreno" / "Comienza el") */
   empiezaMasAdelante(item: any): boolean {
     const inicio = this.inicioDe(item);
     return !!inicio && inicio > this.hoyIso();
   }
 
-  /** true si lo que todavía no llegó es el estreno de la película (y no solo el comienzo de esta función). */
   esPorEstreno(item: any): boolean {
     const estreno = item.peliculaData?.fecha_estreno;
     return !!estreno && estreno > this.hoyIso() && this.inicioDe(item) === estreno;
@@ -153,7 +121,6 @@ export class PanelSupervisorComponent implements OnInit {
     this.itemABorrar.set(null);
   }
 
-  /** "Sacar de cartelera": borra ese horario de forma permanente (pide confirmación). */
   async sacarDeCartelera(item: any) {
     const confirmar = await this.alertaService.confirmar(
       `¿Sacar de cartelera la función de "${item.titulo}" de las ${item.horarioRef.hora} hs (${item.horarioRef.sala})? ` +
@@ -214,7 +181,6 @@ async suspenderFuncion() {
 
     this.eliminando.set(true); 
 
-    // Convertir "YYYY-MM-DD" a "DÍA, D MES"
     const [year, month, day] = fechaISO.split('-');
     const fechaObj = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
     const formatter = new Intl.DateTimeFormat('es-AR', {

@@ -15,14 +15,13 @@ export const roleGuard: CanActivateFn = async (route, state) => {
     return false;
   }
 
-  // Traemos el perfil (y con él, los permisos de su rol) si todavía no está en memoria
+
   if (!supabase.usuarioActual) {
     await supabase.getPerfilUsuario(sesion.user.id);
   } else {
     await supabase.cargarPermisos();
   }
 
-  // Rutas exclusivas del Administrador General (ej: el log de actividad)
   if (route.data['soloAdmin']) {
     if (supabase.rolDelUsuario === 'admin') return true;
     router.navigate(['/home']);

@@ -7,8 +7,8 @@ import { AlertaService } from '../../../services/alerta.service';
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
 import { SelectorDiaComponent } from '../selector-dia/selector-dia';
 
-/** Validador: el array de géneros tiene que tener al menos uno elegido. */
-function alMenosUnGenero(control: AbstractControl): ValidationErrors | null {
+
+function alMenosUnGenero(control: AbstractControl): ValidationErrors | null { //  géneros tiene que tener al menos uno elegido.
   const valor = control.value as string[];
   return Array.isArray(valor) && valor.length > 0 ? null : { sinGenero: true };
 }
@@ -28,7 +28,6 @@ export class CrearPeliculaComponent implements OnInit {
   private alerta = inject(AlertaService);
   private cdr = inject(ChangeDetectorRef);
 
-  // Los mismos géneros que usamos al traer películas de TMDB
   readonly generosDisponibles = [
     'Acción', 'Aventura', 'Animación', 'Comedia', 'Crimen', 'Documental', 'Drama', 'Familia',
     'Fantasía', 'Historia', 'Terror', 'Música', 'Misterio', 'Romance', 'Ciencia Ficción',
@@ -65,8 +64,6 @@ export class CrearPeliculaComponent implements OnInit {
     }
   }
 
-  // ----- Géneros y clasificación (botones) -----
-
   generoElegido(genero: string): boolean {
     return (this.form.value.generos ?? []).includes(genero);
   }
@@ -82,13 +79,10 @@ export class CrearPeliculaComponent implements OnInit {
     this.form.controls.restriccion_edad.setValue(valor);
   }
 
-  // ----- Fecha de estreno -----
-
   elegirFechaEstreno(iso: string | null) {
     this.form.controls.fecha_estreno.setValue(iso);
   }
 
-  /** Igual que con TMDB: los estrenos van al jueves de esa semana. */
   get fechaEstrenoAjustada(): string | null {
     const iso = this.form.value.fecha_estreno;
     if (!iso) return null;
@@ -101,8 +95,6 @@ export class CrearPeliculaComponent implements OnInit {
   get textoEstreno(): string {
     return SelectorDiaComponent.formatear(this.fechaEstrenoAjustada, '—');
   }
-
-  // ----- Imágenes -----
 
   alElegirImagen(event: Event, tipo: 'poster' | 'banner') {
     const archivo = (event.target as HTMLInputElement).files?.[0];
@@ -132,8 +124,6 @@ export class CrearPeliculaComponent implements OnInit {
     this.previewBanner = null;
   }
 
-  // ----- Guardar -----
-
   campoInvalido(campo: string): boolean {
     const control = this.form.get(campo);
     return !!control && control.invalid && (control.touched || this.intentoGuardar);
@@ -160,7 +150,7 @@ export class CrearPeliculaComponent implements OnInit {
         return;
       }
 
-      // Subimos las imágenes. Si no hay banner, se usa el póster (igual que con TMDB).
+      // Si no hay banner, se usa el póster.
       const urlPoster = await this.supabase.subirImagenPelicula(this.archivoPoster, 'posters');
       const urlBanner = this.archivoBanner
         ? await this.supabase.subirImagenPelicula(this.archivoBanner, 'banners')
@@ -178,7 +168,6 @@ export class CrearPeliculaComponent implements OnInit {
       });
 
       this.alerta.mostrar(`¡"${titulo}" creada! Ahora cargale los horarios.`, 'exito');
-      // Vamos directo a "Modificar películas" con la película ya elegida
       this.router.navigate(['/admin/modificar-peliculas'], { queryParams: { id } });
     } catch (error: any) {
       console.error('Error al crear la película:', error);
@@ -188,8 +177,6 @@ export class CrearPeliculaComponent implements OnInit {
       this.cdr.detectChanges();
     }
   }
-
-  // ----- Utilidades -----
 
   private proximoJueves(): string {
     const fecha = new Date();

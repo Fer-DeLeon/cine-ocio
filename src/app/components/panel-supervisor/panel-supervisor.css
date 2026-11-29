@@ -168,7 +168,6 @@
 
 .grilla-funciones {
   display: grid;
-  /* Película | Sala/Horario | Acciones (Cancelar función / Sacar de cartelera) */
   grid-template-columns: 2fr 1fr auto; 
   gap: 15px;
   align-items: center;
@@ -297,7 +296,6 @@
 }
 
 
-/* ===== Acciones de cada función ===== */
 .acciones-fila {
   display: flex;
   gap: 10px;
@@ -315,7 +313,6 @@
   transition: background-color 0.2s, color 0.2s;
 }
 
-/* Cancelar un día (con reembolso): borde rojo */
 .btn-cancelar-funcion {
   background: transparent;
   border: 1px solid #e74c3c;
@@ -327,7 +324,6 @@
   color: white;
 }
 
-/* Borrar el horario para siempre: rojo lleno */
 .btn-sacar-cartelera {
   background-color: #c0392b;
   border: 1px solid #c0392b;
@@ -343,7 +339,6 @@
   cursor: not-allowed;
 }
 
-/* ===== Vigencia de cada función en el cronograma ===== */
 .vigencia-fila {
   display: flex;
   flex-wrap: wrap;
@@ -360,14 +355,12 @@
   text-transform: uppercase;
 }
 
-/* Todavía no empezó: dorado, para que se note */
 .badge-comienza {
   background-color: rgba(216, 175, 12, 0.15);
   border: 1px solid #d8af0c;
   color: #d8af0c;
 }
 
-/* Hasta cuándo va: gris, solo informativo */
 .badge-hasta {
   background-color: #2a2a2a;
   border: 1px solid #444;

@@ -50,7 +50,7 @@ export class SalaCineComponent implements OnInit, OnDestroy {
   turnosBloqueoIds: string[] = [];
 
   async ngOnInit() {
-    // 1. AHORA SÍ: Leemos la URL apenas el usuario entra a la sala
+    // Leemos la URL apenas el usuario entra a la sala
     this.route.queryParams.subscribe(params => {
       if (params['promo'] === 'combo-destacado') {
         this.esPromoCombo = true;
@@ -151,8 +151,6 @@ export class SalaCineComponent implements OnInit, OnDestroy {
   }
 
   generarMapa() {
-    // Las filas J y K se reemplazaron por UNA sola fila para personas con discapacidad (la J),
-    // con 2 - 10 - 2 butacas más grandes que ocupan el mismo espacio que las dos filas originales.
     const letras = 'ABCDEFGHIJLMNOPQRST'.split('');
     let numeroButacaGlobal = 1;
     let totalButacas = 0;
@@ -175,7 +173,7 @@ export class SalaCineComponent implements OnInit, OnDestroy {
           const idAsiento = `${letra}${numeroButacaGlobal}`;
           let estaOcupada = this.asientosOcupadosDb.includes(idAsiento);
           
-          // Si la butaca está libre, PERO hay usuarios notificados, Y yo NO soy uno de ellos -> la veo ocupada.
+          // Si la butaca está libre, PERO hay usuarios notificados, la veo ocupada.
           if (!estaOcupada && this.turnosBloqueoIds.length > 0 && !this.turnosBloqueoIds.includes(this.usuarioActualId!)) {
             estaOcupada = true;
           }
@@ -205,7 +203,6 @@ export class SalaCineComponent implements OnInit, OnDestroy {
       return fila;
     });
 
-    // Verificamos si la sala se llenó
     this.salaLlena.set(totalButacas > 0 && butacasOcupadas === totalButacas);
   }
 
@@ -255,7 +252,6 @@ export class SalaCineComponent implements OnInit, OnDestroy {
       }
     }
     
-    // Procesamiento de los datos si todo está correcto
     if (seleccionadas.length > 0) {
       const cantidadComunes = seleccionadas.filter(b => b.tipo === 'normal').length;
       const cantidadVip = seleccionadas.filter(b => b.tipo === 'vip').length;
@@ -275,14 +271,13 @@ export class SalaCineComponent implements OnInit, OnDestroy {
         };
 
         if (this.esPromoCombo) {
-          // Precio fijo configurado por el admin (tabla configuraciones). Incluye las 2 entradas + candy.
           const precioCombo = this.supabase.precioComboDestacado();
           nuevoEstado.candy = [{
             id: 'combo_destacado_1',
             nombre: 'Combo Destacado (2 entradas + Pochoclos + Bebida)',
             cantidad: 1,
             precio: precioCombo,
-            puntos: precioCombo * 2   // misma regla que usa el admin para las entradas (precio x 2)
+            puntos: precioCombo * 2  
           }];
         }
         return nuevoEstado;
@@ -305,7 +300,6 @@ export class SalaCineComponent implements OnInit, OnDestroy {
     this.location.back();
   }
 
-  // Sirve para agotar una función de un clic y probar la lista de espera.
   get esAdministrador(): boolean {
     return this.supabase.rolDelUsuario === 'admin';
   }
@@ -322,7 +316,6 @@ export class SalaCineComponent implements OnInit, OnDestroy {
     const todas = this.mapaDelCine.flatMap(fila => [...fila.izquierda, ...fila.centro, ...fila.derecha]);
 
     if (this.todasSeleccionadas) {
-      // Si ya estaban todas, el botón las deselecciona
       todas.filter(b => b.estado === 'seleccionada').forEach(b => b.estado = 'disponible');
       this.butacasSeleccionadas.set([]);
     } else {

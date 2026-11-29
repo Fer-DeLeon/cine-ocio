@@ -168,7 +168,7 @@
   line-height: 1.5;
   margin-bottom: 25px;
 }
-/* ===== Ingreso rápido (arriba a la derecha del título) ===== */
+
 .ingreso-rapido {
   position: absolute;
   right: 0;
@@ -214,7 +214,7 @@
   cursor: not-allowed;
 }
 
-/* En pantallas angostas el bloque pasa debajo del título para no taparlo */
+
 @media (max-width: 900px) {
   .encabezado-formulario {
     flex-direction: column;

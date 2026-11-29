@@ -111,7 +111,6 @@ export class ModificarCandyComponent implements OnInit {
       this.resetearFormulario();
     } catch (error: any) {
       console.error('Error al guardar el producto:', error);
-      // Mostramos el motivo real 
       this.alerta.mostrar(`Error al guardar el producto: ${error?.message || 'error desconocido'}`, 'error');
     } finally {
       this.procesando = false;

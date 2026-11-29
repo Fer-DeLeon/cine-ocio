@@ -14,42 +14,6 @@
       CONTROL DE CANDY
     </a>
 
-    <!-- Butacas -->
-    <div class="menu-item" (click)="toggleSeccion('butacas')">
-      DISTRIBUCIÓN DE BUTACAS
-    </div>
-
-    @if (seccionAbierta() === 'butacas') {
-      <div class="contenido-desplegable">
-        <div class="formulario-matriz">
-          
-          <h3 class="mini-titulo" style="margin-bottom: 20px; color: #cda434;">Configuración de Zonas Especiales</h3>
-          <p style="color: #ccc; margin-bottom: 20px; font-size: 14px;">
-            Definí cuáles son las filas exclusivas para entradas VIP y asientos Accesibles para sillas de ruedas.
-          </p>
-
-          <div class="fila-campos">
-            <div class="campo-grupo">
-              <label>Filas VIP (Ej: A,B)</label>
-              <input type="text" [(ngModel)]="configSala().filas_vip" placeholder="Ej: A, B">
-            </div>
-            <div class="campo-grupo">
-              <label>Accesibles ♿ (Ej: J)</label>
-              <input type="text" [(ngModel)]="configSala().filas_accesibles" placeholder="Ej: J, K">
-            </div>
-          </div>
-
-          <div class="acciones">
-            @if (mensajeExito()) { <span class="msj-verde">¡Guardado!</span> }
-            <button class="btn-guardar" (click)="guardarMatriz()" [disabled]="guardando()">
-              {{ guardando() ? 'GUARDANDO...' : 'GUARDAR CONFIGURACIÓN' }}
-            </button>
-          </div>
-        </div>
-      </div>
-    }
-
-    <!-- SECCIÓN DE GESTIÓN DE FUNCIONES POR SALA -->
     <div class="menu-item" (click)="toggleSeccion('funciones')">
       CONTROL DE FECHAS Y FUNCIONES
     </div>
@@ -89,7 +53,7 @@
                 <strong>{{ item.titulo }}</strong>
                 <span class="badge-formato">{{ item.formato }} {{ item.idioma }}</span>
 
-                <!-- Vigencia: avisa si todavía no empezó y hasta cuándo va -->
+                <!-- Vigencia -->
                 @if (empiezaMasAdelante(item) || item.horarioRef.fecha_fin) {
                   <div class="vigencia-fila">
                     @if (empiezaMasAdelante(item)) {
@@ -107,7 +71,7 @@
                 <span class="badge-sala">{{ item.horarioRef.sala }}</span>
                 <span class="hora">{{ item.horarioRef.hora }} hs</span>
               </div>
-              <!-- Acciones: cancelar un día (con reembolso) o sacar el horario de la cartelera -->
+              <!-- Acciones: cancelar o sacar el horario de la cartelera -->
               <div class="acciones-fila">
                 <button class="btn-cancelar-funcion" (click)="abrirModalBorrar(item)">Cancelar función</button>
                 <button class="btn-sacar-cartelera" (click)="sacarDeCartelera(item)" [disabled]="eliminando()">Sacar de cartelera</button>
@@ -136,7 +100,7 @@
         Gestión de <strong>{{ itemABorrar()?.titulo }}</strong> ({{ itemABorrar()?.horarioRef.hora }} hs - {{ itemABorrar()?.horarioRef.sala }})
       </p>
       
-      <!-- Opción 1: Suspender por Avería (Reembolso) -->
+      <!-- Suspender por Avería -->
       <div style="background: #2a2a2a; padding: 15px; border-radius: 6px; margin-bottom: 20px; text-align: left;">
         <label style="color: #d8af0c; font-weight: bold; display: block; margin-bottom: 10px;">Elegí el día a cancelar</label>
         <p style="color: #999; font-size: 13px; margin-bottom: 10px;">Cancelar la función solo para este día y reembolsar a los clientes</p>

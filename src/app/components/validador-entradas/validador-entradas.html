@@ -56,7 +56,7 @@
       </button>
     </div>
 
-  <!-- RESULTADO: datos del ticket + validación de ENTRADA y de CANDY por separado -->
+  <!-- Validación de ENTRADA y de CANDY -->
   @if (estadoValidacion() !== null) {
     <div class="resultado-tarjeta" [ngClass]="claseTarjeta">
       
@@ -70,25 +70,30 @@
       @if (estadoValidacion() === 'exito' && ticketValidado()) {
         <div class="ticket-detalles">
 
-          <!-- ===== ENTRADA (puerta de la sala) ===== -->
-          <p><strong>Película:</strong> {{ ticketValidado().pelicula }}</p>
-          <p><strong>Función:</strong> {{ ticketValidado().fecha_funcion }} - {{ ticketValidado().horario }}</p>
-          <p><strong>Sala:</strong> {{ ticketValidado().sala }}</p>
-          <p><strong>Butacas:</strong> {{ ticketValidado().asientos || ticketValidado().butacas }}</p>
+          <!-- ENTRADA  -->
+          @if (tieneEntrada) {
+            <p><strong>Película:</strong> {{ ticketValidado().pelicula }}</p>
+            <p><strong>Función:</strong> {{ ticketValidado().fecha_funcion }} - {{ ticketValidado().horario }}</p>
+            <p><strong>Sala:</strong> {{ ticketValidado().sala }}</p>
+            <p><strong>Butacas:</strong> {{ ticketValidado().asientos || ticketValidado().butacas }}</p>
 
-          <div class="zona-accion">
-            @if (!entradaUsada) {
-              <button class="btn-validar-item" (click)="validarEntrada()" [disabled]="validandoEntrada()">
-                {{ validandoEntrada() ? 'Validando...' : 'Validar entrada' }}
-              </button>
-            } @else if (entradaValidadaAhora()) {
-              <span class="estado-ok">✓ Entrada validada. ¡Puede ingresar!</span>
-            } @else {
-              <span class="estado-ya-validado">Entrada YA validada</span>
-            }
-          </div>
+            <div class="zona-accion">
+              @if (!entradaUsada) {
+                <button class="btn-validar-item" (click)="validarEntrada()" [disabled]="validandoEntrada()">
+                  {{ validandoEntrada() ? 'Validando...' : 'Validar entrada' }}
+                </button>
+              } @else if (entradaValidadaAhora()) {
+                <span class="estado-ok">✓ Entrada validada. ¡Puede ingresar!</span>
+              } @else {
+                <span class="estado-ya-validado">Entrada YA validada</span>
+              }
+            </div>
+          } @else {
+            <!-- Compra de SOLO candy -->
+            <p><strong>Compra:</strong> {{ ticketValidado().pelicula }}</p>
+          }
 
-          <!-- ===== CANDY (mostrador) ===== -->
+          <!-- CANDY -->
           @if (tieneCandy) {
             <div class="candy-incluido">
               <p><strong>Candy Bar para entregar:</strong></p>

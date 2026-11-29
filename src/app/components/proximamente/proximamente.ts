@@ -103,7 +103,7 @@ async dispararNotificacionAdmin(titulo: string) {
         body: { pelicula: titulo }
       });
 
-      // Atajamos si la función tira un error
+
       if (error) {
         console.error('Error de Supabase:', error);
         this.alertaService.mostrar('Hubo un error al procesar las notificaciones.', 'error');

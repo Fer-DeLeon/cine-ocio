@@ -105,7 +105,7 @@ export class PeliculaDetalleComponent implements OnInit {
     let fechaInicio = new Date();
     fechaInicio.setHours(0, 0, 0, 0);
 
-    // La venta abre 7 días antes del estreno (preventa). Antes de eso no se puede comprar.
+    // La venta abre 7 días antes del estreno.
     this.ventaHabilitada = true;
     this.fechaAperturaVenta = '';
 
@@ -207,8 +207,7 @@ export class PeliculaDetalleComponent implements OnInit {
       let horariosValidos = horariosUnicos.sort((a, b) => a.hora.localeCompare(b.hora));
 
       if (this.diaSeleccionado) {
-        // 1. FILTRO DE FUNCIONES CANCELADAS
-        const formatter = new Intl.DateTimeFormat('es-AR', {
+        const formatter = new Intl.DateTimeFormat('es-AR', {         // FILTRO DE FUNCIONES CANCELADAS
           timeZone: 'America/Argentina/Buenos_Aires',
           weekday: 'long', day: 'numeric', month: 'short'
         });
@@ -223,7 +222,7 @@ export class PeliculaDetalleComponent implements OnInit {
           return !estaCancelada; 
         });
 
-        // 2. FILTRO DE HORARIOS VENCIDOS EN EL DÍA ACTUAL
+        // FILTRO DE HORARIOS VENCIDOS EN EL DÍA ACTUAL
         const ahora = new Date();
         const esHoy = this.diaSeleccionado.getDate() === ahora.getDate() &&
                       this.diaSeleccionado.getMonth() === ahora.getMonth() &&
@@ -262,10 +261,6 @@ export class PeliculaDetalleComponent implements OnInit {
     this.horarioSeleccionado = null; 
   }
 
-  /**
-   * Restricción de edad: si el usuario está REGISTRADO y no tiene la edad mínima de la película,
-   * no puede comprar. (Al anónimo no se le puede verificar la edad: lo controla el empleado en la puerta.)
-   */
   private async cumpleEdadMinima(): Promise<boolean> {
     const edadMinima = this.supabase.edadMinimaPelicula(this.pelicula);
     if (edadMinima === 0) return true;   // película apta para todo público

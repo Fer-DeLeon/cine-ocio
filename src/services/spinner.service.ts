@@ -4,8 +4,7 @@ import { Injectable, signal } from '@angular/core';
   providedIn: 'root'
 })
 export class SpinnerService {
-  // Signal que controla si se muestra o no el GIF
-  cargando = signal<boolean>(false);
+  cargando = signal<boolean>(false);   // Signal que controla si se muestra o no el GIF
   private peticionesActivas = 0;
 
   mostrar() {

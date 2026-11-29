@@ -48,7 +48,7 @@
       } 
       
       @if (!ventaHabilitada) {
-        <!-- Preventa todavía no habilitada -->
+        <!-- Preventa no habilitada -->
         <div style="border: 2px solid #d8af0c; color: white; text-align: center; padding: 20px; border-radius: 5px; margin-top: 20px;">
           <strong style="color: #d8af0c; font-size: 18px;">LA VENTA TODAVÍA NO ESTÁ HABILITADA</strong>
           <br>
@@ -128,7 +128,7 @@
         </p>
       }
 
-      <!-- Botón Continuar (oculto si la preventa todavía no abrió) -->
+      <!-- Botón Continuar -->
       @if (ventaHabilitada) {
       <div class="accion-continuar">
         <button 
@@ -139,7 +139,7 @@
       }
     </section>
 
-    <!-- Botón COMBO DESTACADO (oculto si la preventa todavía no abrió) -->
+    <!-- Botón COMBO DESTACADO -->
     @if (ventaHabilitada) {
       <div class="accion-continuar" style="margin-top: 15px;">
         <button 
@@ -163,7 +163,7 @@
 
 
 <section class="seccion-resenas"> 
-  <!-- Calificación con Estrellas -->
+  <!-- Calificación -->
   <div class="calificacion-fila">
     <h3 class="titulo-resena">Calificación:</h3>
     <div class="estrellas">
@@ -185,7 +185,7 @@
     </svg>
   </div>
 
-  <!-- Lista de Comentarios -->
+  <!-- Comentarios -->
   @if (mostrarComentarios) {
     <div class="lista-comentarios">
       @for (comentario of pelicula.comentarios; track comentario.id) {

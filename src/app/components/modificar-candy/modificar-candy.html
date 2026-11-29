@@ -1,6 +1,6 @@
 <div class="pantalla-completa">
   
-  <!-- Nuevo contenedor para el encabezado -->
+  <!-- Encabezado -->
   <div class="header-panel">
     <app-boton-volver></app-boton-volver>
     <h2 class="titulo-caja">Control de Candy</h2>
@@ -15,7 +15,7 @@
       <button class="tab-btn" [class.activo]="pestanaActiva === 'eliminar'" (click)="cambiarPestana('eliminar')">Eliminar Producto</button>
     </div>
 
-    <!-- Menú desplegable: Del menu Modificar  -->
+    <!-- Menú desplegable -->
     @if (pestanaActiva !== 'agregar') {
       <div class="fila-formulario seleccion-previa">
         <label>Seleccioná el producto:</label>
@@ -70,7 +70,6 @@
 
         <div class="fila-formulario">
           <label>Imagen:</label>
-          <!-- El input nativo queda oculto (su botón no se puede estilizar); lo abre nuestro botón -->
           <input #inputArchivo type="file" accept="image/*" (change)="alSeleccionarArchivo($event)" class="input-file-oculto">
           <div class="selector-archivo">
             <button type="button" class="btn-archivo" (click)="inputArchivo.value = ''; inputArchivo.click()">
@@ -88,7 +87,7 @@
       </form>
     }
 
-    <!-- Botón para Eliminar[cite: 13] -->
+    <!-- Botón para Eliminar -->
     @if (pestanaActiva === 'eliminar' && productoSeleccionadoId) {
       <button class="btn-accion btn-peligro w-100" (click)="eliminarProducto()" [disabled]="procesando">
         {{ procesando ? 'Eliminando...' : 'Eliminar Producto' }}

@@ -3,6 +3,17 @@
   <div class="resumen-container">
     <h2 class="titulo-resumen">Resumen de la Compra</h2>
 
+    @if (esSoloCandy()) {
+    <!-- Compra de SOLO candy -->
+    <section class="info-pelicula">
+      <div class="columna-info">
+        <p><strong>Compra: </strong> Retiro de candy</p>
+        <p style="color: #ccc; font-size: 14px;">Sin película: presentá el QR en el mostrador del Candy Bar para retirar tus productos.</p>
+      </div>
+    </section>
+
+    <hr class="linea-separadora">
+    } @else {
     <!-- Datos de la Película -->
     <section class="info-pelicula">
       <div class="columna-info">
@@ -81,6 +92,7 @@
         <span>$ {{ totalEntradas() }}</span>
       </div>
     </section>
+    }
 
     <!-- Candy -->
     @if (carrito().candy.length > 0) {
@@ -108,8 +120,8 @@
         <p style="text-align: center; margin-bottom: 15px; font-size: 16px;">¿Quiere utilizar sus puntos o créditos para realizar la compra?</p>
         
         <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 20px;">
-          <span style="cursor: pointer; font-weight: bold;" [style.color]="!usarBilletera() ? '#d8af0c' : '#fff'" (click)="usarBilletera.set(false)">NO</span>
-          <span style="cursor: pointer; font-weight: bold;" [style.color]="usarBilletera() ? '#d8af0c' : '#fff'" (click)="usarBilletera.set(true)">SI</span>
+          <span style="cursor: pointer; font-weight: bold;" [style.color]="!usarBilletera() ? '#d8af0c' : '#fff'" (click)="elegirBilletera(false)">NO</span>
+          <span style="cursor: pointer; font-weight: bold;" [style.color]="usarBilletera() ? '#d8af0c' : '#fff'" (click)="elegirBilletera(true)">SI</span>
         </div>
 
         @if (usarBilletera()) {
@@ -126,17 +138,17 @@
                   <select (change)="seleccionarCanje($event)" style="padding: 5px; background: #333; color: white; border: 1px solid #666; margin-bottom: 10px;">
                     <option value="">Añadir producto...</option>
                     @for (opcion of opcionesCanje(); track opcion.id) {
-                      <option [value]="opcion.id">
-                        {{ opcion.nombre }} (-{{ opcion.puntos }} pts)
+                      <option [value]="opcion.id" [disabled]="!puedeAgregarCanje(opcion)">
+                        {{ opcion.nombre }} (-{{ opcion.puntos }} pts) · {{ cantidadCanjeada(opcion.id) }}/{{ opcion.maximo }}
                       </option>
                     }
                   </select>
 
                   <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
-                    @for (item of itemsCanjeados(); track item.id) {
+                    @for (grupo of canjesAgrupados(); track grupo.id) {
                       <div style="background-color: #333; border: 1px solid #555; padding: 5px 10px; border-radius: 4px; display: flex; align-items: center; gap: 8px; font-size: 14px;">
-                        <span style="color: white;">{{ item.nombre }}</span>
-                        <span (click)="removerCanje(item.id)" style="cursor: pointer; color: #ff4444; font-weight: bold; font-size: 14px;" title="Quitar">×</span>
+                        <span style="color: white;">{{ grupo.nombre }} ×{{ grupo.cantidad }} <span style="color: #aaa;">({{ grupo.puntos }} pts)</span></span>
+                        <span (click)="removerCanje(grupo.id)" style="cursor: pointer; color: #ff4444; font-weight: bold; font-size: 14px;" title="Quitar una unidad">×</span>
                       </div>
                     }
                   </div>
@@ -149,8 +161,11 @@
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
                 <label>¿Cuántos créditos quiere usar?</label>
                 <div style="display: flex; flex-direction: column; align-items: flex-end;">
-                  <input type="number" [max]="creditoUsuario()" min="0" placeholder="0" (input)="actualizarCredito($event)" style="padding: 5px; width: 100px; text-align: right; background: #333; color: white; border: 1px solid #666;">
-                  <label style="color: #d8af0c; margin-top: 5px; text-align: left">Crédito total: ${{ creditoUsuario() }}</label>
+                  <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="number" [max]="maxCredito()" min="0" placeholder="0" [value]="creditoAUsarInput()" (input)="actualizarCredito($event)" style="padding: 5px; width: 100px; text-align: right; background: #333; color: white; border: 1px solid #666;">
+                    <button type="button" (click)="usarCreditoMaximo()" [disabled]="maxCredito() === 0" style="padding: 5px 10px; background: transparent; color: #d8af0c; border: 1px solid #d8af0c; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">Usar máximo</button>
+                  </div>
+                  <label style="color: #d8af0c; margin-top: 5px; text-align: left">Crédito total: ${{ creditoUsuario() }} · Podés usar hasta ${{ maxCredito() }}</label>
                 </div>
               </div>
             }
@@ -186,22 +201,26 @@
 @else {
   <div class="mensaje-exito" style="text-align: center; margin-bottom: 20px;">
     <h2 style="color: #d8af0c; font-size: 28px; text-transform: uppercase;">COMPRA REALIZADA CON EXITO</h2>
-    <p style="color: white; font-size: 16px;">La siguiente entrada la debes presentar para ingresar a la sala.</p>
+    <p style="color: white; font-size: 16px;">{{ esSoloCandy() ? 'Presentá este ticket en el mostrador del Candy Bar para retirar tus productos.' : 'La siguiente entrada la debes presentar para ingresar a la sala.' }}</p>
   </div>
 
   <div class="ticket-imprimible" style="padding: 20px; background: white; color: black; border: 2px dashed #ccc; max-width: 600px; margin: 0 auto;">
     <h1 style="text-align: center; color: #d8af0c; margin-bottom: 5px;">CINE OCIO</h1>
     <h3 style="text-align: center; margin-top: 0;">TICKET OFICIAL</h3>
     <hr>
+    @if (esSoloCandy()) {
+      <h2 style="text-align: center; margin: 10px 0;">RETIRO DE CANDY</h2>
+    } @else {
     <p><strong>Película:</strong> {{ carrito().pelicula?.titulo }}</p>
     <p><strong>Día:</strong> {{ carrito().dia }}</p>
     <p><strong>Horario:</strong> {{ carrito().horario }}</p>
     <p><strong>Sala:</strong> {{ carrito().sala }}</p>
     <!-- NUEVO: Butacas en el ticket final -->
     <p><strong>Butacas:</strong> {{ carrito().asientosSeleccionados.join(', ') }}</p>
+    }
     
     @if (carrito().candy.length > 0) {
-      <p><strong>Candy Bar incluido:</strong></p>
+      <p><strong>{{ esSoloCandy() ? 'Productos a retirar:' : 'Candy Bar incluido:' }}</strong></p>
       <ul style="margin-top: 0; padding-left: 20px; font-size: 14px;">
         @for (item of carrito().candy; track item.id) {
           <li>{{ item.cantidad }}x {{ item.nombre }}</li>
@@ -211,7 +230,7 @@
 
     <p><strong>Total Abonado:</strong> $ {{ totalAPagarFinal() }}</p>
 
-    @if (supabase.edadMinimaPelicula(carrito().pelicula) > 0) {
+    @if (!esSoloCandy() && supabase.edadMinimaPelicula(carrito().pelicula) > 0) {
       <div style="border: 2px solid #000; padding: 10px; margin: 15px 0; font-size: 13px;">
         <p style="margin: 0 0 5px 0;"><strong>Película apta para mayores de {{ supabase.edadMinimaPelicula(carrito().pelicula) }} años.</strong></p>
         <p style="margin: 0;"><strong>Aclaración:</strong> Si usted no cumple con la edad mínima solicitada por la película, debe ingresar con un adulto.</p>
@@ -220,7 +239,7 @@
     <hr>
     
     <div style="text-align: center; margin-top: 20px;">
-      <p style="font-size: 12px; color: #666;">Presentá este QR en el ingreso de la sala</p>
+      <p style="font-size: 12px; color: #666;">{{ esSoloCandy() ? 'Presentá este QR en el mostrador del Candy Bar' : 'Presentá este QR en el ingreso de la sala' }}</p>
       <qrcode 
         [qrdata]="ticketGeneradoId()?.toString() || '0'" 
         [width]="200" 
@@ -231,7 +250,8 @@
     </div>
   </div>
 
-  <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px;">    
+  <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px;"> 
+       
     <!-- Botón Salir -->
     <button (click)="cancelarCompra()" style="background-color: #333; color: white; border: 1px solid #666; padding: 15px 30px; font-size: 16px; font-weight: bold; cursor: pointer; border-radius: 5px; text-transform: uppercase;">
       SALIR

@@ -182,7 +182,7 @@ export class SupabaseService {
   permisos = signal<Set<string>>(new Set());
   private rolPermisosCargado: string | null = null;
 
-  /** Carga los permisos del rol del usuario actual (solo si cambió el rol). */
+  /** Carga los permisos del rol del usuario actual */
   async cargarPermisos(forzar = false) {
     const rol = this.usuarioActual?.rol || null;
     if (!forzar && rol === this.rolPermisosCargado) return;
@@ -206,12 +206,10 @@ export class SupabaseService {
     this.permisos.set(new Set(data.map((fila: any) => fila.permiso)));
   }
 
-  /** ¿El usuario actual tiene este permiso? */
   tienePermiso(permiso: string): boolean {
     return this.permisos().has(permiso);
   }
 
-  /** ¿Tiene al menos uno de estos permisos? */
   tieneAlgunPermiso(permisos: string[]): boolean {
     return permisos.some(p => this.permisos().has(p));
   }
@@ -232,7 +230,7 @@ export class SupabaseService {
     const identificador = nombreVisible
       .normalize('NFD').replace(/[̀-ͯ]/g, '')   // saca tildes
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_')                        // espacios y símbolos
+      .replace(/[^a-z0-9]+/g, '_')               // espacios y símbolos
       .replace(/^_+|_+$/g, '');
     if (!identificador) throw new Error('El nombre del rol tiene que tener letras o números.');
 
@@ -262,7 +260,7 @@ export class SupabaseService {
     return data;
   }
 
-  /** Reemplaza los permisos de un rol: borra los que se desmarcaron y agrega los nuevos. */
+  /** Reemplaza los permisos de un rol */
   async guardarPermisosDeRol(rol: string, permisosNuevos: string[], etiquetaRol: string) {
     const { data: actuales, error: errorLectura } = await this.supabase
       .from('rol_permisos').select('permiso').eq('rol', rol);
@@ -325,13 +323,11 @@ export class SupabaseService {
     return !error;
   }
   
-  /** ¿Ya existe una película con ese título? (sin distinguir mayúsculas) */
   async existePeliculaConTitulo(titulo: string): Promise<boolean> {
     const { data } = await this.supabase.from('peliculas').select('id').ilike('titulo', titulo.trim()).limit(1);
     return !!data && data.length > 0;
   }
 
-  /** Crea una película cargada a mano (sin TMDB). Devuelve su id para seguir con los horarios. */
   async crearPeliculaManual(pelicula: any): Promise<number> {
     const { data, error } = await this.supabase.from('peliculas').insert([pelicula]).select('id').single();
     if (error) throw error;
@@ -339,7 +335,6 @@ export class SupabaseService {
     return data.id;
   }
 
-  /** Sube el póster o el banner de una película al bucket "peliculas-imagenes" y devuelve la URL pública. */
   async subirImagenPelicula(file: File, carpeta: 'posters' | 'banners'): Promise<string> {
     const extension = file.name.split('.').pop();
     const ruta = `${carpeta}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
@@ -457,9 +452,6 @@ export class SupabaseService {
     return data.id;
   }
 
-
-  /** Edad mínima según la clasificación de la película ('+13', '+18', 'ATP'...). 0 = sin restricción. */
-  /** Edad en años cumplidos a partir de 'YYYY-MM-DD'. Devuelve null si no hay fecha. */
   calcularEdad(fechaNacimiento: string | null | undefined): number | null {
     if (!fechaNacimiento) return null;
     const [anio, mes, dia] = String(fechaNacimiento).slice(0, 10).split('-').map(Number);
@@ -477,9 +469,16 @@ export class SupabaseService {
     return isNaN(edad) ? 0 : edad;
   }
 
-  /** Cantidad de entradas (butacas) de un ticket. Las butacas se guardan como "A1, A2, A3". */
+  readonly TICKET_SOLO_CANDY = 'Retiro de candy';
+
+
+  esSoloCandy(ticket: any): boolean {
+    return ticket?.pelicula === this.TICKET_SOLO_CANDY;
+  }
+
   contarEntradas(ticket: any): number {
-    if (!ticket?.butacas) return 1;   // tickets viejos sin butacas: cuentan como 1
+    if (this.esSoloCandy(ticket)) return 0;   // compra de solo candy: no es una entrada
+    if (!ticket?.butacas) return 1;   
     return String(ticket.butacas).split(',').map(b => b.trim()).filter(b => b !== '').length || 1;
   }
 
@@ -501,8 +500,8 @@ export class SupabaseService {
     return data;
   }
 
-  async cancelarTicketYDevolverCredito(ticketId: string, userId: string, monto: number) {
-    const { data: ticketDb } = await this.supabase.from('tickets').select('estado, pelicula, fecha_funcion, horario, sala, butacas').eq('id', ticketId).single();
+  async cancelarTicketYDevolverCredito(ticketId: string, userId: string) {
+    const { data: ticketDb } = await this.supabase.from('tickets').select('estado, pelicula, fecha_funcion, horario, sala, butacas, total, credito_usado, puntos_usados').eq('id', ticketId).single();
     
     if (!ticketDb) throw new Error('No se encontró el ticket en la base de datos.');
     if (ticketDb.estado === 'cancelado') throw new Error('Esta entrada ya fue cancelada previamente.');
@@ -511,10 +510,26 @@ export class SupabaseService {
     if (errorTicket) throw errorTicket;
     if (!ticketActualizado || ticketActualizado.length === 0) throw new Error('Bloqueo de seguridad.');
 
+    const pagado = Number(ticketDb.total) || 0;
+    const creditoUsado = Number(ticketDb.credito_usado) || 0;
+    const puntosUsados = Number(ticketDb.puntos_usados) || 0;
+    const puntosGanados = pagado;   // al comprar se suma 1 punto por peso pagado
+
     const perfil = await this.getPerfilUsuario(userId);
     const creditoActual = perfil?.credito || 0;
-    const { error: errorUsuario } = await this.supabase.from('Usuarios').update({ credito: creditoActual + monto }).eq('id', userId);
+    const puntosActuales = perfil?.puntos || 0;
+    const { error: errorUsuario } = await this.supabase.from('Usuarios').update({
+      credito: creditoActual + pagado + creditoUsado,
+      puntos: Math.max(puntosActuales + puntosUsados - puntosGanados, 0)
+    }).eq('id', userId);
     if (errorUsuario) throw errorUsuario;
+
+    if (puntosUsados > 0) {
+      await this.registrarHistorialPuntos(userId, 'ganado', puntosUsados, `Devolución de puntos canjeados (cancelación de ${ticketDb.pelicula})`);
+    }
+    if (puntosGanados > 0) {
+      await this.registrarHistorialPuntos(userId, 'canjeado', puntosGanados, `Se descuentan los puntos ganados (cancelación de ${ticketDb.pelicula})`);
+    }
 
     // Liberar las butacas del ticket (una fila por butaca)
     const butacasDelTicket = String(ticketDb.butacas || '').split(',').map((b: string) => b.trim()).filter((b: string) => b);
@@ -555,7 +570,6 @@ export class SupabaseService {
         console.log('Resultado del Push:', respuestaEdge);
       }
     }
-
     return true;
   }
 
@@ -665,7 +679,7 @@ export class SupabaseService {
     return true;
   }
 
-  /** Libera butacas de una función (cancelación o compra que falló). */
+  /** Libera butacas de una función. */
   async liberarAsientos(funcion: { pelicula: string, dia: string, horario: string, sala: string }, butacas: string[]) {
     const { data, error } = await this.supabase.from('asientos_ocupados')
       .delete()
@@ -704,11 +718,6 @@ export class SupabaseService {
     }
   }
 
-  // ===== VALIDACIÓN DE ENTRADAS Y CANDY (por separado) =====
-  // Escanear el QR solo BUSCA el ticket. Después el empleado valida la entrada y/o el candy con su botón.
-  // - tickets.usado            → la entrada ya se usó para ingresar a la sala
-  // - tickets.candy_entregado  → el candy ya se entregó en el mostrador
-
   async buscarTicketParaValidar(ticketId: string): Promise<{ exito: boolean, mensaje: string, ticket?: any }> {
     try {
       const { data: ticket, error } = await this.supabase
@@ -730,7 +739,7 @@ export class SupabaseService {
     }
   }
 
-  /** Marca la ENTRADA como usada. Solo si todavía no lo estaba (si dos empleados validan a la vez, gana uno). */
+  /** Marca la ENTRADA como usada. Solo si todavía no lo estaba */
   async validarEntrada(ticketId: string): Promise<{ exito: boolean, mensaje: string }> {
     const { data, error } = await this.supabase
       .from('tickets')
@@ -769,36 +778,6 @@ export class SupabaseService {
     await this.registrarActividad(`Entregó el candy de la entrada #${ticketId}`);
     return { exito: true, mensaje: 'Candy validado. ¡Puede retirarlo!' };
   }
-
-  async obtenerConfiguracionSala(salaId: number = 1) {
-    const { data, error } = await this.supabase
-      .from('salas')
-      .select('*')
-      .eq('id', salaId)
-      .single();
-    
-    if (error) {
-      console.error('Error al obtener sala:', error);
-      return null;
-    }
-    return data;
-  }
-
-  async actualizarConfiguracionSala(salaId: number, config: any) {
-    const { error } = await this.supabase
-      .from('salas')
-      .update(config)
-      .eq('id', salaId);
-    
-    if (error) {
-      console.error('Error actualizando sala:', error);
-      return false;
-    }
-    await this.registrarActividad(`Modificó la distribución de butacas de la Sala ${salaId}`);
-    return true;
-  }
-  
-
 
   // GESTIÓN DE FUNCIONES (SUPERVISOR)
   async obtenerTodasLasPeliculas() {
@@ -973,7 +952,6 @@ export class SupabaseService {
         .eq('estado', 'en_espera')
         .lt('fecha_registro', item.fecha_registro); // Buscamos los que entraron antes
 
-      // Si hay 0 personas antes que yo, soy el 1. Si hay 3, soy el 4.
       item.posicion = (count || 0) + 1; 
     }
 
@@ -994,7 +972,6 @@ export class SupabaseService {
       console.error('Error leyendo candados:', error);
       return [];
     }
-    // Devolvemos un array limpio solo con los IDs ['uuid-1', 'uuid-2']
     return data.map((turno: any) => turno.usuario_id);
   
   }

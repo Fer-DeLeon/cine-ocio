@@ -6,10 +6,10 @@ import { finalize } from 'rxjs/operators';
 export const spinnerInterceptor: HttpInterceptorFn = (req, next) => {
   const spinnerService = inject(SpinnerService);
   
-  // 1. Cuando la petición SALE hacia internet: prendemos el GIF
+  // 1. Cuando la petición SALE hacia internet se prende el GIF
   spinnerService.mostrar();
 
-  // 2. Dejamos seguir la petición (next) y cuando termina (finalize), lo apagamos
+  // 2. Cuando finaliza la peticion lo apagamos
   return next(req).pipe(
     finalize(() => spinnerService.ocultar())
   );

@@ -22,17 +22,13 @@ export class GraficosAdminComponent implements OnInit {
   datosTablaCandy: { nombre: string, cantidad: number }[] = [];
   chartInstancia: any;
 
-  // ===== Navegación por períodos =====
-  // desplazamiento = 0 → semana/mes actual; -1 → el anterior; -2 → el anterior a ese...
   desplazamiento = 0;
   etiquetaPeriodo = '';
   hayDatos = true;
   private todosLosTickets: any[] = [];
 
-  /** Día en que empieza la semana: 1 = lunes (si se quisiera la semana del cine, 4 = jueves). */
-  private static readonly INICIO_SEMANA = 1;
+  private static readonly INICIO_SEMANA = 1; //1 = lunes
 
-  // Hace el gráfico.
   @ViewChild('graficoCanvas') graficoCanvas!: ElementRef;
 
   // 1. Leemos la URL para saber si el admin hizo clic en Películas o en Candy
@@ -50,7 +46,6 @@ export class GraficosAdminComponent implements OnInit {
   }
 
   async generarEstadisticas() {
-    // Traemos los tickets UNA sola vez; al cambiar de período solo se vuelve a filtrar
     if (this.todosLosTickets.length === 0) {
       this.todosLosTickets = await this.supabase.getReporteFacturacion();
     }
@@ -72,8 +67,6 @@ export class GraficosAdminComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  // ===== Controles de período =====
-
   periodoAnterior() {
     this.desplazamiento--;
     this.generarEstadisticas();
@@ -90,8 +83,7 @@ export class GraficosAdminComponent implements OnInit {
     this.generarEstadisticas();
   }
 
-  /** Rango [desde, hasta) del período elegido. 'hasta' NO se incluye (es el inicio del período siguiente). */
-  private calcularRango(): { desde: Date, hasta: Date } {
+  private calcularRango(): { desde: Date, hasta: Date } {  // Rango  
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
 
@@ -128,9 +120,8 @@ export class GraficosAdminComponent implements OnInit {
     const conteoPeliculas: { [nombre: string]: number } = {};
 
     tickets.forEach(t => {
-      if (t.pelicula) {
-        // Suma la cantidad de entradas (butacas) del ticket, no 1 por compra
-        conteoPeliculas[t.pelicula] = (conteoPeliculas[t.pelicula] || 0) + this.supabase.contarEntradas(t);
+      if (t.pelicula && !this.supabase.esSoloCandy(t)) {   // las compras de solo candy no son entradas
+        conteoPeliculas[t.pelicula] = (conteoPeliculas[t.pelicula] || 0) + this.supabase.contarEntradas(t);         // Suma la cantidad de entradas (butacas) del ticket
       }
     });
 
@@ -139,7 +130,6 @@ export class GraficosAdminComponent implements OnInit {
 
     this.hayDatos = labels.length > 0;
     if (!this.hayDatos) {
-      // Sin ventas en el período: borramos el gráfico anterior
       if (this.chartInstancia) {
         this.chartInstancia.destroy();
         this.chartInstancia = null;

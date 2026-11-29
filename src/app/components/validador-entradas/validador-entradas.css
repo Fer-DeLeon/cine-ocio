@@ -179,7 +179,7 @@
   background-color: #e0b820;
   transform: scale(1.05);
 }
-/* ===== Validación por separado: entrada y candy ===== */
+
 .zona-accion {
   margin-top: 15px;
   text-align: center;
@@ -209,7 +209,6 @@
   cursor: not-allowed;
 }
 
-/* Ya venía validado al escanear */
 .estado-ya-validado {
   display: inline-block;
   color: #e74c3c;
@@ -221,7 +220,6 @@
   text-transform: uppercase;
 }
 
-/* Se acaba de validar en esta pantalla */
 .estado-ok {
   display: inline-block;
   color: #2ecc71;

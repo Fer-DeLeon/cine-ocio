@@ -81,7 +81,6 @@
   background-color: #1e1e1e;
 }
 
-/* ===== Selector de imagen (reemplaza al botón nativo "Elegir archivo") ===== */
 .input-file-oculto {
   display: none;
 }

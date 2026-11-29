@@ -60,7 +60,6 @@ export class PanelAdminComponent implements OnInit {
 
   filasDeEspera: any[] = [];
 
-  // Configurar permisos de roles
   rolesConfigurables: any[] = [];
   catalogoPermisos: any[] = [];
   matrizPermisos: { [rol: string]: { [permiso: string]: boolean } } = {};
@@ -69,7 +68,6 @@ export class PanelAdminComponent implements OnInit {
   nombreRolNuevo = '';
   creandoRol = false;
 
-  // Roles creados por el admin (los que no son de los 7 originales), para el desplegable de "Asignar roles"
   rolesNuevos: any[] = [];
 
   async toggleAcordeon(menu: string) {
@@ -315,12 +313,11 @@ export class PanelAdminComponent implements OnInit {
     this.peliculaPreventaSeleccionada = this.peliculasEnCartelera.find((p: any) => p.id == id);
 
     if (this.peliculaPreventaSeleccionada) {
-      // Si ya tiene un porcentaje guardado lo mostramos; si no, 0 (sin descuento)
+      // Si ya tiene un porcentaje guardado lo mostramos; si no, 0.
       this.porcentajePreventaAsignado = Number(this.peliculaPreventaSeleccionada.descuento_preventa) || 0;
     }
   }
 
-  // Vista previa para que el admin vea cómo quedan los precios con el % elegido
   precioConPreventa(precioLista: number): number {
     return Math.round(precioLista * (1 - (Number(this.porcentajePreventaAsignado) || 0) / 100));
   }
@@ -357,7 +354,7 @@ export class PanelAdminComponent implements OnInit {
       this.menuAbierto = 'agregarPelicula';
       this.busqueda = propuesta.titulo;
       
-      // Disparamos la búsqueda en TMDB sin mostrar alertas
+      // Disparamos la búsqueda
       this.buscarEnApiExterna();
       
     } catch (error) {
@@ -411,7 +408,7 @@ export class PanelAdminComponent implements OnInit {
     this.rolesConfigurables = roles;
     this.catalogoPermisos = catalogo;
 
-    // Armamos la matriz { rol: { permiso: true/false } } para las casillas
+    // Armamos la matriz para las casillas
     const matriz: { [rol: string]: { [permiso: string]: boolean } } = {};
     for (const rol of roles) {
       matriz[rol.nombre] = {};

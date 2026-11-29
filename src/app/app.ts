@@ -77,7 +77,7 @@ export class App implements OnInit {
 
   async cerrarSesion() {
     await this.supabase.cerrarSesion();
-    salirDeModoInvitado();   // al salir, tiene que volver a elegir cómo entrar
+    salirDeModoInvitado();  
     this.menuAbierto = false;
     this.router.navigate(['/login']);
   }
@@ -115,8 +115,7 @@ export class App implements OnInit {
     if (estrenosFuturos.length > 0) {
       this.estrenoLejano1 = estrenosFuturos[0];
       
-      // Formateamos la fecha en español igual que en el otro banner
-      const fecha = new Date(this.estrenoLejano1.fecha_estreno + 'T00:00:00');
+      const fecha = new Date(this.estrenoLejano1.fecha_estreno + 'T00:00:00');       // Formateamos la fecha en español 
       this.fechaEstrenoLejanoVisual = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long' }).format(fecha);
     }
     

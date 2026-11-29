@@ -33,7 +33,7 @@ export const routes: Routes = [
     path: 'admin/actividades',
     loadComponent: () => import('./components/panel-actividades/panel-actividades').then(m => m.PanelActividadesComponent),
     canActivate: [roleGuard],
-    data: { soloAdmin: true }   // el log de actividad es solo para el Administrador General
+    data: { soloAdmin: true }  
   },
   {
     path: 'admin/crear-pelicula',

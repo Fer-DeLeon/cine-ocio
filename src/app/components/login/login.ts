@@ -27,17 +27,12 @@ export class LoginComponent {
   cargando = false;
   mostrarModalError = false;
 
-  // ===== INGRESO RÁPIDO (para probar y para la corrección) =====asdasdsa
-  // Completá con los usuarios de PRUEBA de cada rol.
-  // OJO: estos datos quedan visibles en el código y en la página publicada.
-  // No uses tu cuenta personal: creá cuentas solo para esto.
   accesosRapidos = [
     { etiqueta: 'Admin',    email: 'fer@gmail.com',    password: '123456789' },
     { etiqueta: 'Empleado', email: 'nico@gmail.com', password: 'A123456' },
     { etiqueta: 'Cliente',  email: 'thomas@gmail.com',  password: '123456' }
   ];
 
-  /** Completa el formulario con el usuario elegido e inicia sesión directamente. */
   ingresoRapido(acceso: { email: string, password: string }) {
     if (this.cargando) return;
     this.loginForm.setValue({ email: acceso.email, password: acceso.password });
@@ -76,7 +71,6 @@ export class LoginComponent {
     this.loginForm.reset(); 
   }
 
-  /** Entra sin cuenta (cliente anónimo) y va al home. */
   seguirComoInvitado() {
     entrarComoInvitado();
     this.router.navigate(['/home']);
