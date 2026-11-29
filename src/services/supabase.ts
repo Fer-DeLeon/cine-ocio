@@ -45,7 +45,22 @@ export class SupabaseService {
   });
 
   constructor() {
-    this.supabase = createClient(environment.SUPABASE_URL, environment.SUPABASE_KEY);
+    this.borrarSesionesViejasDeLocalStorage();
+    this.supabase = createClient(environment.SUPABASE_URL, environment.SUPABASE_KEY, {
+      auth: {
+        storage: typeof window !== 'undefined' ? window.sessionStorage : undefined,
+        persistSession: true,
+        autoRefreshToken: true
+      }
+    });
+  }
+
+  private borrarSesionesViejasDeLocalStorage() {
+    try {
+      Object.keys(localStorage)
+        .filter(clave => clave.startsWith('sb-') && clave.endsWith('-auth-token'))
+        .forEach(clave => localStorage.removeItem(clave));
+    } catch {}
   }
 
   public get Sup() {
@@ -153,6 +168,18 @@ export class SupabaseService {
     this.rolPermisosCargado = null;
   }
 
+  async cerrarSesionLocal() {
+    try {
+      const sesion = await this.obtenerSesion();
+      if (sesion) await this.supabase.auth.signOut({ scope: 'local' });
+    } catch (error) {
+      console.error('Error cerrando la sesión anterior:', error);
+    }
+    this.usuarioActual = null;
+    this.permisos.set(new Set());
+    this.rolPermisosCargado = null;
+  }
+
   async obtenerSesion() {
     const { data, error } = await this.supabase.auth.getSession();
     if (error) throw error;
@@ -230,7 +257,7 @@ export class SupabaseService {
     const identificador = nombreVisible
       .normalize('NFD').replace(/[̀-ͯ]/g, '')   // saca tildes
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_')               // espacios y símbolos
+      .replace(/[^a-z0-9]+/g, '_')                        // espacios y símbolos
       .replace(/^_+|_+$/g, '');
     if (!identificador) throw new Error('El nombre del rol tiene que tener letras o números.');
 
@@ -260,7 +287,7 @@ export class SupabaseService {
     return data;
   }
 
-  /** Reemplaza los permisos de un rol */
+  /** Reemplaza los permisos de un rol. */
   async guardarPermisosDeRol(rol: string, permisosNuevos: string[], etiquetaRol: string) {
     const { data: actuales, error: errorLectura } = await this.supabase
       .from('rol_permisos').select('permiso').eq('rol', rol);
@@ -328,6 +355,7 @@ export class SupabaseService {
     return !!data && data.length > 0;
   }
 
+  /** Crea una película  */
   async crearPeliculaManual(pelicula: any): Promise<number> {
     const { data, error } = await this.supabase.from('peliculas').insert([pelicula]).select('id').single();
     if (error) throw error;
@@ -469,8 +497,8 @@ export class SupabaseService {
     return isNaN(edad) ? 0 : edad;
   }
 
-  readonly TICKET_SOLO_CANDY = 'Retiro de candy';
 
+  readonly TICKET_SOLO_CANDY = 'Retiro de candy';
 
   esSoloCandy(ticket: any): boolean {
     return ticket?.pelicula === this.TICKET_SOLO_CANDY;
@@ -478,7 +506,7 @@ export class SupabaseService {
 
   contarEntradas(ticket: any): number {
     if (this.esSoloCandy(ticket)) return 0;   // compra de solo candy: no es una entrada
-    if (!ticket?.butacas) return 1;   
+    if (!ticket?.butacas) return 1;   // tickets viejos sin butacas: cuentan como 1
     return String(ticket.butacas).split(',').map(b => b.trim()).filter(b => b !== '').length || 1;
   }
 
@@ -531,7 +559,7 @@ export class SupabaseService {
       await this.registrarHistorialPuntos(userId, 'canjeado', puntosGanados, `Se descuentan los puntos ganados (cancelación de ${ticketDb.pelicula})`);
     }
 
-    // Liberar las butacas del ticket (una fila por butaca)
+    // Liberar las butacas del ticket
     const butacasDelTicket = String(ticketDb.butacas || '').split(',').map((b: string) => b.trim()).filter((b: string) => b);
     const butacasBorradas = await this.liberarAsientos(
       { pelicula: ticketDb.pelicula, dia: ticketDb.fecha_funcion, horario: ticketDb.horario, sala: ticketDb.sala },
@@ -570,6 +598,7 @@ export class SupabaseService {
         console.log('Resultado del Push:', respuestaEdge);
       }
     }
+
     return true;
   }
 
@@ -662,7 +691,7 @@ export class SupabaseService {
       return [];
     }
     
-    let asientosLimpios: string[] = [];   // Desarmamos los textos agrupados ("A1, A2") en elementos individuales ['A1', 'A2']
+    let asientosLimpios: string[] = [];   // Desarmamos los textos agrupados en elementos individuales
     data.forEach(fila => {
       if (fila.butaca_id) {
         const separados = fila.butaca_id.split(',').map((b: string) => b.trim());
@@ -679,7 +708,7 @@ export class SupabaseService {
     return true;
   }
 
-  /** Libera butacas de una función. */
+  /** Libera butacas de una función */
   async liberarAsientos(funcion: { pelicula: string, dia: string, horario: string, sala: string }, butacas: string[]) {
     const { data, error } = await this.supabase.from('asientos_ocupados')
       .delete()
@@ -739,7 +768,7 @@ export class SupabaseService {
     }
   }
 
-  /** Marca la ENTRADA como usada. Solo si todavía no lo estaba */
+  /** Marca la ENTRADA como usada. */
   async validarEntrada(ticketId: string): Promise<{ exito: boolean, mensaje: string }> {
     const { data, error } = await this.supabase
       .from('tickets')
@@ -759,7 +788,7 @@ export class SupabaseService {
     return { exito: true, mensaje: 'Entrada validada. ¡Puede ingresar!' };
   }
 
-  /** Marca el CANDY como entregado. Solo si todavía no lo estaba. */
+  /** Marca el CANDY como entregado */
   async validarCandy(ticketId: string): Promise<{ exito: boolean, mensaje: string }> {
     const { data, error } = await this.supabase
       .from('tickets')
@@ -973,6 +1002,5 @@ export class SupabaseService {
       return [];
     }
     return data.map((turno: any) => turno.usuario_id);
-  
   }
 }

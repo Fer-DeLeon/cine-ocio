@@ -71,8 +71,8 @@ export class LoginComponent {
     this.loginForm.reset(); 
   }
 
-  seguirComoInvitado() {
-    entrarComoInvitado();
+  async seguirComoInvitado() {
+    await entrarComoInvitado(this.supabase);   // cierra la sesión que haya dejado abierta otra persona
     this.router.navigate(['/home']);
   }
 

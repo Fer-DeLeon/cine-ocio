@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { entrarComoInvitado } from '../../../services/acceso';
+import { SupabaseService } from '../../../services/supabase';
 
 @Component({
   selector: 'app-bienvenida',
@@ -11,22 +12,27 @@ import { entrarComoInvitado } from '../../../services/acceso';
 export class BienvenidaComponent {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private supabase = inject(SupabaseService);
+
 
   private get destino(): string {
     const volverA = this.route.snapshot.queryParamMap.get('volverA');
     return volverA && volverA.startsWith('/') && !volverA.startsWith('/bienvenida') ? volverA : '/home';
   }
 
-  iniciarSesion() {
+  // Si en esta pestaña había una sesión abierta, se cierra
+  async iniciarSesion() {
+    await this.supabase.cerrarSesionLocal();
     this.router.navigate(['/login']);
   }
 
-  registrarse() {
+  async registrarse() {
+    await this.supabase.cerrarSesionLocal();
     this.router.navigate(['/registro']);
   }
 
-  entrarComoInvitado() {
-    entrarComoInvitado();
+  async entrarComoInvitado() {
+    await entrarComoInvitado(this.supabase);   // cierra la sesión que haya dejado abierta otra persona
     this.router.navigateByUrl(this.destino);
   }
 }

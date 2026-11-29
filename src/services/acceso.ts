@@ -2,10 +2,10 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { SupabaseService } from './supabase';
 
-
 const CLAVE_INVITADO = 'cineocio_invitado';
 
-export function entrarComoInvitado() {
+export async function entrarComoInvitado(supabase: SupabaseService) {
+  await supabase.cerrarSesionLocal();
   try { sessionStorage.setItem(CLAVE_INVITADO, '1'); } catch { }
 }
 
@@ -17,7 +17,7 @@ export function salirDeModoInvitado() {
   try { sessionStorage.removeItem(CLAVE_INVITADO); } catch { }
 }
 
-export const accesoGuard: CanActivateFn = async (route, state) => { //Guard de las páginas públicas 
+export const accesoGuard: CanActivateFn = async (route, state) => {
   const supabase = inject(SupabaseService);
   const router = inject(Router);
 
