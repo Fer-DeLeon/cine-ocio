@@ -1,12 +1,22 @@
 <app-boton-volver></app-boton-volver>
 <div class="contenedor-proponer">
   <h2 class="titulo-seccion">Proponer una Película</h2>
-  <p class="subtitulo">Tu opinión es fundamental para nosotros. Contanos qué película querés ver en nuestro cine.</p>
+  <p class="subtitulo">Tu opinión es fundamental para nosotros. Contanos qué película querés ver en nuestras salas.</p>
 
   @if (cargando) {
     <p class="texto-cargando">Verificando estado...</p>
   } @else {
-    @if (yaTienePropuesta) {
+    @if (esAnonimo) {
+      <!-- Cliente anónimo -->
+      <div class="aviso-propuesta">
+        <h3 class="aviso-titulo">Necesitás una cuenta para proponer.</h3>
+        <p class="aviso-texto">Las propuestas quedan asociadas a tu usuario, por lo cual iniciá sesión o registrate para contarnos qué película querés ver.</p>
+        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px; flex-wrap: wrap;">
+          <button type="button" class="btn-principal" style="flex: 1; min-width: 140px;" (click)="irALogin()">Iniciar sesión</button>
+          <button type="button" class="btn-principal" style="flex: 1; min-width: 140px;" (click)="irARegistro()">Registrarme</button>
+        </div>
+      </div>
+    } @else if (yaTienePropuesta) {
       <div class="aviso-propuesta">
         <h3 class="aviso-titulo">Ya enviaste una propuesta.</h3>
         <p class="aviso-texto">Solo se permite enviar una sugerencia a la vez. Cuando se acepte o rechace tu propuesta actual, podrás enviar una nueva.</p>

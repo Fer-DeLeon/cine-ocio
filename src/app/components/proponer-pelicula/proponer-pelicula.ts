@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { SupabaseService } from '../../../services/supabase';
 import { AlertaService } from '../../../services/alerta.service';
 import { BotonVolverComponent } from '../boton-volver/boton-volver';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-proponer-pelicula',
@@ -18,6 +19,7 @@ export class ProponerPeliculaComponent implements OnInit {
   supabase = inject(SupabaseService);
   alerta = inject(AlertaService);
   cdr = inject(ChangeDetectorRef);
+  router = inject(Router);
 
   propuestaForm: FormGroup = this.fb.group({
     titulo: ['', Validators.required],
@@ -26,6 +28,7 @@ export class ProponerPeliculaComponent implements OnInit {
   });
 
   yaTienePropuesta = false;
+  esAnonimo = false;   // el cliente anónimo no puede proponer
   cargando = true;
 
   async ngOnInit() {
@@ -41,6 +44,8 @@ export class ProponerPeliculaComponent implements OnInit {
       }
     }
 
+    this.esAnonimo = !this.supabase.usuarioActual;
+
     if (this.supabase.usuarioActual) {
       this.yaTienePropuesta = await this.supabase.verificarPropuestaPendiente(this.supabase.usuarioActual.id); //tiene propuesta?
     }
@@ -50,6 +55,11 @@ export class ProponerPeliculaComponent implements OnInit {
   }
 
   async onSubmit() {
+    if (!this.supabase.usuarioActual) {
+      this.esAnonimo = true;
+      this.alerta.mostrar('Tenés que iniciar sesión para proponer una película.', 'info');
+      return;
+    }
     if (this.propuestaForm.invalid) {
       this.alerta.mostrar('Por favor, completá todos los campos.', 'info');
       return;
@@ -71,5 +81,13 @@ export class ProponerPeliculaComponent implements OnInit {
     } catch (error) {
       this.alerta.mostrar('Ocurrió un error al enviar la propuesta.', 'error');
     }
+  }
+
+  irALogin() {
+    this.router.navigate(['/login']);
+  }
+
+  irARegistro() {
+    this.router.navigate(['/registro']);
   }
 }
