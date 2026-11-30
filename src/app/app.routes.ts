@@ -55,12 +55,10 @@ export const routes: Routes = [
     {
     path: 'login',
     loadComponent: () => import('./components/login/login').then(m => m.LoginComponent),
-    canActivate: [accesoGuard]
   },
   {
     path: 'registro',
     loadComponent: () => import('./components/registro/registro').then(m => m.RegistroComponent),
-    canActivate: [accesoGuard]
   },
     {
     path: 'perfil',
