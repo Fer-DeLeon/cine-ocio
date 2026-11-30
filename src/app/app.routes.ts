@@ -54,15 +54,18 @@ export const routes: Routes = [
   },
     {
     path: 'login',
-    loadComponent: () => import('./components/login/login').then(m => m.LoginComponent)
+    loadComponent: () => import('./components/login/login').then(m => m.LoginComponent),
+    canActivate: [accesoGuard]
   },
   {
     path: 'registro',
-    loadComponent: () => import('./components/registro/registro').then(m => m.RegistroComponent)
+    loadComponent: () => import('./components/registro/registro').then(m => m.RegistroComponent),
+    canActivate: [accesoGuard]
   },
     {
     path: 'perfil',
-    loadComponent: () => import('./components/perfil/perfil.component').then(m => m.PerfilComponent)
+    loadComponent: () => import('./components/perfil/perfil.component').then(m => m.PerfilComponent),
+    canActivate: [accesoGuard]
   },
   {
     path: 'sala-cine',
@@ -116,7 +119,8 @@ export const routes: Routes = [
   },
   {
     path: 'proponer',
-    loadComponent: () => import('./components/proponer-pelicula/proponer-pelicula').then(m => m.ProponerPeliculaComponent)
+    loadComponent: () => import('./components/proponer-pelicula/proponer-pelicula').then(m => m.ProponerPeliculaComponent),
+    canActivate: [accesoGuard]
   },
   {
     path: 'admin/propuestas',
