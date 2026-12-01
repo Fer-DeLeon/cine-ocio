@@ -14,7 +14,7 @@ Es una aplicación web para un cine. Los clientes ven la cartelera, eligen la fu
 
 | Qué | Para qué |
 | --- | --- |
-| **Angular 22** (componentes standalone, signals) | El front de la aplicación |
+| **Angular 22** | El front de la aplicación |
 | **Supabase** | Base de datos (Postgres), usuarios (Auth), imágenes (Storage), tiempo real (Realtime) y Edge Functions |
 | **PWA** (service worker de Angular) | Que se pueda instalar y reciba notificaciones push |
 | **Vercel** | Publicar la app |
