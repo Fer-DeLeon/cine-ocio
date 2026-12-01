@@ -9,7 +9,7 @@ export default {
   fetch: withSupabase({ auth: ['publishable', 'secret'] }, async (req, ctx) => {
     try {
 
-      // 1. Atrapamos el título de la película que envió el botón del Admin
+      // Atrapamos el título de la película que envió el botón del Admin
       const peticionAngular = await req.json();
       const peliculaElegida = peticionAngular.pelicula;
 
@@ -23,7 +23,7 @@ export default {
 
       webpush.setVapidDetails('mailto:' + VAPID_MAIL, VAPID_PUBLIC, VAPID_SECRET);
 
-      // 2. Traemos SOLO a los usuarios suscritos a esa película en particular (.eq)
+      // Traemos a los usuarios suscritos a esa película en particular
       const { data, error } = await ctx.supabase
         .from('Suscripciones_Notificaciones')
         .select('*')
@@ -34,7 +34,7 @@ export default {
       }
 
 
-      // 3. Enviamos el mensaje con el texto dinámico de los 7 días
+      // Enviamos el mensaje con el texto dinámico de los 7 días
       let enviadas = 0;
       for (const sus of data) {
         const { endpoint, auth, p256dh, pelicula_titulo } = sus;
