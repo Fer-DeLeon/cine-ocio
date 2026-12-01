@@ -1,8 +1,6 @@
-# PrimerParcial
-
 # Cine Ocio
 
-Trabajo Práctico 1 de **Programación IV** (2026, 2.º cuatrimestre). Alumno: **De León Fernando**.
+Primer Parcial de **Programación IV**. Alumno: **De León Fernando**.
 
 Es una aplicación web para un cine. Los clientes ven la cartelera, eligen la función y las butacas, compran candy y descargan la entrada en PDF con un código QR. El cine administra películas, funciones, precios, productos y empleados desde paneles con permisos.
 
