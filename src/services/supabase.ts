@@ -209,7 +209,7 @@ export class SupabaseService {
   permisos = signal<Set<string>>(new Set());
   private rolPermisosCargado: string | null = null;
 
-  /** Carga los permisos del rol del usuario actual */
+  /** Carga los permisos del rol */
   async cargarPermisos(forzar = false) {
     const rol = this.usuarioActual?.rol || null;
     if (!forzar && rol === this.rolPermisosCargado) return;
