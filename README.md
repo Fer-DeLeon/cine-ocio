@@ -55,7 +55,7 @@ La app está dividida en tres partes: el **front en Angular**, **Supabase** como
 ## Roles
 
 | Rol | Qué puede hacer |
-
+| --- | --- |
 | Cliente (registrado) | Comprar, sumar y canjear puntos, usar crédito, cancelar hasta 2 h antes, reseñar, proponer películas, anotarse en la lista de espera |
 | Cliente anónimo | Comprar entradas y candy (sin puntos ni crédito) |
 | Empleado | Validar entradas y candy (QR o código a mano) |
