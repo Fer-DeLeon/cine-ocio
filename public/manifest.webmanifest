@@ -1,6 +1,6 @@
 {
-  "name": "primer-parcial",
-  "short_name": "primer-parcial",
+  "name": "cine-ocio",
+  "short_name": "cine-ocio",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",
