@@ -139,6 +139,6 @@ Las Edge Functions están en `supabase/functions/` y necesitan las variables `SU
 ## Autor
 
 **Fernando De León** — Técnico Universitario en Programación (UTN, Facultad Regional Avellaneda)
-[LinkedIn](https://www.linkedin.com/in/fernandonicolas-de-leon) · [GitHub](https://github.com/Fer-DeLeon)
+[LinkedIn](https://www.linkedin.com/in/fernando-nicolas-de-leon) · [GitHub](https://github.com/Fer-DeLeon)
 
 Proyecto individual desarrollado para la materia Programación IV (2026).
