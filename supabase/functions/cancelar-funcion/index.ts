@@ -1,4 +1,3 @@
-// Cancelar función: suspende una función, acredita el importe a los compradores (transacción en PostgreSQL) y los notifica.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import webpush from "npm:web-push@3.6.7"; 
@@ -53,8 +52,7 @@ serve(async (req) => {
       const payloadPush = JSON.stringify({
         notification: {
           title: 'Función Suspendida',
-          body: `Te pedimos disculpas pero por causas de fuerza mayor la función de ${pelicula_titulo} ha sido suspendida. 
-          Se te reembolsó el dinero en crédito para una próxima compra. Tocá aquí para reubicarte en otro horario de esta película.`,
+          body: `Te pedimos disculpas pero por causas de fuerza mayor la función de ${pelicula_titulo} ha sido suspendida. Se te reembolsó el dinero en crédito para una próxima compra. Tocá aquí para reubicarte en otro horario de esta película.`,
           icon: 'assets/icons/icon-72x72.png',
           vibrate: [100, 50, 100],
           data: { 

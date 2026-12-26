@@ -28,7 +28,7 @@ export class LoginComponent {
   mostrarModalError = false;
 
   accesosRapidos = [
-    { etiqueta: 'Admin',    email: 'fer@gmail.com',    password: '123456789' },
+    { etiqueta: 'Admin Demo',    email: 'admindemo@gmail.com',    password: '123456789' },
     { etiqueta: 'Empleado', email: 'nico@gmail.com', password: 'A123456' },
     { etiqueta: 'Cliente',  email: 'thomas@gmail.com',  password: '123456' }
   ];

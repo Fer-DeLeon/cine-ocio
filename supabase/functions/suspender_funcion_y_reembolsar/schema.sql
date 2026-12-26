@@ -1,4 +1,22 @@
+-- =====================================================================
+-- Cine Ocio: funciones de PostgreSQL (Supabase)
+-- =====================================================================
 
+-- ---------------------------------------------------------------------
+-- suspender_funcion_y_reembolsar
+-- Suspende una función de cine en una sola transacción: la registra como
+-- cancelada, libera las butacas, cancela los tickets y devuelve a cada
+-- comprador el importe como crédito y los puntos canjeados. Si algún paso
+-- falla, no se aplica ningún cambio.
+-- La llama la Edge Function "cancelar-funcion", que antes verifica que
+-- el usuario tenga el permiso 'salas'.
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.suspender_funcion_y_reembolsar(p_pelicula_id integer, p_pelicula_titulo text, p_dia text, p_horario text, p_sala text)
+ RETURNS TABLE(usuario_afectado uuid)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
 begin
   -- a) Registrar la función como cancelada (para que no se pueda volver a comprar)
   insert into public.funciones_canceladas (pelicula_id, fecha, horario, sala)
@@ -55,3 +73,9 @@ begin
   )
   select a.id from actualizados a;
 end;
+$function$;
+
+-- Solo el servidor (la Edge Function, con la service role key) puede ejecutarla.
+-- Sin estas líneas, Supabase permite llamarla desde el navegador con la clave pública.
+REVOKE EXECUTE ON FUNCTION public.suspender_funcion_y_reembolsar(integer, text, text, text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.suspender_funcion_y_reembolsar(integer, text, text, text, text) TO service_role;
