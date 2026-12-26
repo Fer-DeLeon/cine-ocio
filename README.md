@@ -21,7 +21,7 @@ En la pantalla de ingreso hay botones de **acceso rápido** para probar la app c
 
 | Entrada en PDF con QR | Panel de administración |
 | --- | --- |
-| ![Entrada en PDF](docs/capturas/entrada-pdf.png) | ![Panel de administración](docs/capturas/panel-admin.png) |
+| ![Entrada](docs/capturas/entrada.png) | ![Panel de administración](docs/capturas/panel-admin.png) |
 
 ---
 
