@@ -3,7 +3,7 @@
 Aplicación web de venta de entradas de cine: el cliente elige película, función y butacas, suma productos del candy bar y descarga su entrada en PDF con código QR. El cine administra cartelera, funciones, precios, empleados y reportes desde paneles con roles y permisos configurables.
 
 **🔗 Demo:** [proyecto-cine-jet.vercel.app](https://proyecto-cine-jet.vercel.app)
-En la pantalla de ingreso hay botones de **acceso rápido** para probar la app como Admin, Empleado o Cliente sin registrarse.
+En la pantalla de ingreso hay botones de acceso rápido para probar la app sin registrarse: Cliente (compra completa), Empleado (validación de entradas) y Admin Demo (reportes y gráficos, sin permisos de modificación).
 
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
